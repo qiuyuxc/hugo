@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'section'> & {
+  as?: 'section' | 'div' | 'article' | 'aside';
+  tone?: 'default' | 'soft' | 'accent';
+  padding?: 'normal' | 'none';
+};
+
+const { as: Tag = 'section', tone = 'default', padding = 'normal', class: className, ...attributes } = Astro.props;
+---
+<Tag {...attributes} class:list={['ui-card', 'ui-card-' + tone, { 'ui-card-unpadded': padding === 'none' }, className]}>
+  <slot />
+</Tag>

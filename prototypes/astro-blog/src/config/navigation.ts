@@ -3,13 +3,14 @@ export interface NavigationLink {
   href: string;
   external?: boolean;
   description?: string;
+  icon?: string;
 }
 
 export const primaryLinks: NavigationLink[] = [
-  { label: '首页', href: '/' },
-  { label: '文章归档', href: '/archives/' },
-  { label: '分类', href: '/categories/' },
-  { label: '友链', href: '/links/' }
+  { label: '首页', href: '/', icon: 'home' },
+  { label: '文章归档', href: '/archives/', icon: 'archive' },
+  { label: '分类', href: '/categories/', icon: 'grid' },
+  { label: '友链', href: '/links/', icon: 'link' }
 ];
 
 export const navigationGroups: { label: string; links: NavigationLink[] }[] = [

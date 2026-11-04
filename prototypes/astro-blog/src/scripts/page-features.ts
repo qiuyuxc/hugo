@@ -3,10 +3,15 @@ import { navigate } from 'astro:transitions/client';
 export function mountPageFeatures(signal: AbortSignal) {
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-category]')];
   const rows = [...document.querySelectorAll<HTMLElement>('[data-post]')];
+  const scrollList = document.querySelector<HTMLElement>('[data-scroll-posts]');
   let resultAnimations: Animation[] = [];
   function animateResults() {
     resultAnimations.forEach(animation => animation.cancel());
     resultAnimations = [];
+    if (scrollList) {
+      scrollList.dispatchEvent(new Event('kukie:posts-filtered'));
+      return;
+    }
     if (signal.aborted || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     resultAnimations = rows.filter(row => !row.hidden).map((row, index) => row.animate([
       { opacity: 0, transform: 'translateY(12px)' },
@@ -84,33 +89,20 @@ export function mountPageFeatures(signal: AbortSignal) {
   const body = document.querySelector<HTMLElement>('#article-body');
   if (body) {
     const toc = document.querySelector<HTMLDetailsElement>('.article-toc');
-    if (toc && matchMedia('(max-width: 760px)').matches) toc.open = false;
-    let size = parseFloat(getComputedStyle(body).fontSize);
-    function resize(delta: number) {
-      size = Math.min(22, Math.max(14, size + delta));
-      body!.style.setProperty('--reading-size', `${size}px`);
-    }
-    document.querySelector('#font-smaller')?.addEventListener('click', () => resize(-1), { signal });
-    document.querySelector('#font-larger')?.addEventListener('click', () => resize(1), { signal });
+    if (toc && matchMedia('(max-width: 1024px)').matches) toc.open = false;
     document.querySelector('#back-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), { signal });
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-list a')];
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
-        for (const link of links) link.classList.toggle('active', decodeURIComponent(link.hash.slice(1)) === entry.target.id);
+        for (const link of links) {
+          const active = decodeURIComponent(link.hash.slice(1)) === entry.target.id;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
       }
     }, { rootMargin: '-5% 0px -65% 0px' });
-    body.querySelectorAll('h2').forEach(heading => observer.observe(heading));
+    body.querySelectorAll('h2, h3').forEach(heading => observer.observe(heading));
     signal.addEventListener('abort', () => observer.disconnect(), { once: true });
   }
-
-  const menu = document.querySelector<HTMLDetailsElement>('#navigation-more');
-  document.addEventListener('click', event => {
-    if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
-  }, { signal });
-  menu?.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      menu.open = false;
-      menu.querySelector('summary')?.focus();
-    }
-  }, { signal });
 }

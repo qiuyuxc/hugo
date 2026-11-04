@@ -1,5 +1,8 @@
 import { navigate } from 'astro:transitions/client';
 import { mountPageFeatures } from './page-features';
+import { mountNavigation } from './navigation';
+import { mountPostReveal } from './post-reveal';
+import { mountReadingPreferences, copyReadingPreference } from './reading';
 import { mountTheme, cancelThemeTransition } from './theme';
 import { mountComments } from './comments';
 import { mountAnnouncement } from './announcement';
@@ -15,13 +18,17 @@ document.addEventListener('astro:before-preparation', cancelThemeTransition);
 document.addEventListener('astro:before-swap', event => {
   pageController?.abort();
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+  copyReadingPreference(event.newDocument);
 });
 document.addEventListener('astro:page-load', () => {
   pageController?.abort();
   pageController = new AbortController();
   const { signal } = pageController;
   mountTheme(signal);
+  mountReadingPreferences(signal);
   mountPageFeatures(signal);
+  mountNavigation(signal);
+  mountPostReveal(signal);
   mountComments(signal);
   mountAnnouncement(signal);
   mountFriends(signal);

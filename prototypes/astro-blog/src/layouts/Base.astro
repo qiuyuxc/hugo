@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/components.css';
+import '../styles/article.css';
 import '../styles/interactions.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
@@ -9,6 +11,7 @@ import Footer from '../components/Footer.astro';
 import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
 import { isPublished } from '../config/site';
+import { readingSettings } from '../config/reading';
 interface Props { title?: string; description?: string; active?: string; }
 const { title, description = '记录个人随笔与技术实践。关于 Cloudflare、CDN、网络，也关于生活里的小小发现。', active = '首页' } = Astro.props;
 const noindex = !isPublished || /^\/(?:search|offline|404(?:\.html)?)(?:\/|$)/.test(Astro.url.pathname);
@@ -23,17 +26,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Kukie 的个人笔记" href="/index.xml" />
-    <meta name="theme-color" content="#f8f9f5" />
+    <meta name="theme-color" content="#f5f6f8" />
     <meta name="giscus:backlink" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>{title ? `${title} · Kukie 的个人笔记` : 'Kukie 的个人笔记 · 折腾，也记录'}</title>
     <link rel="icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/app-icon-192.png" />
-    <link rel="stylesheet" href="/fonts/lxgw-wenkai-screen/lxgwwenkaiscreenr.css" />
     <ScrollRestoration />
     <ClientRouter />
-    <script is:inline>
+    <script is:inline define:vars={{ readingSettings }}>
       document.documentElement.dataset.pageEntry = '';
       document.addEventListener('astro:before-preparation', () => {
         delete document.documentElement.dataset.pageEntry;
@@ -41,20 +43,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       try {
         document.documentElement.dataset.theme = localStorage.getItem('kukie-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       } catch {}
+      let readingSize = readingSettings.defaultSize;
+      try {
+        const savedSize = Number(localStorage.getItem(readingSettings.storageKey));
+        if (Number.isInteger(savedSize) && savedSize >= readingSettings.minSize && savedSize <= readingSettings.maxSize) readingSize = savedSize;
+      } catch {}
+      document.documentElement.style.setProperty('--reading-size', readingSize + 'px');
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-header shell" transition:name="site-header" transition:animate="none">
       <div class="masthead">
-        <a href="/" class="brand" aria-label="Kukie 的个人笔记，首页">kukie<span>.</span><span class="brand-caption">个人笔记<br /><small>A PERSONAL JOURNAL</small></span></a>
+        <a href="/" class="brand" aria-label="Kukie 的个人笔记，首页">
+          <span class="brand-mark"><Icon name="book" size={20} /></span>
+          <span class="brand-label">kukie<span class="brand-dot">.</span></span>
+        </a>
+        <Navigation active={active} />
         <div class="header-actions">
           <a class="search-trigger" href="/search/" aria-label="搜索文章"><Icon name="search" size={18} /><span>搜索笔记</span><kbd>/</kbd></a>
-          <span class="action-divider"></span>
           <button class="icon-button theme-toggle" type="button" aria-label="切换深色模式" title="切换日夜主题"><span class="sun-icon"><Icon name="sun" size={19} /></span><span class="moon-icon"><Icon name="moon" size={19} /></span></button>
         </div>
       </div>
-      <Navigation active={active} />
     </header>
     <main id="main" class="shell"><slot /></main>
     <Footer />

@@ -1,0 +1,16 @@
+---
+interface Props {
+  title: string;
+  label?: string;
+  count?: number | string;
+  id?: string;
+}
+const { title, label, count, id } = Astro.props;
+---
+<div class="section-heading">
+  <div>
+    {label && <p class="eyebrow">{label}</p>}
+    <h2 id={id}>{title}{count !== undefined && <span class="heading-count">{count}</span>}</h2>
+  </div>
+  <slot />
+</div>

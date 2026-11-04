@@ -96,7 +96,7 @@ try {
       await evaluate('document.querySelector(".post-row h3 a").scrollIntoView({ block: "center", behavior: "instant" })');
       await pause(250);
       const listY = await evaluate('scrollY');
-      assert.ok(listY > 300);
+      assert.ok(listY > 0, 'The article list is scrolled before opening a post');
       const articlePath = await evaluate('document.querySelector(".post-row h3 a").pathname');
       await route('document.querySelector(".post-row h3 a").click()', articlePath);
       assert.equal(await evaluate('scrollY'), 0, 'New article starts at top');

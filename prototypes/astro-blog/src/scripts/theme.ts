@@ -4,7 +4,7 @@ let transition: ViewTransition | undefined;
 function syncTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   document.querySelector('.theme-toggle')?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#17201b' : '#f8f9f5');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101114' : '#f5f6f8');
   document.dispatchEvent(new CustomEvent('kukie:theme-change', { detail: dark ? 'dark' : 'light' }));
 }
 

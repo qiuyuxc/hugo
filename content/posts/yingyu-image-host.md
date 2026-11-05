@@ -6,8 +6,9 @@ description: 多用户图床映屿的实现记录：一条 UPDATE 语句怎么�
 cover: /img/covers/yingyu-image-host.webp
 draft: false
 categories:
-    - 杂谈
+    - GitHub
 tags:
+    - GitHub
     - 图床
     - React
     - Hono

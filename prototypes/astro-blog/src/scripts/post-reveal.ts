@@ -2,7 +2,7 @@ export function mountPostReveal(signal: AbortSignal) {
   const list = document.querySelector<HTMLElement>('[data-scroll-posts]');
   if (!list || signal.aborted || !('IntersectionObserver' in window)) return;
 
-  const rows = [...list.querySelectorAll<HTMLElement>('[data-post]')];
+  const rows = [...list.querySelectorAll<HTMLElement>('[data-post]:not([data-motion-from])')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const animations = new Map<HTMLElement, Animation>();
 

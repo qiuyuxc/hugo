@@ -64,6 +64,7 @@ async function spa(selector, path) {
   await pause(150);
 }
 async function screenshot(name) {
+  if (process.env.SKIP_SCREENSHOTS === '1') return;
   await mkdir(artifacts, { recursive: true });
   const result = await command('Page.captureScreenshot', { format: 'png' });
   await writeFile(new URL(`${name}.png`, artifacts), Buffer.from(result.data, 'base64'));
@@ -73,6 +74,7 @@ async function screenshot(name) {
 const evidence = [];
 try {
  await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable');
+ await command('Page.bringToFront');
  await command('Network.setCacheDisabled',{cacheDisabled:true});
  await command('Network.setBypassServiceWorker',{bypass:true});
  await command('Storage.clearDataForOrigin',{origin,storageTypes:'all'});
@@ -97,10 +99,10 @@ try {
  await command('Emulation.setDeviceMetricsOverride',{width:375,height:900,deviceScaleFactor:1,mobile:false});
  await go('/'); await pause(500);
  assert.equal(await evaluate('document.querySelector("#page-loader").hidden'),true,'No idle loading overlay');
- await evaluate('document.querySelector(".post-row h3 a").scrollIntoView({block:"center",behavior:"instant"})');
+ await evaluate('document.querySelector(\'.post-row h3 a[href="/posts/axisnow-cdn/"]\').scrollIntoView({block:"center",behavior:"instant"})');
  await command('Fetch.enable',{patterns:[{urlPattern:`${origin}/posts/axisnow-cdn/*`}]});
  await evaluate('window.__marks=[];window.__clicked=performance.now()');
- await click('.post-row h3 a');
+ await click('.post-row h3 a[href="/posts/axisnow-cdn/"]');
  await pause(120);
  const pending = await evaluate('({path:location.pathname,opacity:+getComputedStyle(document.querySelector("main")).opacity,marks:window.__marks})');
  evidence.push({stage:'response still blocked',...pending});
@@ -141,7 +143,7 @@ try {
  await spa('.primary-links a[href="/"]','/'); await pause(400);
  await command('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await command('Fetch.enable',{patterns:[{urlPattern:`${origin}/posts/axisnow-cdn/*`}]});
- await click('.post-row h3 a');await pause(250);
+ await click('.post-row h3 a[href="/posts/axisnow-cdn/"]');await pause(250);
  await screenshot('request-pending-dark-desktop');
  await spa('.primary-links a[href="/archives/"]','/archives/');
  await Promise.all(heldRequests.splice(0).map(requestId=>command('Fetch.continueRequest',{requestId}).catch(()=>{})));
@@ -155,7 +157,7 @@ try {
  await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await spa('.primary-links a[href="/"]','/');
  await command('Fetch.enable',{patterns:[{urlPattern:`${origin}/posts/axisnow-cdn/*`}]});
- await click('.post-row h3 a');await pause(150);
+ await click('.post-row h3 a[href="/posts/axisnow-cdn/"]');await pause(150);
  assert.equal(await evaluate('document.querySelector("#page-loader").hidden'),false);
  assert.equal(await evaluate('document.querySelector("#page-loader").getAnimations({subtree:true}).length'),0,'Reduced motion keeps a static loading indicator');
  await Promise.all(heldRequests.splice(0).map(requestId=>command('Fetch.continueRequest',{requestId})));

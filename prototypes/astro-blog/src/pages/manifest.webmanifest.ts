@@ -8,8 +8,8 @@ export function GET() {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#f5f6f8',
-    theme_color: '#216ee9',
+    background_color: '#f4f4f2',
+    theme_color: '#40463e',
     icons: [
       { src: '/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }

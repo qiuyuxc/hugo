@@ -1,8 +1,11 @@
 ---
 import '../styles/global.css';
 import '../styles/components.css';
+import '../styles/pages.css';
 import '../styles/article.css';
 import '../styles/interactions.css';
+import '../styles/motion.css';
+import '../styles/opening.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import Navigation from '../components/Navigation.astro';
@@ -10,6 +13,7 @@ import Announcement from '../components/Announcement.astro';
 import Footer from '../components/Footer.astro';
 import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
+import SiteOpening from '../components/SiteOpening.astro';
 import { isPublished } from '../config/site';
 import { readingSettings } from '../config/reading';
 interface Props { title?: string; description?: string; active?: string; }
@@ -26,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Kukie 的个人笔记" href="/index.xml" />
-    <meta name="theme-color" content="#f5f6f8" />
+    <meta name="theme-color" content="#f4f4f2" />
     <meta name="giscus:backlink" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>{title ? `${title} · Kukie 的个人笔记` : 'Kukie 的个人笔记 · 折腾，也记录'}</title>
@@ -49,11 +53,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         if (Number.isInteger(savedSize) && savedSize >= readingSettings.minSize && savedSize <= readingSettings.maxSize) readingSize = savedSize;
       } catch {}
       document.documentElement.style.setProperty('--reading-size', readingSize + 'px');
+      if (!window.__kukieOpeningChecked) {
+        window.__kukieOpeningChecked = true;
+        const navigation = performance.getEntriesByType('navigation')[0];
+        if (location.pathname === '/' && !location.hash && navigation?.type !== 'back_forward' && !history.state?.scrollY && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.dataset.opening = 'pending';
+          delete document.documentElement.dataset.pageEntry;
+          document.documentElement.dataset.openingFallback = String(setTimeout(() => {
+            delete document.documentElement.dataset.opening;
+            delete document.documentElement.dataset.openingFallback;
+            document.dispatchEvent(new CustomEvent('kukie:opening-finished', { detail: { skipped: true } }));
+          }, 3500));
+        }
+      }
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">跳到正文</a>
-    <header class="site-header shell" transition:name="site-header" transition:animate="none">
+    <div class="page-viewport">
+    <header class="site-header shell" transition:name="site-header" transition:animate="none" data-motion-from="left" data-motion-delay="40">
       <div class="masthead">
         <a href="/" class="brand" aria-label="Kukie 的个人笔记，首页">
           <span class="brand-mark"><Icon name="book" size={20} /></span>
@@ -68,8 +86,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </header>
     <main id="main" class="shell"><slot /></main>
     <Footer />
+    </div>
     <Announcement />
     <PageLoader />
+    <SiteOpening />
     <script>
       import '../scripts/runtime';
     </script>

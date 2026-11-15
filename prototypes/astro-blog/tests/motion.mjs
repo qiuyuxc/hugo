@@ -69,6 +69,7 @@ async function spa(selector, path) {
   await pause(150);
 }
 async function screenshot(name) {
+  if (process.env.SKIP_SCREENSHOTS === '1') return;
   await mkdir(artifacts, { recursive: true });
   const result = await command('Page.captureScreenshot', { format: 'png' });
   await writeFile(new URL(`${name}.png`, artifacts), Buffer.from(result.data, 'base64'));
@@ -81,12 +82,13 @@ const routes = [
   ['a[href="/about/"]', '/about/'],
   ['.search-trigger', '/search/'],
   ['.primary-links a[href="/"]', '/'],
-  ['.post-row h3 a', '/posts/axisnow-cdn/'],
+  ['.post-row h3 a[href="/posts/axisnow-cdn/"]', '/posts/axisnow-cdn/'],
   ['.article-back', '/'],
 ];
 const checks = [];
 try {
   await command('Page.enable');
+  await command('Page.bringToFront');
   await command('Runtime.enable');
   await command('Network.enable');
   await command('Fetch.enable', {patterns:[{urlPattern:'*notice.json*'}]});
@@ -109,7 +111,7 @@ try {
   ` });
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1040, deviceScaleFactor: 1, mobile: false });
   await go('/');
-  assert.ok(await evaluate('window.__animations.some(a=>a.name==="page-enter" && a.target==="main")'), 'Cold page entry must animate');
+  assert.ok(await evaluate('window.__animations.some(a=>a.name==="opening-character" || (a.name==="page-enter" && a.target==="main"))'), 'Cold page entry must animate its opening or content');
   await waitFor('document.querySelector("#announcement-dialog")?.open', 'announcement');
   await waitFor('document.querySelector("#announcement-dialog").dataset.state === "ready"', 'announcement ready');
   await evaluate('document.querySelector("#announcement-today").checked=true');
@@ -133,8 +135,10 @@ try {
     if (override) await command('Page.removeScriptToEvaluateOnNewDocument', override);
   }
   await go('/');
+  await evaluate('document.querySelector("#notes").scrollIntoView({block:"start",behavior:"instant"})');
+  await pause(500);
   await click('[data-category="CDN"]');
-  assert.ok(await evaluate('document.getAnimations().some(a=>a.id==="result-enter")'), 'Category results must animate');
+  await waitFor('document.getAnimations().some(a=>a.id==="result-enter")', 'Category results must animate');
   await click('[data-category="all"]');
   assert.equal(await evaluate('document.querySelectorAll("[data-post][hidden]").length'), 0);
   await spa('.search-trigger', '/search/');

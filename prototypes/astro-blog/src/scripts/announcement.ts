@@ -25,6 +25,8 @@ export function mountAnnouncement(signal: AbortSignal) {
   let closeTimer = 0;
   let requesting = false;
   let returnFocus: HTMLElement | null = null;
+  let waitingNotice: Notice | undefined;
+  let waitingForOpening = false;
   function reveal() {
     clearTimeout(revealTimer);
     if (signal.aborted || !dialog?.open || dialog.dataset.state !== 'intro') return;
@@ -35,6 +37,11 @@ export function mountAnnouncement(signal: AbortSignal) {
   }
   function show(notice?: Notice) {
     if (signal.aborted || !dialog?.isConnected || dialog.open) return;
+    if (document.documentElement.hasAttribute('data-opening') || document.hidden) {
+      waitingNotice = notice;
+      waitingForOpening = true;
+      return;
+    }
     content.textContent = notice?.text || '暂时没有可显示的公告，稍后再来看看。';
     dialog.querySelector('#announcement-title')!.textContent = notice?.badge || '站点公告';
     link.hidden = true;
@@ -127,6 +134,14 @@ export function mountAnnouncement(signal: AbortSignal) {
     if (menu) menu.open = false;
     void load(true);
   }, { signal });
+  function flushWaitingNotice() {
+    if (!waitingForOpening || signal.aborted || document.hidden || document.documentElement.hasAttribute('data-opening')) return;
+    waitingForOpening = false;
+    show(waitingNotice);
+    waitingNotice = undefined;
+  }
+  document.addEventListener('kukie:opening-finished', flushWaitingNotice, { signal });
+  document.addEventListener('visibilitychange', flushWaitingNotice, { signal });
   signal.addEventListener('abort', () => {
     clearTimeout(revealTimer);
     clearTimeout(closeTimer);

@@ -8,6 +8,11 @@ export function mountPageFeatures(signal: AbortSignal) {
   function animateResults() {
     resultAnimations.forEach(animation => animation.cancel());
     resultAnimations = [];
+    const sceneList = scrollList || document.querySelector<HTMLElement>('.search-results');
+    if (sceneList && rows.some(row => row.hasAttribute('data-motion-from'))) {
+      sceneList.dispatchEvent(new Event('kukie:posts-filtered', { bubbles: true }));
+      return;
+    }
     if (scrollList) {
       scrollList.dispatchEvent(new Event('kukie:posts-filtered'));
       return;

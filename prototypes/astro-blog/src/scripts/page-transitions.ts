@@ -1,3 +1,5 @@
+import { beginSceneEnter, beginSceneExit, resetSceneMotion } from './scene-motion';
+
 interface PageTransition {
   signal: AbortSignal;
   outgoing: HTMLElement;
@@ -44,7 +46,7 @@ export function initializePageTransitions() {
     }, () => {});
   }
 
-  function clear(transition: PageTransition) {
+  function clear(transition: PageTransition, restoreScene = true) {
     if (transition.frame !== undefined) cancelAnimationFrame(transition.frame);
     transition.exit?.cancel();
     transition.enter?.cancel();
@@ -54,6 +56,7 @@ export function initializePageTransitions() {
     if (current === transition) {
       current = undefined;
       delete document.documentElement.dataset.pageTransition;
+      if (restoreScene) resetSceneMotion();
       hideLoader(true);
     }
   }
@@ -70,18 +73,20 @@ export function initializePageTransitions() {
     showLoader();
     event.signal.addEventListener('abort', transition.abort, { once: true });
     outgoing.setAttribute('aria-busy', 'true');
+    const sceneFinished = beginSceneExit();
     if (!reducedMotion.matches) {
       transition.exit = outgoing.animate([
-        { opacity: 1, transform: 'translateY(0)' },
-        { opacity: 0, transform: 'translateY(16px)' }
-      ], { id: 'page-leave', duration: 200, easing: 'ease', fill: 'forwards' });
+        { opacity: 1, offset: 0 },
+        { opacity: .88, offset: .35 },
+        { opacity: 0, offset: 1 }
+      ], { id: 'page-leave', duration: 420, easing: 'ease', fill: 'forwards' });
     }
     const exitFinished = transition.exit?.finished.catch(() => {});
     const load = event.loader;
     // Fetch and exit run together, so even an uncached link responds immediately.
     event.loader = async () => {
       try {
-        await Promise.all([load(), exitFinished]);
+        await Promise.all([load(), exitFinished, sceneFinished]);
       } catch (error) {
         clear(transition);
         throw error;
@@ -131,11 +136,12 @@ export function initializePageTransitions() {
         const incoming = transition.incoming!;
         hideLoader();
         incoming.removeAttribute('data-page-entering');
+        beginSceneEnter();
         transition.enter = incoming.animate([
           { opacity: 0, transform: 'translateY(32px)' },
           { opacity: 1, transform: 'translateY(0)' }
         ], { id: 'page-enter', duration: 300, easing: 'ease', fill: 'backwards' });
-        void transition.enter.finished.then(() => clear(transition), () => {});
+        void transition.enter.finished.then(() => clear(transition, false), () => clear(transition));
       });
     });
   });

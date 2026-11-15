@@ -11,10 +11,13 @@ import { initializePwa, mountPwa } from './pwa';
 import { mountFooter } from './footer';
 import { initializeScroll } from './scroll';
 import { initializePageTransitions } from './page-transitions';
+import { mountOpening, cancelOpening } from './opening';
+import { mountSceneMotion } from './scene-motion';
 
 let pageController: AbortController | undefined;
 
 document.addEventListener('astro:before-preparation', cancelThemeTransition);
+document.addEventListener('astro:before-preparation', cancelOpening);
 document.addEventListener('astro:before-swap', event => {
   pageController?.abort();
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
@@ -28,6 +31,8 @@ document.addEventListener('astro:page-load', () => {
   mountReadingPreferences(signal);
   mountPageFeatures(signal);
   mountNavigation(signal);
+  mountOpening(signal);
+  mountSceneMotion(signal);
   mountPostReveal(signal);
   mountComments(signal);
   mountAnnouncement(signal);

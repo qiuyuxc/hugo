@@ -1,0 +1,30 @@
+html { scrollbar-gutter: stable; }
+.page-viewport { overflow-x: clip; }
+.site-opening { display: none; position: fixed; inset: 0; z-index: 25; color: var(--ink); pointer-events: none; }
+html[data-opening] .site-opening { display: block; }
+html[data-opening] { overflow: hidden; }
+html[data-opening] #hero-heading { visibility: hidden; }
+html[data-opening] .hero [data-motion-from] { opacity: 0; }
+html[data-opening] #main { animation: none; }
+.opening-panel { position: absolute; inset: 0; background: var(--paper); transform-origin: top; }
+.opening-wordmark { position: absolute; top: 30px; left: max(24px, calc((100vw - 1180px) / 2)); font-size: 26px; letter-spacing: -1.2px; font-weight: 620; }
+.opening-wordmark > span { color: var(--muted); }
+.opening-lines { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .7em; padding: 24px; font-size: clamp(32px, 4.8vw, 68px); line-height: 1.25; font-weight: 580; letter-spacing: -.055em; }
+.opening-line { display: block; white-space: nowrap; transform-origin: top left; }
+.opening-line-muted { color: var(--muted); }
+[data-opening-char] { display: inline-block; }
+.opening-caption { position: absolute; left: 24px; right: 24px; bottom: max(56px, 10dvh); display: flex; justify-content: center; align-items: center; gap: 12px; color: var(--muted); font-size: var(--font-caption); letter-spacing: .12em; }
+.opening-rule { width: 28px; height: 1px; background: var(--line); transform-origin: left; }
+.opening-skip { position: absolute; right: max(24px, calc((100vw - 1180px) / 2)); top: 28px; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: var(--font-caption); pointer-events: auto; }
+.opening-skip:hover { color: var(--ink); background: var(--neutral); }
+.hero-title-line { display: block; }
+.hero-title-line > span { display: inline-block; }
+@media (max-width: 800px) {
+  .opening-lines { flex-direction: column; gap: .22em; font-size: clamp(40px, 7.5vw, 56px); }
+  .opening-wordmark { top: 20px; }
+  .opening-skip { top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-opening { display: none !important; }
+  html[data-opening] #hero-heading { visibility: visible; }
+}

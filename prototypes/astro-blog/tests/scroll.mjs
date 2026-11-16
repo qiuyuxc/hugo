@@ -74,7 +74,9 @@ try {
   await command('Network.setBypassServiceWorker', { bypass: true });
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.__documentId = crypto.randomUUID();
-    localStorage.setItem('kukie-announcement-dismissed-date', new Date().toLocaleDateString('sv'));
+    const fetchWithoutNotice = window.fetch.bind(window);
+    window.fetch = (input, init) => String(input instanceof Request ? input.url : input).includes('notice.json')
+      ? Promise.resolve(new Response(JSON.stringify({ enabled: false }))) : fetchWithoutNotice(input, init);
     window.__savedAtLoad = sessionStorage.getItem('kukie-page-exit-position');
     window.__scrollCalls = [];
     const originalScrollTo = window.scrollTo;

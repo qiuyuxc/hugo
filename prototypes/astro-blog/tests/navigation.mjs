@@ -79,7 +79,9 @@ try {
  await command('Network.setBypassServiceWorker',{bypass:true});
  await command('Storage.clearDataForOrigin',{origin,storageTypes:'all'});
  await command('Page.addScriptToEvaluateOnNewDocument',{source:`
-  localStorage.setItem('kukie-announcement-dismissed-date',new Date().toLocaleDateString('sv'));
+  const fetchWithoutNotice = window.fetch.bind(window);
+  window.fetch = (input, init) => String(input instanceof Request ? input.url : input).includes('notice.json')
+    ? Promise.resolve(new Response(JSON.stringify({ enabled: false }))) : fetchWithoutNotice(input, init);
   window.__sameDocument=735;
   window.__marks=[];
   new PerformanceObserver(list=>list.getEntries().forEach(e=>window.__marks.push({name:'longtask',time:e.startTime,duration:e.duration}))).observe({type:'longtask',buffered:true});

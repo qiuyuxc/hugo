@@ -7,6 +7,7 @@
     "check:types": "astro sync && tsc --noEmit",
     "test:motion": "node tests/motion.mjs",
     "test:opening": "node tests/opening.mjs",
+    "test:announcement": "node tests/announcement.mjs",
     "test:navigation": "node tests/navigation.mjs",
     "test:scroll": "node tests/scroll.mjs",
     "test:publication": "node tests/publication.mjs",

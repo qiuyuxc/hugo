@@ -55,7 +55,7 @@ async function waitFor(expression, label, timeout = 15000) {
 }
 async function go(path) {
   await command('Page.navigate', { url: origin + path });
-  await waitFor(`location.pathname === ${JSON.stringify(path.split('?')[0])} && document.readyState === 'complete'`, path);
+  await waitFor(`location.pathname === ${JSON.stringify(path.split('?')[0])} && document.readyState === 'complete' && window.__motionReady`, path);
   await pause(300);
 }
 async function click(selector) {
@@ -95,6 +95,9 @@ try {
   // The browser profile must be dedicated to QA; never use a personal browser profile.
   await command('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
+    window.__motionDocument = crypto.randomUUID();
+    window.__motionReady = false;
+    document.addEventListener('astro:page-load', () => window.__motionReady = true);
     window.__animations = [];
     const animate = Element.prototype.animate;
     Element.prototype.animate = function(keyframes, options) {
@@ -114,7 +117,7 @@ try {
   assert.ok(await evaluate('window.__animations.some(a=>a.name==="opening-character" || (a.name==="page-enter" && a.target==="main"))'), 'Cold page entry must animate its opening or content');
   await waitFor('document.querySelector("#announcement-dialog")?.open', 'announcement');
   await waitFor('document.querySelector("#announcement-dialog").dataset.state === "ready"', 'announcement ready');
-  await evaluate('document.querySelector("#announcement-today").checked=true');
+  await evaluate('document.querySelector("#announcement-remember").checked=true');
   await click('[data-dismiss-announcement]');
   assert.equal(await evaluate('document.querySelector("#announcement-dialog").dataset.state'), 'closing');
   await waitFor('!document.querySelector("#announcement-dialog").open', 'animated close');
@@ -177,9 +180,12 @@ try {
   assert.equal(await evaluate('document.querySelector("#announcement-dialog").open'), false);
   assert.equal(await evaluate('document.documentElement.classList.contains("announcement-open")'), false);
   checks.push('navigation cancels pending reveal');
-  await command('Page.reload'); await pause(900);
+  const previousDocument = await evaluate('window.__motionDocument');
+  await command('Page.reload');
+  await waitFor(`window.__motionDocument !== ${JSON.stringify(previousDocument)} && window.__motionReady`, 'Reload initializes page features');
+  await pause(300);
   assert.ok(await evaluate('window.__animations.some(a=>a.name==="page-enter"&&a.target==="main")'), 'Reload must animate');
-  assert.equal(await evaluate('document.querySelector("#announcement-dialog").open'), false, 'Daily suppression survives reload');
+  assert.equal(await evaluate('document.querySelector("#announcement-dialog").open'), false, 'Notice suppression survives reload');
   await command('Emulation.setEmulatedMedia', { features: [{name:'prefers-reduced-motion',value:'reduce'}] });
   await click('[data-open-announcement]');
   await waitFor('document.querySelector("#announcement-dialog").open', 'reduced motion announcement');

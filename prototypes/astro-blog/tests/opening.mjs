@@ -123,7 +123,7 @@ const boot = `
   window.__openingQaFinished=0;
   window.__openingQaNoticeRead=false;
   window.__openingQaPointers=[];
-  try { localStorage.setItem('kukie-announcement-dismissed-date',new Date().toLocaleDateString('sv'));localStorage.setItem('kukie-theme','light'); } catch {}
+  try { localStorage.setItem('kukie-announcement-dismissed',JSON.stringify(['站点公告','开屏结束后再展示这条公告。','']));localStorage.setItem('kukie-theme','light'); } catch {}
   let previousState='';
   function recordState(){
     const phase=document.documentElement?.dataset.opening||'';
@@ -174,7 +174,7 @@ try {
   await command('Network.setBlockedURLs', { urls: ['*giscus.app*'] });
   await command('Fetch.enable', { patterns: [{ urlPattern: '*notice.json*' }] });
   await command('Page.addScriptToEvaluateOnNewDocument', { source: boot });
-  const showNotice = await command('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.removeItem('kukie-announcement-dismissed-date')}catch{}` });
+  const showNotice = await command('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.removeItem('kukie-announcement-dismissed')}catch{}` });
 
   for (const width of [375, 1440]) {
     await command('Emulation.setDeviceMetricsOverride', { width, height: 960, deviceScaleFactor: 1, mobile: width === 375 });
@@ -235,7 +235,7 @@ try {
   assert.equal(await evaluate('document.querySelector("#main").inert'), false);
   checks.push('Navigation cancels an active opening');
 
-  const queuedNotice = await command('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.removeItem('kukie-announcement-dismissed-date')}catch{}` });
+  const queuedNotice = await command('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.removeItem('kukie-announcement-dismissed')}catch{}` });
   await go('/');
   await until('window.__openingQaNoticeRead && document.documentElement.hasAttribute("data-opening")', 'Notice queues during opening');
   await route(() => realClick('.primary-links a[href="/archives/"]'), '/archives/');

@@ -1,16 +1,34 @@
-const dismissalKey = 'kukie-announcement-dismissed-date';
+const dismissalKey = 'kukie-announcement-dismissed';
 let shownThisVisit = false;
 let cachedNotice: Notice | undefined;
 
-interface Notice { enabled?: boolean; badge?: string; text?: string; link?: string; }
+interface Notice { badge: string; text: string; link: string; }
 
-function today() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+function readNotice(value: unknown): Notice | undefined {
+  if (!value || typeof value !== 'object') return;
+  const notice = value as Record<string, unknown>;
+  if (notice.enabled === false || typeof notice.text !== 'string' || !notice.text.trim()) return;
+  let link = '';
+  if (typeof notice.link === 'string' && notice.link.trim()) {
+    try {
+      const url = new URL(notice.link.trim(), location.origin);
+      if (['http:', 'https:'].includes(url.protocol)) link = url.href;
+    } catch {}
+  }
+  return {
+    badge: typeof notice.badge === 'string' && notice.badge.trim() || '站点公告',
+    text: notice.text.trim().replace(/\r\n?/g, '\n'),
+    link,
+  };
 }
 
-function suppressed() {
-  try { return localStorage.getItem(dismissalKey) === today(); } catch { return false; }
+function noticeIdentity(notice: Notice) {
+  // Only visible content defines a notice; remote timestamps and response headers may change independently.
+  return JSON.stringify([notice.badge, notice.text, notice.link]);
+}
+
+function suppressed(notice: Notice) {
+  try { return localStorage.getItem(dismissalKey) === noticeIdentity(notice); } catch { return false; }
 }
 
 export function mountAnnouncement(signal: AbortSignal) {
@@ -18,14 +36,17 @@ export function mountAnnouncement(signal: AbortSignal) {
   if (!dialog) return;
   const content = dialog.querySelector<HTMLElement>('[data-announcement-content]')!;
   const link = dialog.querySelector<HTMLAnchorElement>('[data-announcement-link]')!;
-  const checkbox = dialog.querySelector<HTMLInputElement>('#announcement-today')!;
+  const checkbox = dialog.querySelector<HTMLInputElement>('#announcement-remember')!;
   const body = dialog.querySelector<HTMLElement>('[data-announcement-body]')!;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let revealTimer = 0;
   let closeTimer = 0;
   let requesting = false;
+  let manualRequested = false;
   let returnFocus: HTMLElement | null = null;
   let waitingNotice: Notice | undefined;
+  let waitingMessage: string | undefined;
+  let displayedNotice: Notice | undefined;
   let waitingForOpening = false;
   function reveal() {
     clearTimeout(revealTimer);
@@ -35,26 +56,24 @@ export function mountAnnouncement(signal: AbortSignal) {
     body.removeAttribute('aria-hidden');
     body.setAttribute('aria-busy', 'false');
   }
-  function show(notice?: Notice) {
+  function show(notice?: Notice, message = '暂时没有可显示的公告，稍后再来看看。') {
     if (signal.aborted || !dialog?.isConnected || dialog.open) return;
     if (document.documentElement.hasAttribute('data-opening') || document.hidden) {
       waitingNotice = notice;
+      waitingMessage = message;
       waitingForOpening = true;
       return;
     }
-    content.textContent = notice?.text || '暂时没有可显示的公告，稍后再来看看。';
+    displayedNotice = notice;
+    content.textContent = notice?.text || message;
     dialog.querySelector('#announcement-title')!.textContent = notice?.badge || '站点公告';
     link.hidden = true;
     if (notice?.link) {
-      try {
-        const url = new URL(notice.link, location.origin);
-        if (['http:', 'https:'].includes(url.protocol)) {
-          link.href = url.href;
-          link.hidden = false;
-        }
-      } catch {}
+      link.href = notice.link;
+      link.hidden = false;
     }
-    checkbox.checked = suppressed();
+    checkbox.checked = Boolean(notice && suppressed(notice));
+    checkbox.disabled = !notice;
     shownThisVisit = true;
     returnFocus = document.activeElement as HTMLElement;
     dialog.dataset.state = 'intro';
@@ -77,8 +96,10 @@ export function mountAnnouncement(signal: AbortSignal) {
     if (!dialog!.open || dialog!.dataset.state === 'closing') return;
     clearTimeout(revealTimer);
     try {
-      if (checkbox.checked) localStorage.setItem(dismissalKey, today());
-      else localStorage.removeItem(dismissalKey);
+      if (displayedNotice) {
+        if (checkbox.checked) localStorage.setItem(dismissalKey, noticeIdentity(displayedNotice));
+        else if (suppressed(displayedNotice)) localStorage.removeItem(dismissalKey);
+      }
     } catch {}
     if (reducedMotion.matches) finishClose();
     else {
@@ -87,11 +108,17 @@ export function mountAnnouncement(signal: AbortSignal) {
       closeTimer = window.setTimeout(finishClose, 240);
     }
   }
+  function showIfAllowed(notice: Notice, manual: boolean) {
+    if (!manual && suppressed(notice)) shownThisVisit = true;
+    else show(notice);
+  }
   async function load(manual = false) {
-    if (requesting || (!manual && (shownThisVisit || suppressed()))) return;
-    if (cachedNotice && !manual) { show(cachedNotice); return; }
+    if (requesting) { manualRequested ||= manual; return; }
+    if (!manual && shownThisVisit) return;
+    if (cachedNotice && !manual) { showIfAllowed(cachedNotice, false); return; }
     if (!dialog!.dataset.endpoint) { if (manual) show(); return; }
     requesting = true;
+    manualRequested = manual;
     const controller = new AbortController();
     const cancel = () => controller.abort();
     signal.addEventListener('abort', cancel, { once: true });
@@ -99,19 +126,20 @@ export function mountAnnouncement(signal: AbortSignal) {
     try {
       const response = await fetch(dialog!.dataset.endpoint, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
       if (!response.ok) throw new Error('Notice unavailable');
-      const notice = await response.json() as Notice;
+      const notice = readNotice(await response.json());
       if (signal.aborted) return;
-      if (notice.enabled !== false && typeof notice.text === 'string' && notice.text.trim()) {
-        cachedNotice = notice;
-        show(notice);
-      } else if (manual) show();
+      cachedNotice = notice;
+      if (notice) {
+        showIfAllowed(notice, manualRequested);
+      } else if (manualRequested) show();
       else shownThisVisit = true;
     } catch {
-      if (manual && !signal.aborted) show({ text: '暂时无法获取公告，请检查网络后重试。' });
+      if (manualRequested && !signal.aborted) show(undefined, '暂时无法获取公告，请检查网络后重试。');
     } finally {
       clearTimeout(timeout);
       signal.removeEventListener('abort', cancel);
       requesting = false;
+      manualRequested = false;
     }
   }
   for (const button of dialog.querySelectorAll('[data-dismiss-announcement]')) button.addEventListener('click', dismiss, { signal });
@@ -137,8 +165,9 @@ export function mountAnnouncement(signal: AbortSignal) {
   function flushWaitingNotice() {
     if (!waitingForOpening || signal.aborted || document.hidden || document.documentElement.hasAttribute('data-opening')) return;
     waitingForOpening = false;
-    show(waitingNotice);
+    show(waitingNotice, waitingMessage);
     waitingNotice = undefined;
+    waitingMessage = undefined;
   }
   document.addEventListener('kukie:opening-finished', flushWaitingNotice, { signal });
   document.addEventListener('visibilitychange', flushWaitingNotice, { signal });

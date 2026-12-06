@@ -2,6 +2,7 @@ import { feedbackAction, feedbackLimits, feedbackOrigin, feedbackPageUrl, feedba
 import { json, readJson } from '../_lib/json.js';
 
 const requestLimit = 16 * 1024;
+const pagesOrigin = 'https://hugo-a3u.pages.dev';
 const singleLine = /^[^\u0000-\u001f\u007f]*$/;
 const freeText = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]*$/;
 
@@ -49,7 +50,9 @@ async function verifyTurnstile(token, secret, hostname, visitorIp) {
 export async function onRequest({ request, env }) {
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: '请求方法不支持。' }, 405, { Allow: 'GET, POST' });
 
-  const { origin, hostname } = new URL(request.url);
+  const requestUrl = new URL(request.url);
+  // ESA uses the production Pages domain as its upstream Host.
+  const { origin, hostname } = requestUrl.origin === pagesOrigin ? new URL(feedbackOrigin) : requestUrl;
   const hostnames = (env.TURNSTILE_HOSTNAMES ?? new URL(feedbackOrigin).hostname).split(',').map(item => item.trim().toLowerCase());
   if (!hostnames.includes(hostname)) return json({ error: '请从博客的正式反馈页面提交。' }, 403);
   if (request.method === 'POST' && request.headers.get('Origin') !== origin) return json({ error: '请从博客的反馈页面提交。' }, 403);

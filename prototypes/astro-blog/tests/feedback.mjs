@@ -3,6 +3,7 @@ import { mock, test } from 'node:test';
 import { onRequest } from '../../../functions/api/feedback.js';
 
 const origin = 'https://www.kukie.cn';
+const pagesOrigin = 'https://hugo-a3u.pages.dev';
 const relay = 'https://relay.example.test/hook/' + 'a'.repeat(32);
 const bindings = {
   TURNSTILE_SITE_KEY: 'test-public-key',
@@ -11,10 +12,10 @@ const bindings = {
 };
 const feedback = { type: 'article', message: '文章中有一个错别字。', page: '/posts/axisnow-cdn/' };
 
-function submit(input, env = bindings, site = origin) {
+function submit(input, env = bindings, site = origin, requestOrigin = site) {
   const request = new Request(site + '/api/feedback', {
     method: 'POST',
-    headers: { Origin: site, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.10' },
+    headers: { Origin: requestOrigin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.10' },
     body: JSON.stringify(input),
   });
   return onRequest({ request, env });
@@ -23,10 +24,14 @@ function submit(input, env = bindings, site = origin) {
 test('rejects missing configuration, unapproved hosts, and missing tokens before calling upstream', async () => {
   const fetch = mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected upstream request'); });
   try {
-    const response = await onRequest({ request: new Request(origin + '/api/feedback'), env: bindings });
-    assert.deepEqual(await response.json(), { sitekey: bindings.TURNSTILE_SITE_KEY });
+    for (const site of [origin, pagesOrigin]) {
+      const response = await onRequest({ request: new Request(site + '/api/feedback'), env: bindings });
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { sitekey: bindings.TURNSTILE_SITE_KEY });
+    }
     assert.equal((await submit(feedback, { ...bindings, TURNSTILE_SECRET: '' })).status, 503);
     assert.equal((await submit(feedback, bindings, 'https://preview.pages.dev')).status, 403);
+    assert.equal((await submit({ ...feedback, 'cf-turnstile-response': 'test-token' }, bindings, pagesOrigin)).status, 403);
     assert.equal((await submit(feedback)).status, 403);
     assert.equal((await submit({ ...feedback, 'cf-turnstile-response': 'x'.repeat(2049) })).status, 403);
     assert.equal(fetch.mock.callCount(), 0);
@@ -57,7 +62,7 @@ test('requires Siteverify success, the feedback action, and the request hostname
     return Response.json(verified);
   });
   try {
-    const send = token => submit({ ...feedback, 'cf-turnstile-response': token });
+    const send = token => submit({ ...feedback, 'cf-turnstile-response': token }, bindings, pagesOrigin, origin);
     for (const token of ['invalid', 'wrong-host', 'wrong-action']) assert.equal((await send(token)).status, 403);
     for (const token of ['unavailable', 'bad-json']) assert.equal((await send(token)).status, 503);
     assert.equal(messages.length, 0);

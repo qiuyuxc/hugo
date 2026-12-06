@@ -38,7 +38,7 @@ export function mountPageFeatures(signal: AbortSignal) {
       if (!row.hidden) count++;
     }
     const label = document.querySelector('#post-count');
-    if (label) label.textContent = `共 ${count} 篇记录，慢慢读。`;
+    if (label) label.textContent = `共 ${count} 篇文章`;
   }
   if (buttons.length) {
     filter();

@@ -1,7 +1,7 @@
 /* Shared controls and quiet surfaces for the personal notebook. */
 :where(.ui-card) {
   min-width: 0;
-  padding: 24px;
+  padding: 16px;
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -53,43 +53,39 @@
 .subtle-link { color: var(--muted); white-space: nowrap; }
 .text-link { color: var(--text); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--line); }
 .text-link:hover, .subtle-link:hover { color: var(--accent); }
-.text-link svg, .read-arrow svg, .author-more svg { transition: transform .2s; }
-.text-link:hover svg, .read-arrow:hover svg, .author-more:hover svg { transform: translateX(3px); }
+.text-link svg { transition: transform .2s; }
+.text-link:hover svg { transform: translateX(3px); }
 .tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; }
 .tag-cloud a { display: inline-flex; align-items: center; min-height: 36px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); font-size: var(--font-caption); overflow-wrap: anywhere; transition: color .2s, background .2s; }
 .tag-cloud a:hover { color: var(--ink); background: var(--neutral); }
-.sidebar-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.sidebar-title h2 { font-size: 15px; font-weight: 580; }
-.sidebar-title > span, .sidebar-title > svg { color: var(--muted); font-size: var(--font-caption); }
-.search-form { display: flex; align-items: center; gap: 12px; max-width: 740px; padding: 7px 10px 7px 18px; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); color: var(--muted); transition: border-color .2s; }
+.search-form { display: flex; align-items: center; gap: 10px; padding: 2px 6px 2px 12px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); transition: border-color .2s; }
 .search-form:focus-within { border-color: var(--accent); }
 .search-form input { flex: 1; min-width: 0; width: 100%; min-height: 44px; padding: 7px 0; border: 0; border-radius: 5px; outline: 0; background: transparent; color: var(--ink); font-size: var(--font-body); }
 .search-form input::placeholder { color: var(--muted); }
 .search-form button { flex-shrink: 0; min-height: 44px; padding: 10px 14px; border-radius: 10px; color: var(--muted); font-size: var(--font-control); }
 .search-form button:hover { background: var(--neutral); color: var(--ink); }
 .search-status { margin: 0 0 12px; color: var(--muted); font-size: var(--font-control); }
-.empty-state { padding: 32px 24px; margin-top: 24px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); color: var(--muted); }
-.empty-state h1, .empty-state h2 { margin: 0 0 10px; font-size: var(--font-section-title); font-weight: 580; line-height: 1.5; }
+.empty-state { padding: 12px 14px; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); }
+.empty-state h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .preview-notice { padding: 16px 18px; margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: var(--font-control); }
 .comments-section { margin: 40px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .comments-section .section-heading { margin-bottom: 8px; }
 .comments-description, .comments-status { margin: 10px 0 22px; color: var(--muted); font-size: var(--font-control); }
 .comments-status { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 giscus-widget { display: block; width: 100%; min-height: 180px; }
-.friends-intro { max-width: 68ch; margin: 0 0 26px; color: var(--muted); font-size: var(--font-body); line-height: 1.9; }
-.friend-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 22px; }
-.friend-template { padding: 24px; }
+.friend-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.friend-template h2 { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .muted { color: var(--muted); font-size: var(--font-control); }
-.friend-template > p { margin-bottom: 16px; color: var(--muted); font-size: var(--font-control); line-height: 1.8; }
-.friend-template textarea { display: block; width: 100%; min-height: 166px; resize: vertical; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--text); font: 12px/1.9 var(--mono); white-space: pre; overflow-x: auto; }
-.template-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; }
+.friend-template textarea { display: block; width: 100%; resize: vertical; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--text); font: 12px/1.6 var(--mono); white-space: pre; overflow-x: auto; }
+.template-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; margin-top: 8px; }
 .template-actions span { color: var(--muted); font-size: var(--font-caption); }
-.friend-template > .text-link { margin-top: 14px; }
-@media (max-width: 760px) {
-  .friend-templates { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.template-actions span:empty { display: none; }
+.friend-application-note { margin-top: 10px; }
+@media (max-width: 650px) {
+  .friend-templates { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  :where(.ui-card) { padding: 20px; }
+  :where(.ui-card) { padding: 12px; }
   .ui-card-unpadded { padding: 0; }
   .ui-button, .solid-button, .outline-button { padding-inline: 15px; }
   .section-heading { gap: 8px 12px; margin-bottom: 14px; }
@@ -99,6 +95,4 @@ giscus-widget { display: block; width: 100%; min-height: 180px; }
   .comments-section { margin-top: 30px; padding-top: 22px; }
   .comments-section .section-heading { align-items: flex-start; }
   .comments-section .subtle-link { font-size: var(--font-caption); }
-  .friend-template { padding: 20px; }
-  .friend-template textarea { padding: 12px; }
 }

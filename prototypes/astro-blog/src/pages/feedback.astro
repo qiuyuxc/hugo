@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/ui/Button.astro';
+import { feedbackTypes, feedbackLimits } from '../config/feedback.mjs';
+import '../styles/site-services.css';
+const title = '问题反馈';
+const description = '发现文章错别字、链接失效或网站故障？告诉我遇到了什么。';
+---
+<Base title={title} description={description} active={title}>
+  <div class="content-page">
+    <form class="feedback-form" action="/api/feedback" method="post" novalidate aria-labelledby="feedback-title" data-feedback-form>
+      <h1 class="content-title" id="feedback-title">{title}</h1>
+      <fieldset class="feedback-types" aria-describedby="feedback-type-error">
+        <legend>反馈类型</legend>
+        <div class="feedback-options">
+          {Object.entries(feedbackTypes).map(([value, label]) => <label><input class="sr-only" type="radio" name="type" value={value} aria-describedby="feedback-type-error" required /><span>{label}</span></label>)}
+        </div>
+        <p class="feedback-field-error" id="feedback-type-error" hidden></p>
+      </fieldset>
+      <div>
+        <label>问题描述
+          <textarea name="message" rows="4" required maxlength={feedbackLimits.message} aria-describedby="feedback-message-error" placeholder="指出有问题的位置，或描述复现步骤。"></textarea>
+        </label>
+        <p class="feedback-field-error" id="feedback-message-error" hidden></p>
+      </div>
+      <div class="feedback-fields">
+        <div>
+          <label>相关页面 <small>选填</small>
+            <input name="page" type="text" inputmode="url" maxlength={feedbackLimits.page} aria-describedby="feedback-page-error" placeholder="/posts/…/" spellcheck="false" />
+          </label>
+          <p class="feedback-field-error" id="feedback-page-error" hidden></p>
+        </div>
+        <div>
+          <label>联系方式 <small>选填</small>
+            <input name="contact" type="text" maxlength={feedbackLimits.contact} aria-describedby="feedback-contact-error" placeholder="邮箱或其他联系方式" />
+          </label>
+          <p class="feedback-field-error" id="feedback-contact-error" hidden></p>
+        </div>
+      </div>
+      <div hidden><label>网站<input type="text" name="website" autocomplete="off" tabindex="-1" /></label></div>
+      <div data-feedback-verification></div>
+      <div class="feedback-actions">
+        <Button type="submit" disabled><Icon name="message" size={17} /> 提交反馈</Button>
+        <p class="muted">内容会发送给博主。</p>
+      </div>
+      <p class="feedback-result" data-feedback-result role="status" aria-atomic="true"></p>
+      <noscript><p class="muted">请启用 JavaScript 后提交反馈。</p></noscript>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { mountFeedback } from '../scripts/feedback';
+  document.addEventListener('astro:page-load', mountFeedback);
+</script>

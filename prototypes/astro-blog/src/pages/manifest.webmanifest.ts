@@ -1,15 +1,17 @@
+import { siteTitle, themeColors } from '../config/site';
+
 export function GET() {
   return new Response(JSON.stringify({
     id: '/',
-    name: 'Kukie 的个人笔记',
+    name: siteTitle,
     short_name: 'Kukie',
     description: '记录个人随笔与技术实践，离线也能重读看过的笔记。',
     lang: 'zh-CN',
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#f4f4f2',
-    theme_color: '#40463e',
+    background_color: themeColors.light,
+    theme_color: themeColors.light,
     icons: [
       { src: '/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }

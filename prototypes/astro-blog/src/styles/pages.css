@@ -1,8 +1,8 @@
 /* Auxiliary pages share the notebook's spacing and fine dividers. */
-.content-page { width: min(100%, 1040px); min-width: 0; min-height: 55vh; margin-inline: auto; padding-bottom: 20px; }
-.page-intro { padding: 54px 0 36px; }
-.page-intro h1 { max-width: 26ch; margin: 0 0 16px; font-size: clamp(28px, 3.8vw, 42px); font-weight: 580; letter-spacing: -.035em; line-height: 1.35; text-wrap: balance; }
-.page-description { max-width: 65ch; color: var(--muted); font-size: var(--font-body); line-height: 1.9; }
+.content-page { width: min(100%, var(--content-width)); min-width: 0; margin-inline: auto; padding-top: clamp(22px, 4vw, 38px); }
+.content-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+.content-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
+.page-message { margin: 6px 0 12px; color: var(--muted); }
 .search-results { grid-template-columns: minmax(0, 1fr); }
 .archive-year { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 30px; padding: 28px 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .archive-year > h2 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 10px; padding-top: 7px; font-size: 26px; font-weight: 550; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
@@ -14,33 +14,29 @@
 .archive-row a { display: inline-block; padding-block: 2px; }
 .archive-row a:hover { color: var(--accent); }
 .category-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--line); }
-.category-index > a { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 72px; padding: 14px 6px; border-bottom: 1px solid var(--line); transition: background .2s; }
+.category-index > a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 6px; border-bottom: 1px solid var(--line); transition: background .2s; }
 .category-index > a:hover { background: var(--surface); }
 .category-index h2 { flex: 1; min-width: 0; color: var(--ink); font-size: var(--font-body); font-weight: 550; line-height: 1.6; overflow-wrap: anywhere; }
 .category-count { flex-shrink: 0; min-width: 22px; color: var(--muted); font-size: var(--font-caption); text-align: right; font-variant-numeric: tabular-nums; }
 .category-index > a > svg { color: var(--muted); }
-.about-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: start; gap: 70px; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.about-layout { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: start; gap: 32px; }
 .about-layout > .prose { min-width: 0; max-width: 68ch; }
 .about-layout > .prose > :first-child { margin-top: 0; }
-.about-photo { padding: 10px; border: 1px solid var(--card-border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); transform: rotate(3deg); }
-.about-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
-.about-photo figcaption { padding: 14px 0 4px; color: var(--muted); font-size: var(--font-caption); text-align: center; }
+.about-photo { padding: 3px; border: 1px solid var(--card-border); border-radius: 50%; background: var(--surface); }
+.about-photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
 @media (max-width: 900px) {
   .category-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-  .about-layout { grid-template-columns: minmax(0, 1fr) 160px; gap: 36px; }
 }
 @media (max-width: 600px) {
-  .content-page { padding-bottom: 0; }
-  .page-intro { padding: 30px 0 28px; }
-  .page-intro h1 { margin-bottom: 12px; }
+  .content-title { font-size: 20px; }
   .archive-year { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 24px; }
   .archive-year > h2 { padding-top: 0; font-size: 24px; }
   .archive-row { gap: 14px; min-height: 54px; }
   .archive-row h3 { font-size: var(--font-body); }
   .category-index { gap: 0 14px; }
-  .category-index > a { gap: 8px; min-height: 64px; padding: 12px 2px; }
+  .category-index > a { gap: 8px; padding-inline: 2px; }
   .category-index > a > svg { width: 16px; height: 16px; }
   .category-count { min-width: 16px; }
-  .about-layout { display: flex; flex-direction: column-reverse; gap: 28px; padding-top: 26px; }
-  .about-photo { width: 148px; align-self: center; }
+  .about-layout { display: flex; flex-direction: column-reverse; gap: 18px; }
+  .about-photo { width: 96px; align-self: center; }
 }

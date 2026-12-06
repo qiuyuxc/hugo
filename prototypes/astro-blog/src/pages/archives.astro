@@ -1,6 +1,5 @@
 ---
 import Card from '../components/ui/Card.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
 import Base from '../layouts/Base.astro';
 import { getPosts, postUrl, dateLabel } from '../lib/posts';
 const posts = await getPosts();
@@ -8,7 +7,7 @@ const years = [...new Set(posts.map(post => dateLabel(post.data.date).slice(0, 4
 ---
 <Base title="文章归档" active="文章归档">
   <div class="content-page">
-    <PageIntro title="时间留下的笔记。" description={'共 ' + posts.length + ' 篇记录。那些折腾过的事，都在这里。'} />
+    <header class="content-heading"><h1 class="content-title">文章归档</h1><span class="muted">{posts.length} 篇</span></header>
     {years.map(year => <Card class="archive-year" aria-labelledby={'year-' + year}><h2 id={'year-' + year}>{year}<span class="heading-count">{posts.filter(post => dateLabel(post.data.date).startsWith(year)).length}</span></h2><div class="archive-entries">{posts.filter(post => dateLabel(post.data.date).startsWith(year)).map(post => <article class="archive-row"><time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date).slice(5)}</time><h3><a href={postUrl(post)}>{post.data.title}</a></h3></article>)}</div></Card>)}
   </div>
 </Base>

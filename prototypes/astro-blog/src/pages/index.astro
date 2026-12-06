@@ -1,72 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
+import AuthorAvatar from '../components/AuthorAvatar.astro';
 import Icon from '../components/Icon.astro';
 import PostRow from '../components/PostRow.astro';
-import Button from '../components/ui/Button.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
-import { getPosts, postUrl, dateLabel } from '../lib/posts';
+import { siteTitle } from '../config/site';
+import { getPosts, postUrl } from '../lib/posts';
 const posts = await getPosts();
 const categories = [...new Set(posts.flatMap(post => post.data.categories))];
-const tags = [...new Set(posts.flatMap(post => post.data.tags))];
-const topicIcons = ['cloud', 'code', 'globe', 'book'];
-const latest = posts[0];
 ---
 <Base>
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="hero-copy">
-      <p class="hero-greeting" data-motion-from="left" data-motion-delay="40"><span class="status-dot"></span> Kukie 的个人笔记</p>
-      <h1 id="hero-heading"><span class="hero-title-line"><span data-opening-target>折腾不止，</span></span><span class="hero-title-line hero-accent"><span data-opening-target>记录不息。</span></span></h1>
-      <p class="hero-description" data-motion-from="left" data-motion-delay="80">一些技术实践，一点生活随想。<br />把踩过的坑、发现的乐趣，都留在这里。</p>
-      <div class="hero-actions" data-motion-from="left" data-motion-delay="140">
-        <Button href="#notes" class="text-link">翻开我的笔记 <Icon name="arrow" size={18} /></Button>
-        <a href="/about/" class="subtle-link">认识一下 <Icon name="diagonal" size={16} /></a>
+  <section class="home-profile" aria-labelledby="home-heading">
+    <a class="profile-avatar" href="/about/" aria-label="关于 Kukie">
+      <AuthorAvatar width="88" height="88" alt="" fetchpriority="high" />
+    </a>
+    <h1 id="home-heading">{siteTitle}</h1>
+    <p>写 Cloudflare、CDN、网络和日常。</p>
+    <nav class="profile-nav" aria-label="博客入口">
+      <a href="#notes"><strong>{posts.length}</strong> 篇文章</a>
+      <a href="/categories/"><strong>{categories.length}</strong> 个分类</a>
+      <div class="profile-links">
+        {posts.length > 0 && <a class="icon-button" href={postUrl(posts[Math.min(3, posts.length - 1)])} id="random-post" aria-label="随机文章" title="随机文章"><Icon name="shuffle" size={17} /></a>}
+        <a class="icon-button" href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github" size={17} /></a>
+        <a class="icon-button" href="/index.xml" aria-label="RSS 订阅" title="RSS 订阅"><Icon name="rss" size={17} /></a>
       </div>
-      <div class="hero-footnote" data-motion-from="left" data-motion-delay="220"><span><Icon name="code" size={15} /> 技术实践</span><span><Icon name="coffee" size={15} /> 生活随想</span><span><Icon name="sparkle" size={15} /> 保持好奇</span></div>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-orbit" aria-hidden="true"></div>
-      <figure class="hero-art" data-motion-from="right" data-motion-delay="160">
-        <div class="photo-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>日常的切片</span><Icon name="sparkle" size={14} /></div>
-        <div class="hero-photo"><img src="/hero/hero-1.jpg" width="1024" height="768" alt="阳光下的动漫女孩用手比出取景框" fetchpriority="high" /></div>
-        <figcaption><span>在代码之外，也看看世界。</span><Icon name="diagonal" size={16} /></figcaption>
-      </figure>
-      <span class="photo-stamp" data-motion-from="right" data-motion-delay="280"><Icon name="coffee" size={16} /> 保持好奇，慢慢记录</span>
-      {latest && <a class="featured-note" href={postUrl(latest)} data-motion-from="left" data-motion-delay="380"><span class="featured-copy"><span>最近写下 · {dateLabel(latest.data.date)}</span><strong>{latest.data.title}</strong></span><Icon name="arrow" size={20} /></a>}
-    </div>
+    </nav>
   </section>
 
-  <div class="journal-divider"><p><Icon name="book" size={16} /> 一些技术实践，一点生活随想。</p><div class="journal-stats"><span><strong>{posts.length}</strong> 篇记录</span><span><strong>{categories.length}</strong> 个主题</span><span><strong>{tags.length}</strong> 个关键词</span></div></div>
-
-  <div class="journal-layout" id="notes">
-    <section class="notes-section" aria-labelledby="notes-heading">
-      <SectionHeading title="写下的那些事" id="notes-heading">
-        <a class="subtle-link" href="/archives/">全部归档 <Icon name="arrow" size={16} /></a>
-      </SectionHeading>
-      <div class="filter-tabs" aria-label="按分类筛选文章">
-        <button type="button" class="active" data-category="all" aria-pressed="true">全部文章 <span>{posts.length}</span></button>
-        {categories.map(category => <button type="button" data-category={category} aria-pressed="false">{category}</button>)}
-      </div>
-      <div class="post-list" data-scroll-posts>{posts.map((post, index) => <PostRow post={post} index={index} />)}</div>
-      <p class="list-end" aria-live="polite"><span></span><span id="post-count">共 {posts.length} 篇记录，慢慢读。</span><span></span></p>
-    </section>
-
-    <aside class="journal-sidebar" aria-label="关于作者及文章分类">
-      <section class="author-note" aria-labelledby="author-heading" data-motion-from="right" data-motion-delay="80">
-        <div class="author-heading"><img src="/hero/avatar.jpg" width="44" height="44" alt="Kukie 的头像" /><div><h2 id="author-heading">Kukie</h2><p>喜欢折腾，也喜欢记录</p></div></div>
-        <p class="author-description">关注 Cloudflare、CDN 和网络优化。比起标准答案，更喜欢亲手试一试。</p>
-        <a class="author-more" href="/about/">关于我 <Icon name="arrow" size={17} /></a>
-      </section>
-      <section class="sidebar-section" data-motion-from="right" data-motion-delay="140">
-        <div class="sidebar-title"><h2>按主题翻阅</h2><Icon name="grid" size={17} /></div>
-        <div class="topic-list">{categories.map((category, index) => <a href={'/?category=' + encodeURIComponent(category) + '#notes'}><span class="topic-symbol" data-tone={index % 3}><Icon name={topicIcons[index % topicIcons.length]} size={18} /></span><span>{category}</span><span class="topic-count">{posts.filter(post => post.data.categories.includes(category)).length}</span><Icon name="arrow" size={15} /></a>)}</div>
-      </section>
-      <section class="sidebar-section" data-motion-from="right" data-motion-delay="200">
-        <div class="sidebar-title"><h2>常出现的关键词</h2><Icon name="sparkle" size={17} /></div>
-        <div class="tag-cloud">{tags.slice(0, 12).map(tag => <a href={'/search/?q=' + encodeURIComponent(tag)}>{tag}</a>)}</div>
-      </section>
-      {posts.length > 0 && <a class="random-note" href={postUrl(posts[Math.min(3, posts.length - 1)])} id="random-post"><span class="random-symbol"><Icon name="shuffle" size={23} /></span><div><strong>随便翻翻</strong><span>让好奇心选一篇笔记</span></div><Icon name="arrow" size={18} /></a>}
-      <a class="subscribe-note" href="/index.xml"><Icon name="rss" size={20} /><div><strong>订阅我的笔记</strong><span>新记录，用 RSS 慢慢收集</span></div><Icon name="diagonal" size={16} /></a>
-      <p class="sidebar-colophon">这个角落不大，<br />刚好装得下我的好奇心。</p>
-    </aside>
-  </div>
+  <section class="notes-section" id="notes" aria-labelledby="notes-heading">
+    <SectionHeading title="文章" id="notes-heading">
+      <a class="subtle-link" href="/archives/">全部归档 <Icon name="arrow" size={16} /></a>
+    </SectionHeading>
+    <div class="filter-tabs" aria-label="按分类筛选文章">
+      <button type="button" class="active" data-category="all" aria-pressed="true">全部</button>
+      {categories.map(category => <button type="button" data-category={category} aria-pressed="false">{category}</button>)}
+    </div>
+    <div class="post-list" data-scroll-posts>{posts.map((post, index) => <PostRow post={post} index={index} />)}</div>
+    <p class="list-end" id="post-count" aria-live="polite">共 {posts.length} 篇文章</p>
+  </section>
 </Base>

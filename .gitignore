@@ -7,3 +7,6 @@ Thumbs.db
 /content/.obsidian
 /data/links_rss.json
 /data/bangumi.json
+/.dev.vars*
+/.env*
+/.wrangler/

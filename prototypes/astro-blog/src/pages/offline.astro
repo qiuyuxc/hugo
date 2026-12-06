@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Button from '../components/ui/Button.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
 ---
 <Base title="暂时离线" active="">
   <section class="content-page">
-    <PageIntro title="网络走神了一会儿。" description="这篇笔记还没有缓存。已经读过的页面可以继续离线访问，评论和最新公告需要联网。" />
+    <h1 class="content-title">暂时离线</h1>
+    <p class="page-message">这页尚未缓存，联网后即可打开。</p>
     <Button href="/">回到首页 <Icon name="arrow" size={18} /></Button>
   </section>
 </Base>

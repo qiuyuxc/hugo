@@ -92,10 +92,10 @@ try {
       await go('/');
       if (path.includes('#')) {
         await evaluate(`document.querySelector('a[href="#notes"]').click()`);
-        await waitFor('location.hash === "#notes" && scrollY > 300', 'Notes button reaches the article list');
+        await waitFor('location.hash === "#notes" && scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80', 'Notes link reaches the article list');
         await pause(700);
       }
-      await evaluate('document.querySelector(".post-row h3 a").scrollIntoView({ block: "center", behavior: "instant" })');
+      await evaluate('document.querySelector(".post-row h3 a").scrollIntoView({ block: "start", behavior: "instant" })');
       await pause(250);
       const listY = await evaluate('scrollY');
       assert.ok(listY > 0, 'The article list is scrolled before opening a post');
@@ -127,7 +127,7 @@ try {
     for (const selector of ['.article-back', '.article-end a']) {
       await go('/posts/axisnow-cdn/');
       await route(`document.querySelector(${JSON.stringify(selector)}).click()`, '/');
-      await waitFor('location.hash === "#notes" && scrollY > 300', 'Article return link reaches the notes section');
+      await waitFor('location.hash === "#notes" && scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80', 'Article return link reaches the notes section');
       const before = await state();
       await reload();
       const after = await state();
@@ -141,7 +141,7 @@ try {
   await go('/');
   const category = await evaluate('document.querySelector("[data-category]:not([data-category=all])").dataset.category');
   await go(`/?category=${encodeURIComponent(category)}#notes`);
-  assert.ok(await evaluate('scrollY') > 300, 'Category link still reaches the notes section');
+  assert.ok(await evaluate('scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80'), 'Category link still reaches the notes section');
   await reload();
   assert.equal(await evaluate('scrollY'), 0, 'Filtered homepage refresh starts at top');
   assert.equal(await evaluate('location.hash'), '', 'Filtered homepage refresh removes the notes anchor');

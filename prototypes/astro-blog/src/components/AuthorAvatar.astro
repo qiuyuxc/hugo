@@ -1,0 +1,23 @@
+---
+import { authorAvatar, localAvatar } from '../config/author';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'referrerpolicy'>;
+---
+<img {...Astro.props} src={authorAvatar} referrerpolicy="no-referrer" data-avatar-fallback={authorAvatar === localAvatar ? undefined : localAvatar} />
+
+<script>
+  function useLocalAvatar(this: HTMLImageElement) {
+    const fallback = this.dataset.avatarFallback;
+    if (!fallback) return;
+    delete this.dataset.avatarFallback;
+    this.src = fallback;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-avatar-fallback]')) {
+      if (image.complete && !image.naturalWidth) useLocalAvatar.call(image);
+      else image.addEventListener('error', useLocalAvatar, { once: true });
+    }
+  });
+</script>

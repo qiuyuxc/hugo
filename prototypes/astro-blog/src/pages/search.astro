@@ -2,13 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import PostRow from '../components/PostRow.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
 import { getPosts } from '../lib/posts';
 const posts = await getPosts();
 ---
 <Base title="搜索笔记" active="搜索">
   <div class="content-page">
-    <PageIntro title="找一篇，慢慢读。" description="在标题、摘要和标签里，找找你感兴趣的内容。" />
+    <h1 class="sr-only">搜索文章</h1>
     <form class="search-form" role="search" action="/search/"><Icon name="search" size={18} /><input id="search-input" name="q" type="search" placeholder="试试 Cloudflare、CDN、图床…" aria-label="搜索文章标题、摘要和标签" autocomplete="off" /><button type="button" id="clear-search">清空</button></form>
     <p class="search-status" id="search-status" role="status">全部 {posts.length} 篇文章</p>
     <noscript><p class="preview-notice">开启 JavaScript 后可以筛选搜索结果，也可以直接浏览下方全部文章。</p></noscript>

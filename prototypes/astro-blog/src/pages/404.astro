@@ -2,11 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Button from '../components/ui/Button.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
 ---
 <Base title="没有找到这一页" active="">
   <section class="content-page">
-    <PageIntro title="这页笔记，好像走丢了。" description="404 · 换条路看看，或许会遇到其他有趣的记录。" />
+    <header class="content-heading"><h1 class="content-title">没有找到这一页</h1></header>
     <Button href="/">回到首页 <Icon name="arrow" size={18} /></Button>
   </section>
 </Base>

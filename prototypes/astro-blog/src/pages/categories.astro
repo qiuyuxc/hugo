@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
 import { getPosts } from '../lib/posts';
 const posts = await getPosts();
 const categories = [...new Set(posts.flatMap(post => post.data.categories))];
@@ -9,7 +8,7 @@ const icons = ['cloud', 'code', 'globe', 'book'];
 ---
 <Base title="文章分类" active="分类">
   <div class="content-page">
-    <PageIntro title="从一个兴趣开始。" description="顺着不同的主题，翻翻我的笔记本。" />
+    <header class="content-heading"><h1 class="content-title">分类</h1></header>
     <div class="category-index">{categories.map((category, index) => {
       const count = posts.filter(post => post.data.categories.includes(category)).length;
       return <a href={'/?category=' + encodeURIComponent(category) + '#notes'}>

@@ -1,6 +1,5 @@
 ---
-import Card from '../components/ui/Card.astro';
-import PageIntro from '../components/ui/PageIntro.astro';
+import AuthorAvatar from '../components/AuthorAvatar.astro';
 import Base from '../layouts/Base.astro';
 import { getEntry, render } from 'astro:content';
 const page = await getEntry('pages', 'about');
@@ -8,7 +7,10 @@ const { Content } = await render(page!);
 ---
 <Base title="关于 Kukie" active="关于">
   <div class="content-page">
-    <PageIntro title="你好，路过的朋友。" description="欢迎来到 Kukie 的个人笔记。" />
-    <Card as="div" class="about-layout"><article class="prose"><Content /></article><figure class="about-photo"><img src="/hero/avatar.jpg" alt="Kukie 的头像" width="230" height="230" /><figcaption>是我，Kukie。</figcaption></figure></Card>
+    <h1 class="sr-only">关于 Kukie</h1>
+    <div class="about-layout">
+      <article class="prose"><Content /></article>
+      <figure class="about-photo"><AuthorAvatar alt="Kukie 的头像" width="120" height="120" /></figure>
+    </div>
   </div>
 </Base>

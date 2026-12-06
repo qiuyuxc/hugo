@@ -59,7 +59,7 @@ comment: false      # 可选，关闭单篇评论
 
 常用自定义：
 
-- 换头像：替换 `static/hero/avatar.jpg`
+- 换头像：更新 QQ 头像，博客通过 `hugo.toml` 中的 `[params.author].avatar` 读取。图片加载失败时使用 `static/hero/avatar.jpg`。
 - 换图标：替换 `static/favicon.png` 与 `static/favicon.ico`
 - 首页 Hero 背景：默认接入你自己的 [Static_RandomPicAPI](https://github.com/qiuyuxc/Static_RandomPicAPI) 随机图（引用方案：仅加载 `random.js`，不克隆仓库、不维护副本）
   - 地址在 `hugo.toml` → `[params.hero]` → `randomPicApi`（当前 `https://pic.kukie.cn/random.js`；需把该仓库 `node build.js` 生成的 `dist/` 产物部署到 `pic.kukie.cn`，新加图后重跑构建即可生效）
@@ -138,7 +138,30 @@ JSON 字段（`text` 之外都可选）：
   - 更换域名或重新生成 key：同步修改 `indexnow.yml` 的 `SITE_BASE` / `INDEXNOW_KEY`，并替换 `static/` 下同名 key 文件。
 - **Vercel / Netlify**：保留根目录构建入口与 `public` 输出，使用同一套 Astro 构建。Cloudflare / Netlify 可直接读取产物中的 `_redirects`；其他托管平台需配置等效的旧地址跳转规则。
 
-Astro 正式构建生成 canonical、`robots.txt`、`sitemap.xml`、`index.xml` 和旧文章/分类/标签的跳转规则；正式域名在 `prototypes/astro-blog/astro.config.mjs` 与 `src/config/site.ts` 中维护。根构建将 `PUBLIC_SITE_RELEASE` 设为正式模式，Cloudflare 非 master 分支、Netlify 非 production context 和 Vercel 非 production 环境使用禁止收录的预览模式。API 和原生 App 不在此构建流程中。
+Astro 正式构建生成 canonical、`robots.txt`、`sitemap.xml`、`index.xml` 和旧文章/分类/标签的跳转规则；正式域名在 `prototypes/astro-blog/astro.config.mjs` 与 `src/config/site.ts` 中维护。根构建将 `PUBLIC_SITE_RELEASE` 设为正式模式，Cloudflare 非 master 分支、Netlify 非 production context 和 Vercel 非 production 环境使用禁止收录的预览模式。旧博客 API 和原生 App 独立部署。
+
+### 站点状态与问题反馈
+
+`/status/` 和 `/feedback/` 由 Astro 构建。Cloudflare Pages 从仓库根目录的 `functions/` 部署对应接口，`static/_routes.json` 将函数调用限制在 `/api/status` 和 `/api/feedback`。本地完整预览可在根目录构建后运行 `npx wrangler pages dev public`。Astro 的独立静态预览可查看排版，接口需要 Pages 运行时。
+
+在 Cloudflare Pages 项目的 **Settings → Variables and Secrets** 为需要的部署环境配置以下变量。本地预览可用仓库根目录的 `.dev.vars`。
+
+| 变量 | 用途 |
+| --- | --- |
+| `UPTIME_KUMA_STATUS_PAGE_URL` | 可选。默认是 `https://status.kukie.cn/status/kukie`。填公开状态页的完整 HTTPS 地址，博客按其 slug 读取状态页和心跳 JSON。 |
+| `FEEDBACK_RELAY_URL` | 加密 Secret。在 `fs-qy` 创建一个收博客反馈的中转，填写中转台生成的完整 HTTPS `/hook/…` 地址。 |
+| `FEEDBACK_RELAY_SECRET` | 加密 Secret。该中转开启「中转地址签名」时，填写发送端使用的签名密钥。 |
+| `TURNSTILE_SITE_KEY` | Turnstile 站点公钥。在 Cloudflare 的 Turnstile 中为 `www.kukie.cn` 创建 Managed 小组件后获取。 |
+| `TURNSTILE_SECRET` | 同一小组件的私钥，以加密 Secret 保存。 |
+| `TURNSTILE_HOSTNAMES` | 可选，默认只开放 `www.kukie.cn`。预览环境可配置自己的小组件及主机名，以逗号分隔。通过 `localhost` 或 `127.0.0.1` 测试时，填入实际访问的本地主机名。 |
+
+反馈提交时按需加载 Turnstile。Pages Function 校验令牌、域名和 `blog_feedback` 动作后，通过 `fs-qy` 把反馈发给飞书群。缺少配置或验证失败时停止转发，表单保留原内容。
+
+在 `kukie.cn` 的 Cloudflare WAF 中，可以用一条按 IP 计数的限流规则覆盖反馈接口。示例为 10 秒内超过 6 次请求即阻止 10 秒。这个路径匹配会同时统计公钥读取与反馈提交，可在 Cloudflare 控制台单独启用。
+
+```text
+http.request.uri.path eq "/api/feedback"
+```
 
 ## 迁移记录（2026-09-09）
 

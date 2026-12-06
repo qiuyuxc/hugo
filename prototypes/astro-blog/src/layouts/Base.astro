@@ -5,7 +5,6 @@ import '../styles/pages.css';
 import '../styles/article.css';
 import '../styles/interactions.css';
 import '../styles/motion.css';
-import '../styles/opening.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import Navigation from '../components/Navigation.astro';
@@ -13,12 +12,11 @@ import Announcement from '../components/Announcement.astro';
 import Footer from '../components/Footer.astro';
 import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
-import SiteOpening from '../components/SiteOpening.astro';
-import { isPublished } from '../config/site';
+import { isPublished, siteTitle, themeColors } from '../config/site';
 import { readingSettings } from '../config/reading';
 interface Props { title?: string; description?: string; active?: string; }
 const { title, description = '记录个人随笔与技术实践。关于 Cloudflare、CDN、网络，也关于生活里的小小发现。', active = '首页' } = Astro.props;
-const noindex = !isPublished || /^\/(?:search|offline|404(?:\.html)?)(?:\/|$)/.test(Astro.url.pathname);
+const noindex = !isPublished || /^\/(?:search|feedback|offline|404(?:\.html)?)(?:\/|$)/.test(Astro.url.pathname);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -30,10 +28,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Kukie 的个人笔记" href="/index.xml" />
-    <meta name="theme-color" content="#f4f4f2" />
+    <meta name="theme-color" content={themeColors.light} />
     <meta name="giscus:backlink" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>{title ? `${title} · Kukie 的个人笔记` : 'Kukie 的个人笔记 · 折腾，也记录'}</title>
+    <title>{title ? `${title} · ${siteTitle}` : siteTitle}</title>
     <link rel="icon" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/app-icon-192.png" />
@@ -53,19 +51,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         if (Number.isInteger(savedSize) && savedSize >= readingSettings.minSize && savedSize <= readingSettings.maxSize) readingSize = savedSize;
       } catch {}
       document.documentElement.style.setProperty('--reading-size', readingSize + 'px');
-      if (!window.__kukieOpeningChecked) {
-        window.__kukieOpeningChecked = true;
-        const navigation = performance.getEntriesByType('navigation')[0];
-        if (location.pathname === '/' && !location.hash && navigation?.type !== 'back_forward' && !history.state?.scrollY && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.dataset.opening = 'pending';
-          delete document.documentElement.dataset.pageEntry;
-          document.documentElement.dataset.openingFallback = String(setTimeout(() => {
-            delete document.documentElement.dataset.opening;
-            delete document.documentElement.dataset.openingFallback;
-            document.dispatchEvent(new CustomEvent('kukie:opening-finished', { detail: { skipped: true } }));
-          }, 3500));
-        }
-      }
     </script>
   </head>
   <body>
@@ -89,7 +74,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </div>
     <Announcement />
     <PageLoader />
-    <SiteOpening />
     <script>
       import '../scripts/runtime';
     </script>

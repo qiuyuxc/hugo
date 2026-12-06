@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/ui/Button.astro';
+import { defaultStatusPage } from '../config/status.mjs';
+import '../styles/site-services.css';
+const title = '站点状态';
+const description = '查看博客及相关服务的运行状态与过去 24 小时的可用率。';
+---
+<Base title={title} description={description} active={title}>
+  <div class="content-page status-page" data-status-page>
+    <header class="content-heading status-heading">
+      <h1 class="content-title">{title}</h1>
+      <div class="status-actions">
+        <Button variant="ghost" data-status-refresh hidden><Icon name="refresh" size={16} /> 刷新</Button>
+        <a class="subtle-link" href={defaultStatusPage} data-status-source target="_blank" rel="noreferrer">Uptime Kuma <Icon name="diagonal" size={15} /></a>
+      </div>
+    </header>
+    <div class="status-overview">
+      <div class="status-overview-copy">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <div>
+          <p data-status-summary role="status">请联网读取监控数据，或打开原状态页。</p>
+          <p class="muted" data-status-detail hidden></p>
+        </div>
+      </div>
+    </div>
+    <div class="status-groups" data-status-groups></div>
+    <template data-status-group>
+      <section class="status-group">
+        <h2></h2>
+        <ul class="status-list"></ul>
+      </section>
+    </template>
+    <template data-status-monitor>
+      <li class="status-monitor">
+        <div class="status-monitor-head">
+          <h3></h3>
+          <span class="status-monitor-state"><i class="status-indicator" aria-hidden="true"></i><span></span></span>
+        </div>
+        <div class="status-history" role="img"></div>
+        <div class="status-monitor-meta">
+          <span data-uptime></span>
+          <time></time>
+        </div>
+      </li>
+    </template>
+  </div>
+</Base>
+
+<script>
+  import { mountStatus } from '../scripts/status';
+  document.addEventListener('astro:page-load', mountStatus);
+</script>

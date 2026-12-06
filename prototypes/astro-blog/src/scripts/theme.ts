@@ -1,10 +1,12 @@
+import { themeColors } from '../config/site';
+
 let busy = false;
 let transition: ViewTransition | undefined;
 
 function syncTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   document.querySelector('.theme-toggle')?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0e0e0e' : '#f4f4f2');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? themeColors.dark : themeColors.light);
   document.dispatchEvent(new CustomEvent('kukie:theme-change', { detail: dark ? 'dark' : 'light' }));
 }
 

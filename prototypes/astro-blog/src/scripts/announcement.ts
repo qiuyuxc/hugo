@@ -44,10 +44,8 @@ export function mountAnnouncement(signal: AbortSignal) {
   let requesting = false;
   let manualRequested = false;
   let returnFocus: HTMLElement | null = null;
-  let waitingNotice: Notice | undefined;
-  let waitingMessage: string | undefined;
+  let pendingNotice: { notice?: Notice; message: string } | undefined;
   let displayedNotice: Notice | undefined;
-  let waitingForOpening = false;
   function reveal() {
     clearTimeout(revealTimer);
     if (signal.aborted || !dialog?.open || dialog.dataset.state !== 'intro') return;
@@ -58,10 +56,8 @@ export function mountAnnouncement(signal: AbortSignal) {
   }
   function show(notice?: Notice, message = '暂时没有可显示的公告，稍后再来看看。') {
     if (signal.aborted || !dialog?.isConnected || dialog.open) return;
-    if (document.documentElement.hasAttribute('data-opening') || document.hidden) {
-      waitingNotice = notice;
-      waitingMessage = message;
-      waitingForOpening = true;
+    if (document.hidden) {
+      pendingNotice = { notice, message };
       return;
     }
     displayedNotice = notice;
@@ -163,13 +159,11 @@ export function mountAnnouncement(signal: AbortSignal) {
     void load(true);
   }, { signal });
   function flushWaitingNotice() {
-    if (!waitingForOpening || signal.aborted || document.hidden || document.documentElement.hasAttribute('data-opening')) return;
-    waitingForOpening = false;
-    show(waitingNotice, waitingMessage);
-    waitingNotice = undefined;
-    waitingMessage = undefined;
+    if (!pendingNotice || signal.aborted || document.hidden) return;
+    const { notice, message } = pendingNotice;
+    pendingNotice = undefined;
+    show(notice, message);
   }
-  document.addEventListener('kukie:opening-finished', flushWaitingNotice, { signal });
   document.addEventListener('visibilitychange', flushWaitingNotice, { signal });
   signal.addEventListener('abort', () => {
     clearTimeout(revealTimer);

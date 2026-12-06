@@ -1,17 +1,29 @@
 ---
-import { primaryLinks, navigationGroups } from '../config/navigation';
+import { primaryLinks, moreLinks } from '../config/navigation';
 import Icon from './Icon.astro';
 const { active } = Astro.props;
-const moreActive = navigationGroups.some(group => group.links.some(link => link.label === active));
+const moreActive = moreLinks.some(link => link.label === active);
 ---
 <div class="nav-row">
   <nav class="primary-navigation" aria-label="主导航">
     <div class="primary-links">{primaryLinks.map(link => <a href={link.href} class:list={{ active: active === link.label }} aria-current={active === link.label ? 'page' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}><Icon name={link.icon || 'book'} size={17} /><span>{link.label}</span></a>)}</div>
     <details class="navigation-more" id="navigation-more">
-      <summary class:list={{ active: moreActive }} aria-controls="navigation-panel">更多 <Icon name="chevron" size={14} /></summary>
+      <summary class:list={{ active: moreActive }} aria-controls="navigation-panel">
+        <span class="navigation-more-label">更多 <Icon name="chevron" size={14} /></span>
+        <span class="navigation-menu-label"><Icon name="menu" size={20} /><span class="sr-only">菜单</span></span>
+      </summary>
       <div class="navigation-panel" id="navigation-panel">
-        {navigationGroups.map(group => <section><h2>{group.label}</h2>{group.links.map(link => <a href={link.href} aria-current={active === link.label ? 'page' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}><span><strong>{link.label}</strong><small>{link.description}</small></span><Icon name={link.external ? 'diagonal' : 'arrow'} size={15} /></a>)}</section>)}
-        <section class="site-tools"><h2>阅读工具</h2><button type="button" data-open-announcement>查看站点公告 <Icon name="book" size={15} /></button><button type="button" data-install-app>安装到桌面 <Icon name="diagonal" size={15} /></button><p data-install-status role="status"></p></section>
+        <section class="navigation-mobile-links" aria-label="站内页面">
+          {primaryLinks.map(link => <a href={link.href} aria-current={active === link.label ? 'page' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}><Icon name={link.icon || 'book'} size={16} />{link.label}</a>)}
+        </section>
+        <section class="navigation-extras" aria-label="其他页面">
+          {moreLinks.map(link => <a href={link.href} aria-current={active === link.label ? 'page' : undefined} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}><Icon name={link.icon || 'arrow'} size={16} />{link.label}</a>)}
+        </section>
+        <section class="site-tools" aria-label="站点工具">
+          <button type="button" data-open-announcement><Icon name="book" size={15} />站点公告</button>
+          <button type="button" data-install-app><Icon name="diagonal" size={15} />安装到桌面</button>
+          <p data-install-status role="status"></p>
+        </section>
       </div>
     </details>
   </nav>

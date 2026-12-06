@@ -41,7 +41,6 @@ export function mountSceneMotion(signal: AbortSignal) {
   let frame: number | undefined;
   const disabled = () => reducedMotion.matches || document.hidden;
   const inRoute = () => leaving || document.documentElement.hasAttribute('data-page-transition');
-  const heroWaiting = (target: SceneTarget) => document.documentElement.hasAttribute('data-opening') && Boolean(target.element.closest('.hero'));
 
   function offset(target: SceneTarget) {
     const distance = Math.max(36, Math.min(innerWidth * .095, 140));
@@ -126,7 +125,6 @@ export function mountSceneMotion(signal: AbortSignal) {
         show(target);
         continue;
       }
-      if (heroWaiting(target)) continue;
       const visible = onScreen(target);
       if (visible !== target.visible) void play(target, visible, visible ? enterDelay(target) : 0);
     }
@@ -209,18 +207,6 @@ export function mountSceneMotion(signal: AbortSignal) {
     } else stage();
   }, { signal: controller.signal });
   reducedMotion.addEventListener('change', () => stage(), { signal: controller.signal });
-  document.addEventListener('kukie:opening-finished', event => {
-    if ((event as CustomEvent<{ skipped?: boolean }>).detail?.skipped || disabled()) {
-      targets.filter(target => target.element.closest('.hero')).forEach(show);
-      return;
-    }
-    if (inRoute()) return;
-    for (const target of targets) {
-      if (target.element.closest('.hero') && onScreen(target) && !focused(target)) {
-        void play(target, true, enterDelay(target), true);
-      }
-    }
-  }, { signal: controller.signal });
   document.addEventListener('kukie:posts-filtered', () => {
     if (leaving) return;
     for (const target of targets.filter(target => target.element.hasAttribute('data-post'))) {

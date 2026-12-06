@@ -114,7 +114,7 @@ try {
   ` });
   await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1040, deviceScaleFactor: 1, mobile: false });
   await go('/');
-  assert.ok(await evaluate('window.__animations.some(a=>a.name==="opening-character" || (a.name==="page-enter" && a.target==="main"))'), 'Cold page entry must animate its opening or content');
+  assert.ok(await evaluate('window.__animations.some(a=>a.name==="page-enter" && a.target==="main")'), 'Cold page entry animates the content');
   await waitFor('document.querySelector("#announcement-dialog")?.open', 'announcement');
   await waitFor('document.querySelector("#announcement-dialog").dataset.state === "ready"', 'announcement ready');
   await evaluate('document.querySelector("#announcement-remember").checked=true');
@@ -122,6 +122,24 @@ try {
   assert.equal(await evaluate('document.querySelector("#announcement-dialog").dataset.state'), 'closing');
   await waitFor('!document.querySelector("#announcement-dialog").open', 'animated close');
   checks.push('cold entry and animated dismissal');
+  await command('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+  await go('/');
+  assert.ok(await evaluate(`(() => {
+    const header = document.querySelector('.site-header').getBoundingClientRect();
+    const controls = [...document.querySelectorAll('.brand, #navigation-more summary, .search-trigger, .theme-toggle')];
+    return header.height <= 58 && controls.every(control => {
+      const rect = control.getBoundingClientRect();
+      return rect.height >= 44 && rect.top >= header.top && rect.bottom <= header.bottom;
+    }) && document.querySelector('.post-row').getBoundingClientRect().top < innerHeight;
+  })()`), 'Mobile header fits one row and the first article begins on screen');
+  await click('#navigation-more summary');
+  await waitFor('document.querySelector("#navigation-more").open && !document.querySelector("#navigation-more").dataset.menuState', 'Mobile menu opens');
+  const mobileArchive = '.navigation-mobile-links a[href="/archives/"]';
+  assert.ok(await evaluate(`document.querySelector('${mobileArchive}').getBoundingClientRect().width > 0`));
+  await spa(mobileArchive, '/archives/');
+  assert.equal(await evaluate('document.querySelector("#navigation-more").open'), false);
+  checks.push('single-row mobile header, visible articles and menu navigation');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1040, deviceScaleFactor: 1, mobile: false });
   for (const fallback of [false, true]) {
     let override;
     if (fallback) override = await command('Page.addScriptToEvaluateOnNewDocument', {source:'document.startViewTransition = undefined;'});

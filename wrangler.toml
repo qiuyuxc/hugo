@@ -3,6 +3,7 @@
 # 文档：https://developers.cloudflare.com/pages/configuration/build-configuration/
 name = "kukie-hugo-blog"
 compatibility_date = "2026-06-19"
+compatibility_flags = ["fetch_redirect_error"]
 pages_build_output_dir = "./public"
 
 # 在 Cloudflare Dashboard → Build 中设置：

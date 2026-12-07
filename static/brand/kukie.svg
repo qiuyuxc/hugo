@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Kukie · 回旋</title>
+  <defs>
+    <linearGradient id="body" x1="74" y1="12" x2="168" y2="234" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B7A7FF"/>
+      <stop offset=".24" stop-color="#8770FF"/>
+      <stop offset=".53" stop-color="#5341D7"/>
+      <stop offset=".79" stop-color="#4F6DEE"/>
+      <stop offset="1" stop-color="#93E3F7"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="43" y1="114" x2="91" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9B95FF"/>
+      <stop offset=".47" stop-color="#7461F1"/>
+      <stop offset="1" stop-color="#392782"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="185" y1="20" x2="87" y2="138" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C1F7FF"/>
+      <stop offset=".28" stop-color="#99CCFF"/>
+      <stop offset=".6" stop-color="#7D8BFF"/>
+      <stop offset="1" stop-color="#5B46DC"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="112" y1="145" x2="203" y2="225" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4F6FC"/>
+      <stop offset=".33" stop-color="#7DCFF8"/>
+      <stop offset=".7" stop-color="#6687FA"/>
+      <stop offset="1" stop-color="#8E9CFF"/>
+    </linearGradient>
+    <linearGradient id="turn" x1="92" y1="106" x2="116" y2="162" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2C1B7F" stop-opacity="0"/>
+      <stop offset=".53" stop-color="#362589"/>
+      <stop offset="1" stop-color="#463EAE" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="64" y1="23" x2="110" y2="137" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0DFFF"/>
+      <stop offset=".66" stop-color="#C8C2FF" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#E3FFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="contour">
+      <path fill-rule="evenodd" d="M47 227C22 227 10 209 17 184L52 60C61 27 79 10 105 12C129 14 141 31 136 53C155 31 177 20 205 18C198 37 181 57 156 81L127 109C119 117 118 123 126 131C144 149 166 168 183 183C201 200 219 194 231 171C236 197 226 222 201 232C179 240 159 232 139 214C123 200 111 185 96 171C89 183 89 195 83 213C78 229 66 235 47 227ZM77 105C78 88 84 65 90 51C94 41 101 37 107 40C115 44 112 53 105 63C96 76 85 88 77 105Z" clip-rule="evenodd"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#contour)">
+    <path fill="url(#body)" d="M0 0H256V256H0Z"/>
+    <path fill="url(#stem)" d="M8 210C57 231 60 135 84 105C105 78 137 63 136 40C151 79 118 105 97 126C76 151 94 201 59 234L8 237Z"/>
+    <path fill="url(#crest)" d="M78 110C106 71 143 37 205 18C178 62 143 75 124 111C117 123 127 132 138 143C108 146 90 134 78 110Z"/>
+    <path fill="url(#turn)" d="M75 112C93 100 112 104 127 109C119 117 118 123 126 131C133 138 139 143 145 148C125 140 108 147 96 171C87 160 82 142 75 112Z"/>
+    <path fill="url(#tail)" d="M96 143C116 153 146 173 170 196C190 215 218 210 231 171C236 197 226 222 201 232C179 240 159 232 139 214C123 200 111 185 96 171C87 162 86 152 96 143Z"/>
+    <path d="M22 194L59 62C67 34 82 20 103 21C121 22 128 33 126 49" stroke="url(#edge)" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M82 111C106 82 150 43 191 25" stroke="#DCF5FF" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M105 154C123 169 144 192 162 207C190 231 215 217 224 199" stroke="#D1F7FF" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

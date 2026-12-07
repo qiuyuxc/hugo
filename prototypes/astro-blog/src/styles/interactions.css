@@ -1,5 +1,7 @@
-@keyframes page-enter { from { opacity: 0; transform: translateY(24px); } }
+@keyframes page-enter { from { opacity: 0; transform: translateY(var(--page-entry-offset, 24px)); } }
 [data-page-entry] #main { animation: page-enter 440ms cubic-bezier(.22,1,.36,1) backwards; }
+/* Fragment positioning must use the final coordinates throughout page entry. */
+[data-page-entry='anchor'] #main { --page-entry-offset: 0px; }
 [data-page-entering] { opacity: 0; }
 .post-row[data-post-reveal='pending'] { opacity: 0; transform: translateY(24px); }
 .post-row[data-post-reveal='pending']:focus-within { opacity: 1; transform: none; }

@@ -3,11 +3,14 @@ import Base from '../layouts/Base.astro';
 import AuthorAvatar from '../components/AuthorAvatar.astro';
 import Icon from '../components/Icon.astro';
 import PostRow from '../components/PostRow.astro';
+import Sponsor from '../components/Sponsor.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import { siteTitle } from '../config/site';
+import { aliyunSponsor } from '../config/sponsor';
 import { getPosts, postUrl } from '../lib/posts';
 const posts = await getPosts();
 const categories = [...new Set(posts.flatMap(post => post.data.categories))];
+const tags = [...new Set(posts.flatMap(post => post.data.tags))];
 ---
 <Base>
   <section class="home-profile" aria-labelledby="home-heading">
@@ -27,15 +30,38 @@ const categories = [...new Set(posts.flatMap(post => post.data.categories))];
     </nav>
   </section>
 
-  <section class="notes-section" id="notes" aria-labelledby="notes-heading">
-    <SectionHeading title="文章" id="notes-heading">
-      <a class="subtle-link" href="/archives/">全部归档 <Icon name="arrow" size={16} /></a>
-    </SectionHeading>
-    <div class="filter-tabs" aria-label="按分类筛选文章">
-      <button type="button" class="active" data-category="all" aria-pressed="true">全部</button>
-      {categories.map(category => <button type="button" data-category={category} aria-pressed="false">{category}</button>)}
-    </div>
-    <div class="post-list" data-scroll-posts>{posts.map((post, index) => <PostRow post={post} index={index} />)}</div>
-    <p class="list-end" id="post-count" aria-live="polite">共 {posts.length} 篇文章</p>
-  </section>
+  <div class="home-content">
+    <section class="notes-section" id="notes" aria-labelledby="notes-heading">
+      <SectionHeading title="文章" id="notes-heading">
+        <a class="subtle-link" href="/archives/">全部归档 <Icon name="arrow" size={16} /></a>
+      </SectionHeading>
+      <div class="filter-tabs" aria-label="按分类筛选文章">
+        <button type="button" class="active" data-category="all" aria-pressed="true">全部</button>
+        {categories.map(category => <button type="button" data-category={category} aria-pressed="false">{category}</button>)}
+      </div>
+      <div class="post-list" data-scroll-posts>{posts.map((post, index) => <PostRow post={post} index={index} />)}</div>
+      <p class="list-end" id="post-count" aria-live="polite">共 {posts.length} 篇文章</p>
+    </section>
+
+    <aside class="home-sidebar" aria-label="博客索引">
+      <section class="home-sidebar-section">
+        <h2>关于这里</h2>
+        <p>记录 Cloudflare、CDN、网络实践，也收集日常里的小小发现。</p>
+        <a class="home-sidebar-link" href="/about/">更多关于 Kukie <Icon name="arrow" size={15} /></a>
+      </section>
+      {aliyunSponsor.enabled && <div class="home-sponsor-slot" data-home-sponsor-slot><Sponsor placement="home" /></div>}
+      <section class="home-sidebar-section">
+        <h2>按分类浏览</h2>
+        <ul class="home-topic-list">
+          {categories.map(category => <li><a href={'/?category=' + encodeURIComponent(category) + '#notes'}><span>{category}</span><span>{posts.filter(post => post.data.categories.includes(category)).length}</span></a></li>)}
+        </ul>
+      </section>
+      <section class="home-sidebar-section">
+        <h2>常用标签</h2>
+        <div class="home-topic-tags">
+          {tags.slice(0, 12).map(tag => <a href={'/search/?q=' + encodeURIComponent(tag)}>#{tag}</a>)}
+        </div>
+      </section>
+    </aside>
+  </div>
 </Base>

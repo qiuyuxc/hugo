@@ -9,6 +9,11 @@ let sequence = 0;
 const pending = new Map();
 const errors = [];
 const evidence = [];
+const notesReached = `location.hash === '#notes' && scrollY > 0 && (() => {
+  const top = document.querySelector('#notes').getBoundingClientRect().top;
+  const bottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+  return top >= bottom && top < bottom + 40;
+})()`;
 const pause = duration => new Promise(resolve => setTimeout(resolve, duration));
 function command(method, params = {}) {
   return new Promise((resolve, reject) => {
@@ -69,6 +74,7 @@ async function state() {
 
 try {
   await command('Page.enable');
+  await command('Page.bringToFront');
   await command('Runtime.enable');
   await command('Network.enable');
   await command('Network.setBypassServiceWorker', { bypass: true });
@@ -92,7 +98,7 @@ try {
       await go('/');
       if (path.includes('#')) {
         await evaluate(`document.querySelector('a[href="#notes"]').click()`);
-        await waitFor('location.hash === "#notes" && scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80', 'Notes link reaches the article list');
+        await waitFor(notesReached, 'Notes link reaches the article list below the header');
         await pause(700);
       }
       await evaluate('document.querySelector(".post-row h3 a").scrollIntoView({ block: "start", behavior: "instant" })');
@@ -124,10 +130,10 @@ try {
         assert.ok(Math.abs(await evaluate('scrollY') - readingY) < 20, 'Desktop article refresh retains the reading position');
       }
     }
-    for (const selector of ['.article-back', '.article-end a']) {
+    for (const selector of ['.article-back', '.article-end-links a[href="/#notes"]']) {
       await go('/posts/axisnow-cdn/');
       await route(`document.querySelector(${JSON.stringify(selector)}).click()`, '/');
-      await waitFor('location.hash === "#notes" && scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80', 'Article return link reaches the notes section');
+      await waitFor(notesReached, 'Article return link reaches the notes section below the header');
       const before = await state();
       await reload();
       const after = await state();
@@ -141,7 +147,7 @@ try {
   await go('/');
   const category = await evaluate('document.querySelector("[data-category]:not([data-category=all])").dataset.category');
   await go(`/?category=${encodeURIComponent(category)}#notes`);
-  assert.ok(await evaluate('scrollY > 0 && document.querySelector("#notes").getBoundingClientRect().top < 80'), 'Category link still reaches the notes section');
+  await waitFor(notesReached, 'Category link still reaches the notes section below the header');
   await reload();
   assert.equal(await evaluate('scrollY'), 0, 'Filtered homepage refresh starts at top');
   assert.equal(await evaluate('location.hash'), '', 'Filtered homepage refresh removes the notes anchor');
@@ -165,7 +171,7 @@ try {
   console.log(JSON.stringify({ result: 'PASS', checks: ['desktop and mobile article → back → homepage refresh', 'article return and continue links → homepage refresh', 'notes anchor removed on repeated refresh', 'initial restoration starts at top', 'back/forward navigation', 'desktop article refresh position', 'direct notes anchors', 'category retained on refresh', 'storage unavailable and history missing'], evidence }, null, 2));
 } catch (error) {
   console.error(error);
-  console.error(JSON.stringify({ evidence, errors, state: await state() }, null, 2));
+  console.error(JSON.stringify({ evidence, errors, state: await state(), readiness: await evaluate('({ readyState: document.readyState, ready: window.__ready, notesTop: document.querySelector("#notes")?.getBoundingClientRect().top, headerBottom: document.querySelector(".site-header")?.getBoundingClientRect().bottom })') }, null, 2));
   process.exitCode = 1;
 } finally {
   socket.close();

@@ -1,6 +1,5 @@
 /* Individual translate keeps the photo and note cards' own rotation intact. */
 .page-viewport { overflow-x: clip; overflow-y: visible; }
-html[data-page-transition] .site-header:not([data-motion-state]) { opacity: 0; }
 [data-motion-from] { --scene-distance: clamp(36px, 9.5vw, 140px); --scene-offset: calc(var(--scene-distance) * -1); }
 [data-motion-from='right'] { --scene-offset: var(--scene-distance); }
 [data-motion-state='offscreen'], [data-motion-state='leaving'] { opacity: 0; translate: var(--scene-offset) 0; }
@@ -8,6 +7,5 @@ html[data-page-transition] .site-header:not([data-motion-state]) { opacity: 0; }
 [data-motion-state='entering'], [data-motion-state='leaving'] { will-change: translate, opacity; }
 html:not([data-page-transition]) [data-motion-state]:focus-within { opacity: 1 !important; translate: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  html[data-page-transition] .site-header:not([data-motion-state]) { opacity: 1; }
   [data-motion-state] { opacity: 1 !important; translate: none !important; will-change: auto; }
 }

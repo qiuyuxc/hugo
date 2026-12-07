@@ -19,7 +19,7 @@ export default function pwaIntegration() {
           }
         }
         await walk(output);
-        const core = [...assets, '/offline/', '/manifest.webmanifest', '/app-icon-192.png', '/app-icon-512.png'];
+        const core = [...assets, '/offline/', '/manifest.webmanifest', '/brand/kukie.svg', '/favicon.png', '/favicon.ico', '/app-icon-192.png', '/app-icon-512.png'];
         const hash = createHash('sha256');
         for (const path of [...core, ...pages].sort()) {
           hash.update(path);

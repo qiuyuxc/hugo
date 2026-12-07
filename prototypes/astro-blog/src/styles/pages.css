@@ -3,6 +3,21 @@
 .content-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
 .content-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
 .page-message { margin: 6px 0 12px; color: var(--muted); }
+.home-content { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 52px; width: min(100%, var(--content-width)); margin-inline: auto; }
+.home-sidebar { display: grid; gap: 26px; min-width: 0; padding-top: 5px; }
+.home-sponsor-slot:empty { display: none; }
+.home-sidebar-section h2 { margin-bottom: 9px; color: var(--ink); font-size: var(--font-control); font-weight: 600; }
+.home-sidebar-section > p { color: var(--muted); font-size: var(--font-control); line-height: 1.8; }
+.home-sidebar-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 2px; color: var(--muted); font-size: var(--font-control); }
+.home-sidebar-link:hover, .home-topic-list a:hover, .home-topic-tags a:hover { color: var(--ink); }
+.home-sidebar-link svg { transition: transform .2s; }
+.home-sidebar-link:hover svg { transform: translateX(3px); }
+.home-topic-list { padding: 0; margin: 0; list-style: none; }
+.home-topic-list li + li { border-top: 1px solid var(--line); }
+.home-topic-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; color: var(--text); font-size: var(--font-control); }
+.home-topic-list a span:last-child { color: var(--muted); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
+.home-topic-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.home-topic-tags a { min-height: 30px; color: var(--muted); font-size: var(--font-caption); }
 .search-results { grid-template-columns: minmax(0, 1fr); }
 .archive-year { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 30px; padding: 28px 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .archive-year > h2 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 10px; padding-top: 7px; font-size: 26px; font-weight: 550; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
@@ -13,8 +28,8 @@
 .archive-row h3 { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.8; overflow-wrap: anywhere; }
 .archive-row a { display: inline-block; padding-block: 2px; }
 .archive-row a:hover { color: var(--accent); }
-.category-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; border-top: 1px solid var(--line); }
-.category-index > a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 6px; border-bottom: 1px solid var(--line); transition: background .2s; }
+.category-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
+.category-index > a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 6px; border-top: 1px solid var(--line); transition: background .2s; }
 .category-index > a:hover { background: var(--surface); }
 .category-index h2 { flex: 1; min-width: 0; color: var(--ink); font-size: var(--font-body); font-weight: 550; line-height: 1.6; overflow-wrap: anywhere; }
 .category-count { flex-shrink: 0; min-width: 22px; color: var(--muted); font-size: var(--font-caption); text-align: right; font-variant-numeric: tabular-nums; }
@@ -27,8 +42,13 @@
 @media (max-width: 900px) {
   .category-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
 }
+@media (max-width: 960px) {
+  .home-content { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+  .home-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+}
 @media (max-width: 600px) {
   .content-title { font-size: 20px; }
+  .home-sidebar { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .archive-year { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 24px; }
   .archive-year > h2 { padding-top: 0; font-size: 24px; }
   .archive-row { gap: 14px; min-height: 54px; }

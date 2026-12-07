@@ -1,6 +1,5 @@
 
 import { registerPageCleanup } from './page-cleanup.js'
-import { cancelTypeWriter, typeWriter } from './typewriter.js'
 import { appendAlbumViewerLightboxItems, initAlbumVideoThumbs } from './lightbox.js'
 import { getNavbarLayoutOffset } from './navbar.js'
 
@@ -369,26 +368,4 @@ export function initPostToc() {
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onScroll)
   })
-}
-
-export function initPostAiSummary() {
-  const section = document.querySelector('.sakura-post-ai-summary')
-  const el = section?.querySelector('.sakura-post-ai-summary__text')
-  if (!el) return
-
-  const source = section.querySelector('.sakura-post-ai-summary__source')
-  const text = (source?.content?.textContent || el.dataset.text || '').trim()
-  if (!text) return
-
-  registerPageCleanup(cancelTypeWriter)
-
-  const speed = Number(el.dataset.speed || 20)
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (reducedMotion || el.dataset.typewriter === 'false') {
-    el.textContent = text
-    return
-  }
-
-  void typeWriter(el, text, speed)
 }

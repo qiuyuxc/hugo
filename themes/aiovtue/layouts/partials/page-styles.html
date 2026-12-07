@@ -32,12 +32,6 @@
 
 {{- end -}}
 
-{{- if and .IsPage (eq .Section "posts") .Params.ai -}}
-
-  {{- partial "stylesheet.html" (dict "name" "css/post-ai-summary.scss" "key" "post-ai-summary") -}}
-
-{{- end -}}
-
 {{- if partial "signature-needed.html" . -}}
 
 <link rel="stylesheet" data-sakura-page-style="signature" href="{{ `/signature/signature.css` | relURL }}">

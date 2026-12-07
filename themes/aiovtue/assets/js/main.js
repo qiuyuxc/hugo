@@ -12,7 +12,6 @@ import {
   initPostImageRows,
   initMobilePostToc,
   initPostToc,
-  initPostAiSummary,
   initAlbumPasswordGate,
 } from './post-content.js'
 import { initNoticeBoard } from './notice-board.js'
@@ -92,7 +91,6 @@ function mountPage() {
   initTwikooVisitors()
   initAlbumPasswordGate()
   initPostImageRows()
-  initPostAiSummary()
   initLightbox()
   initAlbumVideoThumbs()
   void initCharts().catch((err) => console.warn('[charts]', err))

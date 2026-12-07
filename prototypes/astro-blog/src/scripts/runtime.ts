@@ -1,6 +1,7 @@
 import { navigate } from 'astro:transitions/client';
 import { mountPageFeatures } from './page-features';
 import { mountNavigation } from './navigation';
+import { mountHeader, syncHeaderState } from './header';
 import { mountPostReveal } from './post-reveal';
 import { mountReadingPreferences, copyReadingPreference } from './reading';
 import { mountTheme, cancelThemeTransition } from './theme';
@@ -16,16 +17,21 @@ import { mountSceneMotion } from './scene-motion';
 let pageController: AbortController | undefined;
 
 document.addEventListener('astro:before-preparation', cancelThemeTransition);
+document.addEventListener('astro:after-swap', syncHeaderState);
 document.addEventListener('astro:before-swap', event => {
   pageController?.abort();
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
   copyReadingPreference(event.newDocument);
+  const toc = event.newDocument.querySelector<HTMLDetailsElement>('.article-toc');
+  // Restore history into the final mobile layout, before the router scrolls.
+  if (toc) toc.open = !matchMedia('(max-width: 1024px)').matches;
 });
 document.addEventListener('astro:page-load', () => {
   pageController?.abort();
   pageController = new AbortController();
   const { signal } = pageController;
   mountTheme(signal);
+  mountHeader(signal);
   mountReadingPreferences(signal);
   mountPageFeatures(signal);
   mountNavigation(signal);

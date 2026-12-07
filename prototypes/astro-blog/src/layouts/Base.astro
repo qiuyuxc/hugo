@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/header.css';
 import '../styles/components.css';
 import '../styles/pages.css';
 import '../styles/article.css';
@@ -14,8 +15,8 @@ import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
 import { isPublished, siteTitle, themeColors } from '../config/site';
 import { readingSettings } from '../config/reading';
-interface Props { title?: string; description?: string; active?: string; }
-const { title, description = '记录个人随笔与技术实践。关于 Cloudflare、CDN、网络，也关于生活里的小小发现。', active = '首页' } = Astro.props;
+interface Props { title?: string; description?: string; active?: string; layout?: 'default' | 'article'; }
+const { title, description = '记录个人随笔与技术实践。关于 Cloudflare、CDN、网络，也关于生活里的小小发现。', active = '首页', layout = 'default' } = Astro.props;
 const noindex = !isPublished || /^\/(?:search|feedback|offline|404(?:\.html)?)(?:\/|$)/.test(Astro.url.pathname);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -32,13 +33,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="giscus:backlink" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>{title ? `${title} · ${siteTitle}` : siteTitle}</title>
-    <link rel="icon" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/brand/kukie.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/app-icon-192.png" />
     <ScrollRestoration />
     <ClientRouter />
     <script is:inline define:vars={{ readingSettings }}>
-      document.documentElement.dataset.pageEntry = '';
+      document.documentElement.dataset.pageEntry = location.hash ? 'anchor' : '';
       document.addEventListener('astro:before-preparation', () => {
         delete document.documentElement.dataset.pageEntry;
       }, { once: true });
@@ -53,13 +55,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       document.documentElement.style.setProperty('--reading-size', readingSize + 'px');
     </script>
   </head>
-  <body>
+  <body class:list={{ 'article-layout': layout === 'article' }}>
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="page-viewport">
-    <header class="site-header shell" transition:name="site-header" transition:animate="none" data-motion-from="left" data-motion-delay="40">
+    <div class="header-dock">
+    <header class="site-header shell" transition:name="site-header" transition:animate="none">
       <div class="masthead">
         <a href="/" class="brand" aria-label="Kukie 的个人笔记，首页">
-          <span class="brand-mark"><Icon name="book" size={20} /></span>
+          <img class="brand-mark" src="/brand/kukie.svg" alt="" width="36" height="36" />
           <span class="brand-label">kukie<span class="brand-dot">.</span></span>
         </a>
         <Navigation active={active} />
@@ -69,6 +72,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
       </div>
     </header>
+    </div>
     <main id="main" class="shell"><slot /></main>
     <Footer />
     </div>

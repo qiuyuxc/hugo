@@ -4,6 +4,20 @@ export function mountPageFeatures(signal: AbortSignal) {
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-category]')];
   const rows = [...document.querySelectorAll<HTMLElement>('[data-post]')];
   const scrollList = document.querySelector<HTMLElement>('[data-scroll-posts]');
+  const sponsor = document.querySelector<HTMLElement>('[data-home-sponsor]');
+  const sponsorSlot = document.querySelector<HTMLElement>('[data-home-sponsor-slot]');
+  const singleColumn = matchMedia('(max-width: 960px)');
+  function positionSponsor() {
+    if (!sponsor || !sponsorSlot || !scrollList) return;
+    const visibleRows = rows.filter(row => !row.hidden);
+    const after = visibleRows[Math.min(2, visibleRows.length - 1)];
+    if (singleColumn.matches && after) {
+      if (after.nextElementSibling !== sponsor) after.after(sponsor);
+    } else if (sponsor.parentElement !== sponsorSlot) {
+      sponsorSlot.append(sponsor);
+    }
+  }
+  if (sponsor) singleColumn.addEventListener('change', positionSponsor, { signal });
   let resultAnimations: Animation[] = [];
   function animateResults() {
     resultAnimations.forEach(animation => animation.cancel());
@@ -39,6 +53,7 @@ export function mountPageFeatures(signal: AbortSignal) {
     }
     const label = document.querySelector('#post-count');
     if (label) label.textContent = `共 ${count} 篇文章`;
+    positionSponsor();
   }
   if (buttons.length) {
     filter();
@@ -94,7 +109,11 @@ export function mountPageFeatures(signal: AbortSignal) {
   const body = document.querySelector<HTMLElement>('#article-body');
   if (body) {
     const toc = document.querySelector<HTMLDetailsElement>('.article-toc');
-    if (toc && matchMedia('(max-width: 1024px)').matches) toc.open = false;
+    if (toc) {
+      const compactReading = matchMedia('(max-width: 1024px)');
+      toc.open = !compactReading.matches;
+      compactReading.addEventListener('change', () => { toc.open = !compactReading.matches; }, { signal });
+    }
     document.querySelector('#back-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), { signal });
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-list a')];
     const observer = new IntersectionObserver(entries => {

@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import AlibabaCloudColor from '../assets/brands/alibabacloud-color.svg';
+import AlibabaCloudText from '../assets/brands/alibabacloud-text-cn.svg';
+import { aliyunSponsor as sponsor } from '../config/sponsor';
+
+interface Props { placement: 'home' | 'article'; }
+const { placement } = Astro.props;
+---
+{sponsor.enabled && (
+  <aside class:list={['sponsor', `sponsor-${placement}`]} aria-label={`广告：${sponsor.name}`} data-sponsor="aliyun" data-home-sponsor={placement === 'home' ? '' : undefined}>
+    <div class="sponsor-heading">
+      <p class="sponsor-brand">
+        <AlibabaCloudColor width={28} height={28} aria-hidden="true" focusable="false" />
+        <AlibabaCloudText width={45.5} height={18.2} aria-hidden="true" focusable="false" />
+        <span class="sr-only">{sponsor.name}</span>
+      </p>
+      <span class="sponsor-label">广告 · 推广链接</span>
+    </div>
+    <div class="sponsor-offer">
+      <h2 class="sponsor-title">{sponsor.title}</h2>
+      <a class="sponsor-link" href={sponsor.url} target="_blank" rel="sponsored nofollow noopener noreferrer">
+        {sponsor.action}<Icon name="diagonal" size={14} /><span class="sr-only">（在新窗口打开阿里云活动页）</span>
+      </a>
+    </div>
+    <p class="sponsor-terms">{sponsor.terms}</p>
+  </aside>
+)}
+
+<style>
+  .sponsor { --sponsor-accent: #b64800; min-width: 0; max-width: 380px; }
+  :global([data-theme='dark']) .sponsor { --sponsor-accent: #ffa45f; }
+  .sponsor-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; }
+  .sponsor-brand { display: inline-flex; align-items: center; gap: 5.6px; height: 28px; color: var(--ink); }
+  .sponsor-label { color: var(--muted); font-size: var(--font-caption); }
+  .sponsor-offer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; }
+  .sponsor-title { color: var(--ink); font-size: 16px; font-weight: 550; line-height: 1.6; }
+  .sponsor-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--sponsor-accent); font-size: var(--font-control); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; }
+  .sponsor-link:hover { text-decoration-color: currentColor; }
+  .sponsor-link:focus-visible { outline-color: var(--sponsor-accent); }
+  .sponsor-terms { color: var(--muted); font-size: var(--font-caption); line-height: 1.7; }
+  .sponsor-article { margin-top: 28px; }
+  @media (max-width: 960px) {
+    .sponsor-home { padding-block: 18px; }
+  }
+</style>

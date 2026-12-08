@@ -30,7 +30,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="Kukie 的个人笔记" href="/index.xml" />
     <meta name="theme-color" content={themeColors.light} />
-    <meta name="giscus:backlink" content={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>{title ? `${title} · ${siteTitle}` : siteTitle}</title>
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />

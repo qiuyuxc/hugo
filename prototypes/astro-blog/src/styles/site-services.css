@@ -1,10 +1,9 @@
-.status-heading { justify-content: space-between; align-items: center; }
-.status-overview { padding: 8px 0 4px; }
+.status-overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; margin-bottom: 10px; padding: 8px 0 4px; }
 .status-overview-copy, .status-actions { display: flex; align-items: center; gap: 8px; }
-.status-actions { flex-wrap: wrap; }
+.status-actions { white-space: nowrap; }
 .status-actions .ui-button { padding-inline: 8px; }
 .status-overview-copy [role='status'] { color: var(--ink); font-size: 18px; font-weight: 620; }
-.status-overview-copy .muted { margin-top: 2px; }
+.status-overview [data-status-detail] { grid-column: 1 / -1; padding-inline-start: 19px; }
 .status-indicator { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--status-color, var(--faint)); }
 .status-overview .status-indicator { width: 11px; height: 11px; }
 .status-page [data-state='up'], .feedback-result[data-state='success'] { --status-color: #277553; }
@@ -56,5 +55,14 @@
   .feedback-form { gap: 14px; }
   .feedback-options span, .feedback-form input[type='text'] { min-height: 44px; }
   .status-list, .feedback-fields { grid-template-columns: minmax(0, 1fr); }
+  .status-overview { column-gap: 8px; }
   .status-overview-copy [role='status'] { font-size: 16px; }
+  .status-actions { gap: 4px; }
+  .status-actions :is(.ui-button, .subtle-link) { gap: 4px; font-size: var(--font-caption); }
+  .status-actions .ui-button { min-width: 44px; padding-inline: 4px; }
+}
+
+@media (max-width: 360px) {
+  .status-overview-copy [role='status'] { font-size: 15px; }
+  .status-actions svg { display: none; }
 }

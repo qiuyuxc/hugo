@@ -9,6 +9,7 @@ export const primaryLinks: NavigationLink[] = [
   { label: '首页', href: '/', icon: 'home' },
   { label: '文章归档', href: '/archives/', icon: 'archive' },
   { label: '分类', href: '/categories/', icon: 'grid' },
+  { label: '动态', href: '/memos/', icon: 'message' },
   { label: '友链', href: '/links/', icon: 'link' }
 ];
 

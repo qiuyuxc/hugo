@@ -1,0 +1,88 @@
+export const memosOrigin = 'https://memo.kukie.cn';
+export const memoUsername = 'kukie';
+const creator = `users/${memoUsername}`;
+export const memosProfile = `${memosOrigin}/?creator=${encodeURIComponent(memoUsername)}`;
+
+export interface MemoAuthor { displayName: string; avatarUrl?: string }
+
+export interface MemoAttachment {
+  name: string;
+  filename: string;
+  type: string;
+  externalLink?: string;
+}
+
+export interface Memo {
+  name: string;
+  creator: string;
+  visibility: string;
+  state: string;
+  parent?: string;
+  content: string;
+  createTime: string;
+  updateTime?: string;
+  attachments: MemoAttachment[];
+}
+
+export function webUrl(value: string, base = memosOrigin) {
+  if (!value) return;
+  try {
+    const url = new URL(value, base);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch { /* Invalid URLs are omitted from the rendered memo. */ }
+}
+
+export function attachmentUrl(attachment: MemoAttachment) {
+  return webUrl(attachment.externalLink || `/file/${attachment.name}/${encodeURIComponent(attachment.filename)}`);
+}
+
+function mediaKey(src: string) {
+  const url = new URL(src, memosOrigin);
+  url.hash = '';
+  // Memos uses both /file/attachments/{uid} and /file/attachments/{uid}/{filename}.
+  const resource = /^\/file\/(attachments\/[^/]+)(?:\/|$)/.exec(url.pathname);
+  if (url.origin === memosOrigin && resource) {
+    try { return decodeURIComponent(resource[1]); } catch { return resource[1]; }
+  }
+  return url.href;
+}
+
+export function additionalAttachments(attachments: MemoAttachment[], inlineImages: string[]) {
+  const displayed = new Set(inlineImages.map(mediaKey));
+  return attachments.filter(attachment => {
+    const url = attachmentUrl(attachment);
+    if (!url) return false;
+    const key = mediaKey(url);
+    const duplicate = displayed.has(attachment.name) || displayed.has(key);
+    displayed.add(attachment.name);
+    displayed.add(key);
+    return !duplicate;
+  });
+}
+
+async function readPublicJson(url: URL, signal: AbortSignal) {
+  const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
+  if (!response.ok) throw new Error(`Memos returned ${response.status}`);
+  return response.json();
+}
+
+export async function getMemoAuthor(signal: AbortSignal): Promise<MemoAuthor> {
+  const user = await readPublicJson(new URL(`/api/${creator}`, memosOrigin), signal);
+  if (user.name !== creator) throw new Error('Unexpected Memos user');
+  return { displayName: user.displayName?.trim() || memoUsername, avatarUrl: webUrl(user.avatarUrl || '') };
+}
+
+export async function listPublicMemos(id: string | null, pageToken: string, signal: AbortSignal) {
+  const url = new URL('/api/memos', memosOrigin);
+  let filter = `creator == "${creator}" && visibility == "PUBLIC" && parent == null`;
+  if (id !== null) filter += ` && name in [${JSON.stringify(`memos/${id}`)}]`;
+  url.search = new URLSearchParams({ filter, state: 'NORMAL', orderBy: 'create_time desc', pageSize: id === null ? '12' : '1' }).toString();
+  if (pageToken) url.searchParams.set('pageToken', pageToken);
+
+  const data: { memos: Memo[]; nextPageToken?: string } = await readPublicJson(url, signal);
+  if (!Array.isArray(data.memos)) throw new Error('Missing Memos list');
+  const memos = data.memos.filter(memo => memo?.creator === creator && memo.visibility === 'PUBLIC' &&
+    memo.state === 'NORMAL' && !memo.parent && /^memos\/[^/]+$/.test(memo.name) &&
+    (id === null || memo.name === `memos/${id}`));
+  return { memos, nextPageToken: id === null ? data.nextPageToken || '' : '' };
+}

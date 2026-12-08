@@ -10,7 +10,7 @@
 | 路径 | 说明 |
 |------|------|
 | `prototypes/astro-blog/` | Astro 前端、独立开发命令与页面测试 |
-| `hugo.toml` | 保留的 Hugo 配置，Astro 复用其中公告与页脚配置 |
+| `hugo.toml` | 保留的 Hugo 配置，Astro 复用其中公告、评论与页脚配置 |
 | `content/posts/` | 文章，每篇一个 Markdown 文件，文件名即 URL slug |
 | `content/about.md` | 关于页正文 |
 | `content/links.md` + `data/links.yaml` | 友链页壳子与友链数据 |
@@ -34,7 +34,7 @@ pnpm run build                            # Astro 正式构建到 public/
 
 根目录 `build` / `build:cf` 均进入 `scripts/build.mjs`，安装 Astro 子项目的锁定依赖并构建。直接在子项目运行 `build` 则输出至其 `dist/`，供本地验证，默认禁止搜索引擎收录。原 Hugo 版本仍可用 `pnpm dev` 或 `node scripts/build-hugo.mjs` 维护，需要 Hugo Extended。
 
-下方旧主题、Twikoo 等配置说明仅适用于保留的 Hugo 版本。Astro 的当前功能与验证方式见 [前端说明](prototypes/astro-blog/NOTES.md)。
+Astro 的当前功能与验证方式见 [前端说明](prototypes/astro-blog/NOTES.md)。
 
 ## 写文章
 
@@ -69,20 +69,18 @@ comment: false      # 可选，关闭单篇评论
 
 ## 评论
 
-AIOVTUE 主题支持 **Twikoo / Waline**（原站点使用的 Giscus 不被支持，迁移时评论数据无法直接保留）。
-
-当前使用 **Twikoo 自部署**，服务地址 `tw.kukie.cn`，已在 `hugo.toml` 的 `[params.twikoo]` `envId` 填入：
+Astro 的文章、友链和动态详情使用自部署 **Twikoo**。Astro 与旧 Hugo 主题共用 `hugo.toml` 中的 `[params.twikoo].envId` 配置。
 
 ```toml
 [params.comment]
 provider = 'twikoo'
 
 [params.twikoo]
-envId = 'https://tw.kukie.cn/'
+envId = 'https://api-twikko.kukie.cn/'
 visitorEnable = false   # 需要文章阅读量时改为 true
 ```
 
-如需切换 Waline，把 `provider` 改为 `waline` 并填写 `[params.waline] serverURL` 即可。
+Hugo 主题可将 `provider` 改为 `waline` 并填写 `[params.waline].serverURL` 来切换评论服务。
 
 ## 统计
 

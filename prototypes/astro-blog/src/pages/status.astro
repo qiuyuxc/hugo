@@ -9,22 +9,18 @@ const description = '查看博客及相关服务的运行状态与过去 24 小�
 ---
 <Base title={title} description={description} active={title}>
   <div class="content-page status-page" data-status-page>
-    <header class="content-heading status-heading">
-      <h1 class="content-title">{title}</h1>
+    <h1 class="sr-only">{title}</h1>
+    <header class="status-overview">
+      <div class="status-overview-copy">
+        <span class="status-indicator" aria-hidden="true"></span>
+        <p data-status-summary role="status">请联网读取监控数据，或打开原状态页。</p>
+      </div>
       <div class="status-actions">
         <Button variant="ghost" data-status-refresh hidden><Icon name="refresh" size={16} /> 刷新</Button>
         <a class="subtle-link" href={defaultStatusPage} data-status-source target="_blank" rel="noreferrer">Uptime Kuma <Icon name="diagonal" size={15} /></a>
       </div>
+      <p class="muted" data-status-detail hidden></p>
     </header>
-    <div class="status-overview">
-      <div class="status-overview-copy">
-        <span class="status-indicator" aria-hidden="true"></span>
-        <div>
-          <p data-status-summary role="status">请联网读取监控数据，或打开原状态页。</p>
-          <p class="muted" data-status-detail hidden></p>
-        </div>
-      </div>
-    </div>
     <div class="status-groups" data-status-groups></div>
     <template data-status-group>
       <section class="status-group">

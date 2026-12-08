@@ -1,11 +1,8 @@
 ---
-import { readFileSync } from 'node:fs';
-import { parse } from 'smol-toml';
+import { siteParams } from '../config/hugo';
 import { providerName } from '../lib/cdn';
 import { siteServiceLinks } from '../config/navigation';
-const config = parse(readFileSync(new URL('../../../../hugo.toml', import.meta.url), 'utf8'));
-const params = config.params as Record<string, unknown>;
-const footer = params.footer as { since?: number; serverInfo?: { enable?: boolean; asnFallback?: boolean; entries?: { text: string; url?: string; cdn?: string }[] } };
+const footer = siteParams.footer as { since?: number; serverInfo?: { enable?: boolean; asnFallback?: boolean; entries?: { text: string; url?: string; cdn?: string }[] } };
 const year = new Date().getFullYear();
 const since = footer.since || year;
 const servers = footer.serverInfo;

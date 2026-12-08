@@ -10,15 +10,19 @@
     "test:navigation": "node tests/navigation.mjs",
     "test:scroll": "node tests/scroll.mjs",
     "test:header": "node tests/header.mjs",
+    "test:memos": "node --test tests/memos.mjs",
+    "test:build-preview": "node tests/build-preview.mjs",
     "test:publication": "node tests/publication.mjs",
     "test:feedback": "node --test tests/feedback.mjs",
-    "build": "astro build",
+    "build": "node scripts/build.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 8085"
   },
   "dependencies": {
     "astro": "5.18.2",
-    "giscus": "1.6.0",
-    "smol-toml": "1.6.0"
+    "micromark": "4.0.3",
+    "micromark-extension-gfm": "3.0.0",
+    "smol-toml": "1.6.0",
+    "twikoo": "2.0.20"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

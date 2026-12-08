@@ -10,7 +10,7 @@ const description = '发现文章错别字、链接失效或网站故障？告�
 <Base title={title} description={description} active={title}>
   <div class="content-page">
     <form class="feedback-form" action="/api/feedback" method="post" novalidate aria-labelledby="feedback-title" data-feedback-form>
-      <h1 class="content-title" id="feedback-title">{title}</h1>
+      <h1 class="sr-only" id="feedback-title">{title}</h1>
       <fieldset class="feedback-types" aria-describedby="feedback-type-error">
         <legend>反馈类型</legend>
         <div class="feedback-options">

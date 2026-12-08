@@ -2,7 +2,7 @@
 
 网站界面采用中性色、开放排版与轻量组件，使用 Astro 读取现有博客内容。
 
-本目录提供 Astro 网站前端。根目录构建入口现已接入本项目，保留 Hugo 配置、主题、文章和旧构建脚本；Go 服务端、管理后台和 Android App 的迁移另行处理。评论使用真实 giscus 讨论区，提交评论会写入远端，并非模拟数据。
+本目录提供 Astro 网站前端。根目录构建入口现已接入本项目，保留 Hugo 配置、主题、文章和旧构建脚本；Go 服务端、管理后台和 Android App 的迁移另行处理。评论由自部署 Twikoo 提供。
 
 此预览固定使用 Astro 5.18.2：本机是 Android / Termux，Astro 7 的 Satteri 原生 Markdown 依赖没有对应的 Android 二进制。正式迁移时再按部署环境确认 Astro 版本，不为预览改动全局工具链。
 
@@ -49,6 +49,8 @@ npm --prefix prototypes/astro-blog run dev
 
 预览地址：`http://localhost:8085/`。若端口被占用，不应停止其他项目；先确认后再分配端口。
 
+开发服务运行时，可在仓库根目录执行 `npm --prefix prototypes/astro-blog run test:build-preview`。它记录当前动态和评论脚本的地址，再构建到临时目录，检查归档、文章和原来的脚本地址能否继续访问。`PREVIEW_ORIGIN` 可指定开发服务地址。
+
 静态预览：
 
 ```sh
@@ -58,7 +60,7 @@ npm --prefix prototypes/astro-blog run preview
 
 从 `../../content/posts/**/*.md` 读取真实文章，从 `../../static` 读取图片和字体。修改文章后，开发模式会更新；静态预览需要重新构建。设计稿没有数据库，也不请求管理后台 API。
 
-PWA 需要使用 `build` 后的 `preview` 检查，开发模式不注册 Service Worker。安装与离线阅读要求 HTTPS 或 localhost，普通局域网 HTTP 只能预览页面。缓存限于本站阅读页面和静态资源，不缓存公告接口、giscus、登录请求或其他跨域请求。
+PWA 需要使用 `build` 后的 `preview` 检查，开发模式不注册 Service Worker。安装与离线阅读要求 HTTPS 或 localhost，普通局域网 HTTP 只能预览页面。缓存限于本站阅读页面和静态资源，不缓存公告接口、Twikoo 或其他跨域请求。
 
 ## 已包含与边界
 
@@ -66,7 +68,7 @@ PWA 需要使用 `build` 后的 `preview` 检查，开发模式不注册 Service
 - Astro 页面过渡、日夜斜切切换、可扩展的“更多”导航、公告弹窗和 PWA 离线阅读。
 - 公告沿用 Hugo 配置中的远端数据源：只关闭则刷新再弹，勾选“这则公告不再提醒”后按标题、正文和有效跳转链接记住当前公告，跨天不重弹。每次重新访问仍会拉取远端内容；内容变化才重新提醒，时间戳或响应头变化不影响选择。站内切页不重复打扰，菜单中仍可手动查看并恢复提醒。
 - `npm run test:announcement` 使用独立浏览器上下文和固定远端响应，覆盖跨天记忆、内容更新、手动查看、关闭与拉取失败，以及浏览器存储不可用时的降级；沿用 `PREVIEW_ORIGIN` 和 `CDP_URL`。
-- 评论暂用 `qiuyuxc/fuwari-giscus`，配置在 `src/config/comments.ts`，生命周期在 `src/scripts/comments.ts`；每次 `astro:page-load` 挂载，离开前取消请求和监听。保留现有后端 API，尚未接入它的登录和评论。
+- 文章、友链与动态详情的评论服务地址由 `hugo.toml` 的 `[params.twikoo].envId` 配置。滚动接近评论区时加载 Twikoo，动态按详情链接区分评论。
 - 友链申请入口指向本站仓库 `qiuyuxc/hugo` 的新建 Issue 页面，预填标题与 JSON 申请模板；不自动导入 Fuwari 的友链列表。
 - 原始 Markdown 和图片不搬动；保留 `/posts/<原文件路径>/` 用于本轮体验，不代表已经核对全部 Hugo 历史 URL。
 - 子项目本地预览设置 `noindex`；根目录正式构建允许收录，并生成 canonical、站点地图、RSS 与旧地址跳转。公告只读，评论使用真实第三方服务，管理后台 API 尚未接入。
@@ -94,7 +96,7 @@ PWA 需要使用 `build` 后的 `preview` 检查，开发模式不注册 Service
 
 ## 页脚与阅读切换调整
 
-2026-10-05：页脚继续读取 `hugo.toml` 的 `params.footer.serverInfo`，把旧版彩色 Hosted 徽章改为细分隔线与服务提供方名称。保留手动 CDN 优先、响应头识别与可选 ASN 兜底，滚动接近页脚才请求；识别结果在本次页面会话缓存五分钟，离开页面取消尚未完成的请求。localhost 明确显示“本地预览”，跨域响应头不可读时显示“未识别”，不把它误报成离线。旧配置中的评论服务标为“评论 API”，并不意味着当前 giscus 评论已经改回该 API。
+2026-10-05：页脚继续读取 `hugo.toml` 的 `params.footer.serverInfo`，把旧版彩色 Hosted 徽章改为细分隔线与服务提供方名称。保留手动 CDN 优先、响应头识别与可选 ASN 兜底，滚动接近页脚才请求；识别结果在本次页面会话缓存五分钟，离开页面取消尚未完成的请求。localhost 明确显示“本地预览”，跨域响应头不可读时显示“未识别”，不把它误报成离线。页脚的“评论 API”对应 Twikoo 的服务地址。
 
 切页参考本机 Fuwari 源码的淡出与向上入场节奏，使用 160ms 离场、延迟 140ms 的 280ms 入场，避免新旧内容同时叠加；仍使用 Astro ClientRouter 和原有评论生命周期，不引入第二套路由器。减少动态效果偏好下禁用动画。
 

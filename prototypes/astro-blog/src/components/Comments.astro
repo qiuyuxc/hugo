@@ -1,14 +1,13 @@
 ---
 import Card from './ui/Card.astro';
 import SectionHeading from './ui/SectionHeading.astro';
-import { commentsConfig } from '../config/comments';
-const { title = '留下一点想法' } = Astro.props;
+import { commentEndpoint } from '../config/comments';
+const { title = '留下一点想法', compact = false } = Astro.props;
 ---
-<Card class="comments-section" id="comments" aria-labelledby="comments-heading" data-comments data-config={JSON.stringify(commentsConfig)}>
-  <SectionHeading title={title} id="comments-heading"><a class="subtle-link" href={'https://github.com/' + commentsConfig.repo + '/discussions'} target="_blank" rel="noreferrer">在 GitHub 查看 ↗</a></SectionHeading>
-  <p class="comments-description">使用 GitHub 账号登录，分享你的想法。</p>
+<Card class="comments-section" id="comments" aria-labelledby="comments-heading" data-comments data-comment-env={commentEndpoint}>
+  {compact ? <h2 class="sr-only" id="comments-heading">{title}</h2> : <SectionHeading title={title} id="comments-heading" />}
   <div class="comments-status" role="status" data-comment-status>正在准备评论…</div>
   <div data-comment-mount></div>
   <button class="outline-button" type="button" data-retry-comments hidden>重新加载评论</button>
-  <noscript><p>评论需要启用 JavaScript。你也可以通过上方链接在 GitHub 讨论区留言。</p></noscript>
+  <noscript><p>启用 JavaScript 即可查看和发表评论。</p></noscript>
 </Card>

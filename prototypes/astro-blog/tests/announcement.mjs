@@ -102,7 +102,7 @@ try {
   await command('Network.enable');
   await command('Page.bringToFront');
   await command('Network.setBypassServiceWorker', { bypass: true });
-  await command('Network.setBlockedURLs', { urls: ['*giscus.app*'] });
+  await command('Network.setBlockedURLs', { urls: ['*api-twikko.kukie.cn*'] });
   await command('Fetch.enable', { patterns: [{ urlPattern: '*notice.json*' }] });
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `

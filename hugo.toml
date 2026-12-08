@@ -187,11 +187,11 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
         url = ''
       [[params.footer.serverInfo.entries]]
         text = '存储'
-        url = 'https://cdn.kukie.cn/'
+        url = 'https://cdn.kukie.cn/blog/Tunnel1.png'
       [[params.footer.serverInfo.entries]]
         text = '评论'
-        url = 'https://tw.kukie.cn/'
-        cdn = 'cloudflare'
+        url = 'https://api-twikko.kukie.cn/'
+        cdn = 'esa'
 
 # --- 首页公告栏（右侧域名列表）---
   # --- 首页文章列表布局 ---
@@ -277,7 +277,7 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
   # provider 可选：waline | twikoo
   # 单篇文章可在 front matter 写 comment: false 关闭评论区
   [params.comment]
-    provider = 'twikoo'  # twikoo（自部署于 tw.kukie.cn）；切换 waline 时改此处
+    provider = 'twikoo'  # Hugo 主题使用的评论服务
 
   # --- Waline 评论（https://waline.js.org/）---
   # 仅当 params.comment.provider = waline 时生效；当前使用 twikoo，此处留作切换备用
@@ -285,12 +285,12 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
     serverURL = ''                                # 切换到 waline 时填写服务端地址（末尾不要加 /）
     placeholder = '分享你的想法...'
 
-  # --- Twikoo 评论（仅当 params.comment.provider = twikoo 时生效）---
-  # envId：自部署 Twikoo 的服务地址（tw.kukie.cn，需已运行 twikoo 服务）
+  # --- Astro 与 Hugo 共用的 Twikoo 服务地址 ---
+  # Hugo 主题仅在 params.comment.provider = twikoo 时使用此配置
   # visitorEnable：文章访问量统计（需 provider=twikoo 且已配置 envId）
   # COMMENT_PLACEHOLDER 请在 Twikoo 管理后台「配置」中设置
   [params.twikoo]
-    envId = 'https://tw.kukie.cn/'
+    envId = 'https://api-twikko.kukie.cn/'
     visitorEnable = false  # 按需开启文章阅读量（显示在文章标题下方）
 
   # --- 留言页信封动画图片（文件在 static/envelope/）---

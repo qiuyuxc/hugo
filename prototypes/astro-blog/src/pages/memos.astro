@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/ui/Button.astro';
+import Comments from '../components/Comments.astro';
+import { memosProfile, memoUsername } from '../lib/memos';
+---
+<Base title="动态" active="动态" description="Kukie 在 Memos 上发布的公开动态。">
+  <div class="content-page memos-page" data-memos-page>
+    <h1 class="sr-only">动态</h1>
+    <div class="memo-tools">
+      <a class="subtle-link memo-back" href="/memos/" data-memos-back><Icon name="back" size={15} /> 全部动态</a>
+      <a class="subtle-link memo-source" href={memosProfile} data-memos-source target="_blank" rel="noreferrer">Memos 原站 <Icon name="diagonal" size={12} /></a>
+    </div>
+    <noscript><p class="page-message">启用 JavaScript 即可在本站阅读和评论，也可以打开 Memos 原站。</p></noscript>
+    <div class="memo-layout">
+      <div class="memo-feed" data-memo-feed transition:persist="public-memo-feed">
+        <ol class="memo-list" aria-label="公开动态"></ol>
+        <p class="page-message" role="status" data-memos-status></p>
+        <Button variant="secondary" data-memos-load hidden>加载更多</Button>
+      </div>
+      <section class="memo-detail" id="memo-detail" aria-labelledby="memo-detail-title" data-memo-detail hidden>
+        <header class="memo-detail-heading">
+          <h2 class="sr-only" id="memo-detail-title">动态详情</h2>
+          <a class="subtle-link" href="/memos/" aria-label="关闭详情"><Icon name="close" size={16} /></a>
+        </header>
+        <p class="page-message" role="status" data-detail-status></p>
+        <Button variant="secondary" data-detail-retry hidden>重试</Button>
+        <div data-detail-content></div>
+      </section>
+    </div>
+    <template data-memo-entry>
+      <li class="memo-entry">
+        <article class="memo-post">
+          <header class="memo-post-heading">
+            <a class="subtle-link memo-open" data-memo-discussion aria-controls="memo-detail">详情 <Icon name="arrow" size={14} /></a>
+            <a class="subtle-link memo-original" data-memo-original target="_blank" rel="noreferrer">原文 <Icon name="diagonal" size={12} /></a>
+          </header>
+          <div class="prose memo-content"></div>
+          <ul class="memo-attachments" aria-label="附件" hidden></ul>
+        </article>
+      </li>
+    </template>
+    <template data-memo-byline>
+      <span class="memo-byline">
+        <img class="memo-avatar" alt="" width="36" height="36" decoding="async" hidden />
+        <span class="memo-who"><strong data-memo-author>{memoUsername}</strong><time></time></span>
+      </span>
+    </template>
+    <template data-memo-comments><Comments title="评论" compact /></template>
+  </div>
+</Base>
+
+<script>
+  import { mountMemos } from '../scripts/memos';
+  document.addEventListener('astro:page-load', mountMemos);
+</script>
+
+<style>
+  .memo-tools { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+  .memo-source { margin-inline-start: auto; min-height: 28px; gap: 3px; font-size: var(--font-caption); font-weight: 400; }
+  .memo-list, .memo-attachments { margin: 0; padding: 0; list-style: none; }
+  .memo-feed, .memo-detail { min-width: 0; }
+  .memo-content { max-width: 78ch; }
+  .memo-entry { padding-block: 18px; border-top: 1px solid var(--line); }
+  .memo-post-heading, .memo-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .memo-post-heading { margin-bottom: 12px; }
+  .memo-byline { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .memo-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+  .memo-who { display: grid; min-width: 0; }
+  .memo-who strong { color: var(--ink); font-size: var(--font-control); font-weight: 600; overflow-wrap: anywhere; }
+  .memo-who time, .memo-open, .memo-original { color: var(--muted); font-size: var(--font-caption); }
+  .memo-who time { font-variant-numeric: tabular-nums; }
+  .memo-original, .memo-back { display: none; }
+  .memo-entry[data-active] .memo-open { display: none; }
+  .memo-entry[data-active] .memo-original { display: inline-flex; }
+  .memo-content :global(p) { white-space: pre-line; }
+  .memo-content :global(img), .memo-attachments :global(img) { width: auto; height: auto; max-width: 100%; max-height: min(62vh, 32rem); margin: 10px 0; object-fit: contain; border-radius: 8px; }
+  .memo-content :global(h2) { font-size: var(--font-card-title); }
+  .memo-attachments { display: grid; gap: 8px; margin-top: 12px; color: var(--accent); overflow-wrap: anywhere; }
+  .memo-attachments :global(a:hover) { text-decoration: underline; }
+  .memo-detail-heading a { margin-inline-start: auto; min-height: 32px; }
+  @media (min-width: 801px) {
+    .memos-page[data-selected] .memo-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); align-items: start; gap: clamp(20px, 3vw, 40px); }
+    .memos-page[data-selected] .memo-feed { position: sticky; top: var(--navigation-offset); max-height: calc(100dvh - var(--navigation-offset) - 20px); overflow-y: auto; }
+    .memo-entry[data-active] { border-top-color: var(--ink); }
+    .memo-detail { padding-left: clamp(16px, 2vw, 28px); border-left: 1px solid var(--line); }
+    .memo-detail-heading { margin-bottom: 14px; }
+  }
+  @media (max-width: 800px) {
+    .memos-page[data-selected] .memo-back { display: inline-flex; }
+    .memos-page[data-selected] .memo-entry:not([data-active]), .memos-page[data-selected]:not([data-detail-ready]) .memo-entry,
+    .memos-page[data-selected] :is([data-memos-load], [data-memos-status]), .memo-detail-heading, .memo-detail :global(.memo-byline) { display: none; }
+    .memo-entry { padding-block: 14px; }
+  }
+</style>

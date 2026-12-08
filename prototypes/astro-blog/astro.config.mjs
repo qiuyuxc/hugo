@@ -1,6 +1,17 @@
 import { defineConfig } from 'astro/config';
+import { fileURLToPath } from 'node:url';
 import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
+
+function lazyRemoteMarkdownImages() {
+  return function visit(node) {
+    if (node.tagName === 'img' && /^(?:https?:)?\/\//i.test(node.properties.src)) {
+      // A slow external image must not hold the load event that initializes the reading controls.
+      node.properties.loading ??= 'lazy';
+    }
+    node.children?.forEach(visit);
+  };
+}
 
 function localStatusApi() {
   async function handle(request, response, next) {
@@ -44,6 +55,21 @@ export default defineConfig({
   site: 'https://www.kukie.cn',
   integrations: [
     {
+      name: 'dev-dependency-cache',
+      hooks: {
+        'astro:config:setup': ({ command, config, updateConfig }) => {
+          if (command !== 'dev') return;
+          updateConfig({
+            vite: {
+              // Build and sync also start Vite. Open tabs need a stable set of dependency URLs.
+              cacheDir: fileURLToPath(new URL('.astro/vite-dev/', config.root)),
+              optimizeDeps: { include: ['micromark', 'micromark-extension-gfm', 'twikoo'] },
+            },
+          });
+        },
+      },
+    },
+    {
       name: 'legacy-url-redirects',
       hooks: {
         'astro:config:setup': ({ injectRoute }) => injectRoute({
@@ -60,6 +86,7 @@ export default defineConfig({
   server: { port: 8085 },
   vite: { plugins: [localStatusApi()], server: { strictPort: true }, preview: { strictPort: true } },
   markdown: {
+    rehypePlugins: [lazyRemoteMarkdownImages],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: true }
   }
 });

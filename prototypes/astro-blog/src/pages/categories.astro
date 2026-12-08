@@ -8,7 +8,7 @@ const icons = ['cloud', 'code', 'globe', 'book'];
 ---
 <Base title="文章分类" active="分类">
   <div class="content-page">
-    <header class="content-heading"><h1 class="content-title">分类</h1></header>
+    <h1 class="sr-only">分类</h1>
     <div class="category-index">{categories.map((category, index) => {
       const count = posts.filter(post => post.data.categories.includes(category)).length;
       return <a href={'/?category=' + encodeURIComponent(category) + '#notes'}>

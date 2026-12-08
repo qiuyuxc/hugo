@@ -70,9 +70,7 @@
 .preview-notice { padding: 16px 18px; margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: var(--font-control); }
 .comments-section { margin: 40px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .comments-section .section-heading { margin-bottom: 8px; }
-.comments-description, .comments-status { margin: 10px 0 22px; color: var(--muted); font-size: var(--font-control); }
-.comments-status { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-giscus-widget { display: block; width: 100%; min-height: 180px; }
+.comments-status { margin: 10px 0 22px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: var(--font-control); }
 .friend-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .friend-template { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .friend-template h2 { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
@@ -95,5 +93,4 @@ giscus-widget { display: block; width: 100%; min-height: 180px; }
   .search-form button { padding-inline: 10px; }
   .comments-section { margin-top: 30px; padding-top: 22px; }
   .comments-section .section-heading { align-items: flex-start; }
-  .comments-section .subtle-link { font-size: var(--font-caption); }
 }

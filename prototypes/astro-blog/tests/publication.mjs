@@ -4,16 +4,32 @@ import { readFile } from 'node:fs/promises';
 
 const output = new URL('../../../public/', import.meta.url);
 const read = path => readFile(new URL(path, output), 'utf8');
+for (const generated of ['content-assets.mjs', 'content-modules.mjs', 'data-store.json']) {
+  assert.ok(!existsSync(new URL(generated, output)), `Astro's content cache was copied into public/: ${generated}`);
+}
 const home = await read('index.html');
 assert.match(home, /<h1 id="home-heading">Kukie 的个人笔记<\/h1>/);
 assert.match(home, /class="profile-avatar"[^>]+href="\/about\/"/);
 assert.match(home, /<img\b[^>]*src="https:\/\/q2\.qlogo\.cn\/headimg_dl\?[^\"]+"[^>]*data-avatar-fallback="\/hero\/avatar\.jpg"/);
 assert.match(home, /class="navigation-mobile-links"/);
+assert.match(home, /href="\/memos\/"/);
 assert.doesNotMatch(home, /折腾不止|记录不息|\/hero\/hero-1\.jpg|id="site-opening"/);
 assert.doesNotMatch(home, /name="generator" content="Hugo|preview-badge|Astro 设计预览/);
 assert.match(home, /name="robots" content="index, follow"/);
 assert.match(home, /rel="canonical" href="https:\/\/www\.kukie\.cn\/"/);
 assert.match(await read('status/index.html'), /data-status-page/);
+const memosPage = await read('memos/index.html');
+const memoEntry = memosPage.match(/<template\b[^>]*data-memo-entry[^>]*>([\s\S]*?)<\/template>/)?.[1];
+assert.ok(memoEntry, 'The feed contains its own post template');
+assert.match(memoEntry, /class="prose memo-content"/);
+assert.match(memoEntry, /class="memo-attachments"/);
+assert.match(memoEntry, /<a\b[^>]*data-memo-discussion[^>]*>详情/);
+const memoAvatar = memosPage.match(/<img\b[^>]*class="memo-avatar"[^>]*>/)?.[0];
+assert.ok(memoAvatar);
+assert.doesNotMatch(memoAvatar, /\b(?:src|data-fallback)=/);
+for (const path of ['archives', 'categories', 'links', 'memos', 'status', 'feedback', 'about', 'search']) {
+  assert.match(await read(`${path}/index.html`), /<h1\b[^>]*class="sr-only"/, `Navigation page heading: ${path}`);
+}
 const feedback = await read('feedback/index.html');
 const feedbackForm = feedback.match(/<form\b[^>]*data-feedback-form[^>]*>[\s\S]*?<\/form>/)?.[0];
 assert.ok(feedbackForm, 'Published feedback page contains its form');
@@ -29,6 +45,7 @@ assert.match(await read('robots.txt'), /Allow: \/[\s\S]*Sitemap: https:\/\/www\.
 
 const sitemap = await read('sitemap.xml');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+assert.ok(locations.some(url => url.pathname === '/memos/'));
 assert.ok(locations.length > 5, 'Sitemap contains actual article routes');
 for (const location of locations) {
   assert.equal(location.origin, 'https://www.kukie.cn');

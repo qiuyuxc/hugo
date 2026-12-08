@@ -1,6 +1,6 @@
 export const TWIKOO_COMMENT_PLACEHOLDER = '分享你的想法...' // Waline 默认提示，Twikoo 使用后台 COMMENT_PLACEHOLDER
 export const WALINE_CLIENT_URL = 'https://unpkg.com/@waline/client@3.15.2/dist/waline.js'
-export const TWIKOO_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/twikoo@1.7.12/dist/twikoo.all.min.js'
+export const TWIKOO_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js'
 
 let twikooScriptPromise = null
 let twikooVisitorObserver = null

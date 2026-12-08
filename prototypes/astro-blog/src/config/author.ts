@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { parse } from 'smol-toml';
+import { siteParams } from './hugo';
 
-const config = parse(readFileSync(new URL('../../../../hugo.toml', import.meta.url), 'utf8'));
-const params = config.params as { author?: { avatar?: string } } | undefined;
+const author = siteParams.author as { avatar?: string } | undefined;
 
 export const localAvatar = '/hero/avatar.jpg';
-export const authorAvatar = params?.author?.avatar?.trim() || localAvatar;
+export const authorAvatar = author?.avatar?.trim() || localAvatar;

@@ -1,10 +1,7 @@
 ---
-import { readFileSync } from 'node:fs';
-import { parse } from 'smol-toml';
+import { siteParams } from '../config/hugo';
 import Icon from './Icon.astro';
-const config = parse(readFileSync(new URL('../../../../hugo.toml', import.meta.url), 'utf8'));
-const params = config.params as Record<string, unknown>;
-const banner = params.siteBanner as { enable?: boolean; endpoint?: string; timeoutMs?: number };
+const banner = siteParams.siteBanner as { enable?: boolean; endpoint?: string; timeoutMs?: number };
 ---
 <dialog class="announcement-dialog" id="announcement-dialog" aria-labelledby="announcement-title" data-endpoint={banner.enable ? banner.endpoint : ''} data-timeout={banner.timeoutMs || 5000}>
   <div class="announcement-top"><p class="eyebrow">来自 Kukie 的小提示</p><button type="button" class="icon-button" data-dismiss-announcement aria-label="关闭公告" autofocus><Icon name="close" size={20} /></button></div>

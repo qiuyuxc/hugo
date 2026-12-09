@@ -72,7 +72,7 @@ eo.com
 
 项目已经打包为 `edgeone-dashboard.tar.gz`：
 
-[下载 edgeone-dashboard.tar.gz](https://m.goy.cc.cd/edgeone-dashboard.tar.gz)
+[下载 edgeone-dashboard.tar.gz](https://cdn.kukie.cn/edgeone-dashboard.tar.gz)
 
 整套项目不依赖数据库、Node.js 或前端构建流程，只需要 Python 3.10+。下面按 Debian/Ubuntu 服务器写具体命令。
 

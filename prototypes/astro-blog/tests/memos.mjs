@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { additionalAttachments, getMemoAuthor, listPublicMemos } from '../src/lib/memos.ts';
+import { additionalAttachments, getMemoAuthor, listPublicMemos, memoExcerpt } from '../src/lib/memos.ts';
 
 const memo = { name: 'memos/first', creator: 'users/kukie', visibility: 'PUBLIC', state: 'NORMAL' };
 const signal = new AbortController().signal;
+
+test('the feed excerpt limits visible characters and lines without splitting emoji', () => {
+  assert.deepEqual(memoExcerpt('短动态\n\n第二行'), { text: '短动态\n第二行', truncated: false });
+  assert.deepEqual(memoExcerpt('一\n二\n三\n四\n五'), { text: '一\n二\n三\n四…', truncated: true });
+  const first = '字'.repeat(199) + '👩🏽‍💻';
+  assert.deepEqual(memoExcerpt(first + '末尾'), { text: first + '…', truncated: true });
+});
 
 test('the anonymous feed requests public top-level memos and preserves the pagination token', async t => {
   const token = 'page+/=';

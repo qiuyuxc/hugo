@@ -2,6 +2,9 @@ export const memosOrigin = 'https://memo.kukie.cn';
 export const memoUsername = 'kukie';
 const creator = `users/${memoUsername}`;
 export const memosProfile = `${memosOrigin}/?creator=${encodeURIComponent(memoUsername)}`;
+const excerptCharacters = 200;
+const excerptLines = 4;
+const graphemes = new Intl.Segmenter('zh-CN', { granularity: 'grapheme' });
 
 export interface MemoAuthor { displayName: string; avatarUrl?: string }
 
@@ -22,6 +25,20 @@ export interface Memo {
   createTime: string;
   updateTime?: string;
   attachments: MemoAttachment[];
+}
+
+export function memoExcerpt(text: string) {
+  const lines = text.split(/\r?\n/).map(line => line.replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  const preview = lines.slice(0, excerptLines).join('\n');
+  let end = 0;
+  let count = 0;
+  for (const { index, segment } of graphemes.segment(preview)) {
+    if (count === excerptCharacters) break;
+    end = index + segment.length;
+    count += 1;
+  }
+  const truncated = lines.length > excerptLines || end < preview.length;
+  return { text: preview.slice(0, end).trimEnd() + (truncated ? '…' : ''), truncated };
 }
 
 export function webUrl(value: string, base = memosOrigin) {

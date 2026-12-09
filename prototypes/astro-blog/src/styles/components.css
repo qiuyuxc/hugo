@@ -71,6 +71,29 @@
 .comments-section { margin: 40px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .comments-section .section-heading { margin-bottom: 8px; }
 .comments-status { margin: 10px 0 22px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: var(--font-control); }
+.tk-aliyun-captcha-active #aliyunCaptcha-mask {
+  background-color: #18212b;
+  backdrop-filter: blur(4px);
+}
+.tk-aliyun-captcha-active #aliyunCaptcha-window-popup {
+  border: 1px solid var(--card-border);
+  border-radius: calc(var(--radius-card) + 4px);
+  background-color: var(--surface);
+  box-shadow: 0 20px 64px rgb(0 0 0 / 22%);
+  color: var(--text);
+  font-family: var(--sans);
+}
+.tk-aliyun-captcha-active #aliyunCaptcha-title { color: var(--ink); font-family: var(--sans); font-weight: 600; }
+.tk-aliyun-captcha-active #aliyunCaptcha-btn-close { border-radius: 7px; color: var(--muted); }
+.tk-aliyun-captcha-active #aliyunCaptcha-btn-close:hover { background-color: var(--neutral); color: var(--ink); }
+.tk-aliyun-captcha-active #aliyunCaptcha-sliding-body { border-radius: 7px; background-color: var(--neutral); }
+.tk-aliyun-captcha-active #aliyunCaptcha-sliding-slider {
+  border-radius: 7px;
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--card-border);
+  color: var(--ink);
+}
+.tk-aliyun-captcha-active :is(#aliyunCaptcha-sliding-text, #aliyunCaptcha-certifyId) { color: var(--muted); }
 .friend-templates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .friend-template { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .friend-template h2 { margin-bottom: 8px; font-size: 15px; font-weight: 600; }

@@ -36,7 +36,15 @@ import { memosProfile, memoUsername } from '../lib/memos';
             <a class="subtle-link memo-open" data-memo-discussion aria-controls="memo-detail">详情 <Icon name="arrow" size={14} /></a>
             <a class="subtle-link memo-original" data-memo-original target="_blank" rel="noreferrer">原文 <Icon name="diagonal" size={12} /></a>
           </header>
-          <div class="prose memo-content"></div>
+          <div class="memo-preview">
+            <p class="memo-summary" hidden></p>
+            <a class="memo-read-more" data-memo-read-more hidden>展开全文</a>
+            <a class="memo-cover" data-memo-cover hidden>
+              <img alt="" decoding="async" />
+              <span class="memo-cover-count" aria-hidden="true" hidden></span>
+            </a>
+          </div>
+          <div class="prose memo-content" hidden></div>
           <ul class="memo-attachments" aria-label="附件" hidden></ul>
         </article>
       </li>
@@ -74,6 +82,12 @@ import { memosProfile, memoUsername } from '../lib/memos';
   .memo-original, .memo-back { display: none; }
   .memo-entry[data-active] .memo-open { display: none; }
   .memo-entry[data-active] .memo-original { display: inline-flex; }
+  .memo-summary { max-width: 66ch; color: var(--text); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+  .memo-read-more { display: inline-flex; align-items: center; min-height: 36px; margin-bottom: 2px; color: var(--accent); font-size: var(--font-control); font-weight: 550; }
+  .memo-read-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .memo-cover { position: relative; display: block; width: min(100%, 36rem); aspect-ratio: 16 / 9; margin-top: 10px; overflow: hidden; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--neutral); }
+  .memo-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .memo-cover-count { position: absolute; inset: auto 10px 10px auto; padding: 1px 8px; border-radius: 999px; background: rgb(0 0 0 / 68%); color: #fff; font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
   .memo-content :global(p) { white-space: pre-line; }
   .memo-content :global(img), .memo-attachments :global(img) { width: auto; height: auto; max-width: 100%; max-height: min(62vh, 32rem); margin: 10px 0; object-fit: contain; border-radius: 8px; }
   .memo-content :global(h2) { font-size: var(--font-card-title); }

@@ -2,7 +2,7 @@ import { micromark } from 'micromark';
 import { gfm, gfmHtml } from 'micromark-extension-gfm';
 import { siteUrl } from '../config/site';
 import {
-  additionalAttachments, attachmentUrl, getMemoAuthor, listPublicMemos, memosOrigin, webUrl,
+  additionalAttachments, attachmentUrl, getMemoAuthor, listPublicMemos, memoExcerpt, memosOrigin, webUrl,
   type Memo, type MemoAttachment, type MemoAuthor,
 } from '../lib/memos';
 import { mountComments } from './comments';
@@ -74,6 +74,13 @@ function renderAttachment(attachment: MemoAttachment) {
   return item;
 }
 
+function prepareMemoContent(memo: Memo) {
+  const body = renderMarkdown(memo.content, memoId(memo));
+  const images = [...body.querySelectorAll('img')];
+  const attachments = additionalAttachments(memo.attachments || [], images.map(image => image.src));
+  return { body, images, attachments };
+}
+
 function applyAuthor(byline: Element, author: MemoAuthor) {
   byline.querySelector('[data-memo-author]')!.textContent = author.displayName;
   const avatar = byline.querySelector('img')!;
@@ -118,24 +125,61 @@ export function mountMemos() {
     page!.toggleAttribute('data-selected', selected !== null);
     detail.hidden = selected === null;
     for (const row of list.querySelectorAll<HTMLElement>('.memo-entry')) {
-      row.toggleAttribute('data-active', row.dataset.id === selected);
+      const active = row.dataset.id === selected;
+      row.toggleAttribute('data-active', active);
+      if (!active && row.hasAttribute('data-full')) {
+        row.removeAttribute('data-full');
+        row.querySelector<HTMLElement>('.memo-preview')!.hidden = false;
+        for (const panel of row.querySelectorAll<HTMLElement>('.memo-content, .memo-attachments')) {
+          panel.hidden = true;
+          panel.replaceChildren();
+        }
+      }
     }
   }
 
-  function renderEntry(memo: Memo) {
+  function renderEntry(memo: Memo, prioritizeCover = false) {
     const id = memoId(memo);
+    const path = discussionPath(id);
     const row = entryTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
     row.dataset.id = id;
     row.dataset.version = memo.updateTime || '';
     row.querySelector('.memo-post-heading')!.prepend(byline(memo));
-    row.querySelector<HTMLAnchorElement>('[data-memo-discussion]')!.href = discussionPath(id);
+    row.querySelector<HTMLAnchorElement>('[data-memo-discussion]')!.href = path;
     row.querySelector<HTMLAnchorElement>('[data-memo-original]')!.href = originalUrl(id);
-    const body = renderMarkdown(memo.content, id);
-    const inlineImages = Array.from(body.querySelectorAll('img'), image => image.src);
-    const files = row.querySelector<HTMLUListElement>('.memo-attachments')!;
-    files.append(...additionalAttachments(memo.attachments || [], inlineImages).map(renderAttachment));
-    files.hidden = !files.childElementCount;
-    row.querySelector('.memo-content')!.append(body);
+    const { body, images, attachments } = prepareMemoContent(memo);
+    body.querySelector('[data-footnotes]')?.remove();
+    for (const ref of body.querySelectorAll('[data-footnote-ref]')) ref.remove();
+    const excerpt = memoExcerpt(body.textContent || '');
+    const summary = row.querySelector<HTMLElement>('.memo-summary')!;
+    summary.textContent = excerpt.text;
+    summary.hidden = !excerpt.text;
+    const readMore = row.querySelector<HTMLAnchorElement>('[data-memo-read-more]')!;
+    readMore.href = path;
+    readMore.hidden = !excerpt.truncated;
+
+    const attachedImages = attachments.filter(attachment => attachment.type.startsWith('image/'));
+    const firstImage = images[0];
+    const firstAttachment = attachedImages[0];
+    const coverUrl = firstImage?.src || (firstAttachment && attachmentUrl(firstAttachment));
+    if (coverUrl) {
+      const cover = row.querySelector<HTMLAnchorElement>('[data-memo-cover]')!;
+      const image = cover.querySelector('img')!;
+      const alt = firstImage?.alt || firstAttachment?.filename || '';
+      image.alt = alt && !/^\d+(?:\.\w+)?$/.test(alt) ? alt : '动态配图';
+      image.loading = prioritizeCover ? 'eager' : 'lazy';
+      if (prioritizeCover) image.fetchPriority = 'high';
+      image.src = coverUrl;
+      cover.href = path;
+      const imageCount = images.length + attachedImages.length;
+      if (imageCount > 1) {
+        cover.setAttribute('aria-label', `查看全部 ${imageCount} 张配图`);
+        const count = cover.querySelector<HTMLElement>('.memo-cover-count')!;
+        count.textContent = `+${imageCount - 1}`;
+        count.hidden = false;
+      }
+      cover.hidden = false;
+    }
     return row;
   }
 
@@ -151,6 +195,21 @@ export function mountMemos() {
       else list.prepend(updated);
       row = updated;
     }
+    const { body, images, attachments } = prepareMemoContent(memo);
+    const content = row.querySelector<HTMLElement>('.memo-content')!;
+    const files = row.querySelector<HTMLUListElement>('.memo-attachments')!;
+    const items = attachments.map(renderAttachment);
+    const firstImage = images[0] ?? items.find(item => item.querySelector('img'))?.querySelector('img');
+    if (firstImage) {
+      firstImage.fetchPriority = 'high';
+      firstImage.loading = 'eager';
+    }
+    content.replaceChildren(body);
+    content.hidden = false;
+    files.replaceChildren(...items);
+    files.hidden = !items.length;
+    row.querySelector<HTMLElement>('.memo-preview')!.hidden = true;
+    row.dataset.full = '';
     page!.setAttribute('data-detail-ready', '');
     markSelection();
     if (wide.matches) {
@@ -207,10 +266,12 @@ export function mountMemos() {
     try {
       const { memos, nextPageToken } = await listPublicMemos(null, state.token, signal);
       if (signal.aborted) return;
+      let prioritizeCover = !state.loaded && selected === null;
       for (const memo of memos) {
         const id = memoId(memo);
         if (state.ids.has(id)) continue;
-        const row = rowFor(id) || renderEntry(memo);
+        const row = rowFor(id) || renderEntry(memo, prioritizeCover);
+        if (prioritizeCover && row.querySelector('.memo-cover:not([hidden])')) prioritizeCover = false;
         delete row.dataset.detailOnly;
         list.append(row);
         state.ids.add(id);

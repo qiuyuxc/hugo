@@ -63,7 +63,7 @@ export default defineConfig({
             vite: {
               // Build and sync also start Vite. Open tabs need a stable set of dependency URLs.
               cacheDir: fileURLToPath(new URL('.astro/vite-dev/', config.root)),
-              optimizeDeps: { include: ['micromark', 'micromark-extension-gfm', 'twikoo'] },
+              optimizeDeps: { include: ['micromark', 'micromark-extension-gfm'] },
             },
           });
         },

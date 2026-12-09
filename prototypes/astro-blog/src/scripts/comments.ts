@@ -18,7 +18,7 @@ export function mountComments(signal: AbortSignal, section = document.querySelec
     status.textContent = '正在加载评论…';
     retry.hidden = true;
     try {
-      const { init } = await import('twikoo');
+      const { init } = await import('./twikoo-client');
       twikooStyle ??= document.querySelector('style[data-twikoo]');
       if (signal.aborted || !mount.isConnected) return;
       // Astro replaces the head on navigation. Twikoo injects its stylesheet once.

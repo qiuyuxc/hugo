@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,19 +18,18 @@ async function read(path) {
 const sitemap = await read('/sitemap.xml');
 const article = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname).find(path => path.startsWith('/posts/'));
 assert.ok(article, 'Sitemap contains an article');
-const dependencies = new Set();
-for (const script of ['memos', 'comments']) {
-  const module = await read(`/src/scripts/${script}.ts`);
-  for (const match of module.matchAll(/["']([^"']+\/deps\/(?:micromark|micromark-extension-gfm|twikoo)\.js\?v=[^"']+)["']/g)) {
-    dependencies.add(match[1]);
-  }
-}
-assert.equal(dependencies.size, 3, 'Captured the actual dependency URLs served to a dev browser');
+const memos = await read('/src/scripts/memos.ts');
+const dependencies = new Set([...memos.matchAll(/["']([^"']+\/deps\/(?:micromark|micromark-extension-gfm)\.js\?v=[^"']+)["']/g)].map(match => match[1]));
+assert.equal(dependencies.size, 2, 'Captured the Markdown dependency URLs served to a dev browser');
+const devComments = await read('/src/scripts/comments.ts');
+const clientEntry = devComments.match(/\bimport\(["']([^"']*\/src\/scripts\/twikoo-client\.ts(?:\?[^"']*)?)["']\)/)?.[1];
+assert.ok(clientEntry, 'Dev comments load the Twikoo module entry');
 
 async function checkPreview() {
   assert.match(await read('/archives/'), /class="archive-row"/);
   assert.match(await read(article), /id="article-body"/);
   for (const path of dependencies) await read(path);
+  await read(clientEntry);
 }
 
 await checkPreview();
@@ -39,6 +38,15 @@ try {
   const child = spawn(process.execPath, [build, '--outDir', output], { stdio: 'inherit' });
   const [status] = await once(child, 'exit');
   assert.equal(status, 0, 'External output build succeeded');
+  const assets = join(output, '_astro');
+  const builtComments = (await readdir(assets)).find(file => /^comments\.[\w-]+\.js$/.test(file));
+  assert.ok(builtComments, 'The production build emitted the comment loader');
+  const loader = await readFile(join(assets, builtComments), 'utf8');
+  const entry = loader.match(/\bimport\(["']\.\/(twikoo-client\.[\w-]+\.js)["']\)/)?.[1];
+  assert.ok(entry, 'Production comments import the Twikoo module entry');
+  const client = await readFile(join(assets, entry), 'utf8');
+  assert.match(client, /initAliyunCaptcha/);
+  assert.match(client, /\bexport\s*\{[^}]*\binit\s*(?:,|\})/, 'The production module exposes the named init export');
   await checkPreview();
   console.log('PASS: the running dev server still renders content and serves the original browser modules after a release build');
 } finally {

@@ -17,6 +17,10 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags))];
     <a class="profile-avatar" href="/about/" aria-label="关于 Kukie">
       <AuthorAvatar width="88" height="88" alt="" fetchpriority="high" />
     </a>
+    <a class="profile-space" href="/memos/">
+      博客空间
+      <strong class="profile-space-count" data-profile-memo-count aria-hidden="true"></strong>
+    </a>
     <h1 id="home-heading">{siteTitle}</h1>
     <p>写 Cloudflare、CDN、网络和日常。</p>
     <nav class="profile-nav" aria-label="博客入口">
@@ -25,7 +29,7 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags))];
       <div class="profile-links">
         {posts.length > 0 && <a class="icon-button" href={postUrl(posts[Math.min(3, posts.length - 1)])} id="random-post" aria-label="随机文章" title="随机文章"><Icon name="shuffle" size={17} /></a>}
         <a class="icon-button" href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github" size={17} /></a>
-        <a class="icon-button" href="/index.xml" aria-label="RSS 订阅" title="RSS 订阅"><Icon name="rss" size={17} /></a>
+        <a class="icon-button" href="https://x.com/type279222" target="_blank" rel="noreferrer" aria-label="X（推特）" title="X（推特）"><Icon name="x" size={17} /></a>
       </div>
     </nav>
   </section>

@@ -89,11 +89,11 @@ export async function getMemoAuthor(signal: AbortSignal): Promise<MemoAuthor> {
   return { displayName: user.displayName?.trim() || memoUsername, avatarUrl: webUrl(user.avatarUrl || '') };
 }
 
-export async function listPublicMemos(id: string | null, pageToken: string, signal: AbortSignal) {
+export async function listPublicMemos(id: string | null, pageToken: string, signal: AbortSignal, pageSize = 12) {
   const url = new URL('/api/memos', memosOrigin);
   let filter = `creator == "${creator}" && visibility == "PUBLIC" && parent == null`;
   if (id !== null) filter += ` && name in [${JSON.stringify(`memos/${id}`)}]`;
-  url.search = new URLSearchParams({ filter, state: 'NORMAL', orderBy: 'create_time desc', pageSize: id === null ? '12' : '1' }).toString();
+  url.search = new URLSearchParams({ filter, state: 'NORMAL', orderBy: 'create_time desc', pageSize: String(id === null ? pageSize : 1) }).toString();
   if (pageToken) url.searchParams.set('pageToken', pageToken);
 
   const data: { memos: Memo[]; nextPageToken?: string } = await readPublicJson(url, signal);
@@ -102,4 +102,18 @@ export async function listPublicMemos(id: string | null, pageToken: string, sign
     memo.state === 'NORMAL' && !memo.parent && /^memos\/[^/]+$/.test(memo.name) &&
     (id === null || memo.name === `memos/${id}`));
   return { memos, nextPageToken: id === null ? data.nextPageToken || '' : '' };
+}
+
+export async function countPublicMemos(signal: AbortSignal) {
+  const names = new Set<string>();
+  const pageTokens = new Set<string>();
+  let pageToken = '';
+  do {
+    if (pageTokens.has(pageToken)) throw new Error('Repeated Memos page token');
+    pageTokens.add(pageToken);
+    const { memos, nextPageToken } = await listPublicMemos(null, pageToken, signal, 100);
+    for (const { name } of memos) names.add(name);
+    pageToken = nextPageToken;
+  } while (pageToken);
+  return names.size;
 }

@@ -1,6 +1,15 @@
 import { navigate } from 'astro:transitions/client';
 
 export function mountPageFeatures(signal: AbortSignal) {
+  const memoCount = document.querySelector<HTMLElement>('[data-profile-memo-count]');
+  if (memoCount) {
+    void import('../lib/memos').then(({ countPublicMemos }) => countPublicMemos(signal)).then(count => {
+      if (signal.aborted) return;
+      memoCount.textContent = String(count);
+      memoCount.closest('a')?.setAttribute('aria-label', `博客空间，${count} 条公开动态`);
+    }).catch(() => { /* Keep the link available when the count cannot be read. */ });
+  }
+
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-category]')];
   const rows = [...document.querySelectorAll<HTMLElement>('[data-post]')];
   const scrollList = document.querySelector<HTMLElement>('[data-scroll-posts]');

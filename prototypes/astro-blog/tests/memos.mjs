@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { additionalAttachments, getMemoAuthor, listPublicMemos, memoExcerpt } from '../src/lib/memos.ts';
+import { additionalAttachments, countPublicMemos, getMemoAuthor, listPublicMemos, memoExcerpt } from '../src/lib/memos.ts';
 
 const memo = { name: 'memos/first', creator: 'users/kukie', visibility: 'PUBLIC', state: 'NORMAL' };
 const signal = new AbortController().signal;
@@ -27,6 +27,21 @@ test('the anonymous feed requests public top-level memos and preserves the pagin
     ], nextPageToken: 'next' });
   });
   assert.deepEqual(await listPublicMemos(null, token, signal), { memos: [memo], nextPageToken: 'next' });
+});
+
+test('the public memo count follows pagination and counts each visible memo once', async t => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    const token = url.searchParams.get('pageToken');
+    requests.push(token);
+    if (token === null) return Response.json({ memos: [memo], nextPageToken: 'next' });
+    return Response.json({ memos: [memo, { ...memo, name: 'memos/second' },
+      { ...memo, name: 'memos/archived', state: 'ARCHIVED' },
+      { ...memo, name: 'memos/reply', parent: memo.name },
+    ] });
+  });
+  assert.equal(await countPublicMemos(signal), 2);
+  assert.deepEqual(requests, [null, 'next']);
 });
 
 test('a discussion link selects only its own public memo, including after the memo is hidden', async t => {

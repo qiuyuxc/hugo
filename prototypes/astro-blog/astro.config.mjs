@@ -63,7 +63,7 @@ export default defineConfig({
             vite: {
               // Build and sync also start Vite. Open tabs need a stable set of dependency URLs.
               cacheDir: fileURLToPath(new URL('.astro/vite-dev/', config.root)),
-              optimizeDeps: { include: ['micromark', 'micromark-extension-gfm'], exclude: ['twikoo'] },
+              optimizeDeps: { include: ['micromark', 'micromark-extension-gfm', 'twikoo'] },
             },
           });
         },
@@ -84,13 +84,7 @@ export default defineConfig({
   image: { service: { entrypoint: 'astro/assets/services/noop' } },
   devToolbar: { enabled: false },
   server: { port: 8085 },
-  vite: {
-    plugins: [localStatusApi()],
-    // 用 fork 的客户端产物（含阿里云验证码），不依赖 npm 上的 twikoo@2.0.20。
-    resolve: { alias: { twikoo: fileURLToPath(new URL('./vendor/twikoo.min.js', import.meta.url)) } },
-    server: { strictPort: true },
-    preview: { strictPort: true }
-  },
+  vite: { plugins: [localStatusApi()], server: { strictPort: true }, preview: { strictPort: true } },
   markdown: {
     rehypePlugins: [lazyRemoteMarkdownImages],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: true }

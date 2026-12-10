@@ -1,7 +1,10 @@
 import { defineConfig } from 'astro/config';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
+import { handleFeedback } from '../../functions/api/feedback.js';
 
 function lazyRemoteMarkdownImages() {
   return function visit(node) {
@@ -13,36 +16,38 @@ function lazyRemoteMarkdownImages() {
   };
 }
 
-function localStatusApi() {
+function localPagesApis() {
   async function handle(request, response, next) {
-    if (request.method !== 'GET' || !/^\/api\/status\/?(?:\?.*)?$/.test(request.url || '')) {
+    const route = /^\/api\/(status|feedback(?:\/lookup)?)\/?(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+    if (!route || (route === 'status' && request.method !== 'GET')) {
       next();
       return;
     }
 
-    const host = request.headers.host || 'localhost:8085';
-    const url = new URL(request.url || '/api/status', `http://${host}`);
     const headers = new Headers();
     for (const [name, value] of Object.entries(request.headers)) {
       if (value) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
     }
 
     try {
-      const upstream = await statusRequest({
-        request: new Request(url, { method: 'GET', headers }),
-        env: { UPTIME_KUMA_STATUS_PAGE_URL: process.env.UPTIME_KUMA_STATUS_PAGE_URL },
-        waitUntil() {},
-      });
+      const url = new URL(request.url, `http://${request.headers.host ?? 'localhost:8085'}`);
+      const init = { method: request.method, headers };
+      if (!['GET', 'HEAD'].includes(request.method)) Object.assign(init, { body: request, duplex: 'half' });
+      const context = { request: new Request(url, init), env: process.env, waitUntil() {} };
+      const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress);
+      const upstream = route === 'status' ? await statusRequest(context)
+        : await handleFeedback(context, { local, lookup: route === 'feedback/lookup' });
       response.statusCode = upstream.status;
       upstream.headers.forEach((value, name) => response.setHeader(name, value));
-      response.end(Buffer.from(await upstream.arrayBuffer()));
+      if (upstream.body) await pipeline(Readable.fromWeb(upstream.body), response);
+      else response.end();
     } catch (error) {
-      next(error);
+      if (!response.destroyed) next(error);
     }
   }
 
   return {
-    name: 'local-status-api',
+    name: 'local-pages-apis',
     configureServer(server) {
       // Astro prepends its trailing-slash check after Vite configures plugins.
       // Register last so the Pages API's slashless path reaches its handler.
@@ -84,7 +89,7 @@ export default defineConfig({
   image: { service: { entrypoint: 'astro/assets/services/noop' } },
   devToolbar: { enabled: false },
   server: { port: 8085 },
-  vite: { plugins: [localStatusApi()], server: { strictPort: true }, preview: { strictPort: true } },
+  vite: { plugins: [localPagesApis()], server: { strictPort: true }, preview: { strictPort: true } },
   markdown: {
     rehypePlugins: [lazyRemoteMarkdownImages],
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: true }

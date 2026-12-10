@@ -1,76 +1,115 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { onRequest } from '../../../functions/api/feedback.js';
+import { onRequest as lookupRequest } from '../../../functions/api/feedback/lookup.js';
 
 const origin = 'https://www.kukie.cn';
 const pagesOrigin = 'https://hugo-a3u.pages.dev';
-const relay = 'https://relay.example.test/hook/' + 'a'.repeat(32);
+const tickets = 'https://tickets.example.test';
 const bindings = {
-  TURNSTILE_SITE_KEY: 'test-public-key',
-  TURNSTILE_SECRET: 'test-secret',
-  FEEDBACK_RELAY_URL: relay,
+  FEEDBACK_TICKETS_URL: tickets,
+  FEEDBACK_TICKETS_API_KEY: 'test-api-key-' + 'a'.repeat(32),
 };
 const feedback = { type: 'article', message: '文章中有一个错别字。', page: '/posts/axisnow-cdn/' };
+const receipt = { number: 'FB-0123456789AB', status: 'received' };
+const idempotencyKey = 'test-idempotency-key';
 
 function submit(input, env = bindings, site = origin, requestOrigin = site) {
   const request = new Request(site + '/api/feedback', {
     method: 'POST',
-    headers: { Origin: requestOrigin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.10' },
+    headers: { Origin: requestOrigin, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
     body: JSON.stringify(input),
   });
   return onRequest({ request, env });
 }
 
-test('rejects missing configuration, unapproved hosts, and missing tokens before calling upstream', async () => {
-  const fetch = mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected upstream request'); });
+test('loads the current public Cap endpoint for both approved hosts', async () => {
+  let endpoint = 'https://cap.example.test/first/';
+  const fetch = mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, `${tickets}/api/v1/captcha`);
+    assert.equal(options.method, 'GET');
+    assert.equal(options.headers.get('Authorization'), `Bearer ${bindings.FEEDBACK_TICKETS_API_KEY}`);
+    return Response.json({ endpoint });
+  });
   try {
     for (const site of [origin, pagesOrigin]) {
       const response = await onRequest({ request: new Request(site + '/api/feedback'), env: bindings });
       assert.equal(response.status, 200);
-      assert.deepEqual(await response.json(), { sitekey: bindings.TURNSTILE_SITE_KEY });
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.deepEqual(await response.json(), { endpoint });
+      endpoint = 'https://cap.example.test/updated/';
     }
-    assert.equal((await submit(feedback, { ...bindings, TURNSTILE_SECRET: '' })).status, 503);
+    assert.equal((await submit(feedback, { ...bindings, FEEDBACK_TICKETS_API_KEY: '' })).status, 503);
+    assert.equal((await submit(feedback, { ...bindings, FEEDBACK_TICKETS_URL: 'http://127.0.0.1:8090' })).status, 503);
     assert.equal((await submit(feedback, bindings, 'https://preview.pages.dev')).status, 403);
-    assert.equal((await submit({ ...feedback, 'cf-turnstile-response': 'test-token' }, bindings, pagesOrigin)).status, 403);
-    assert.equal((await submit(feedback)).status, 403);
-    assert.equal((await submit({ ...feedback, 'cf-turnstile-response': 'x'.repeat(2049) })).status, 403);
-    assert.equal(fetch.mock.callCount(), 0);
+    assert.equal((await submit(feedback, bindings, pagesOrigin)).status, 403);
+    assert.equal(fetch.mock.callCount(), 2);
   } finally {
     fetch.mock.restore();
   }
 });
 
-test('requires Siteverify success, the feedback action, and the request hostname before delivery', async () => {
-  const verified = { success: true, action: 'blog_feedback', hostname: 'www.kukie.cn' };
-  const usedTokens = new Set();
-  const messages = [];
+test('forwards Cap proofs to the ticket service and returns its receipt or validation error', async () => {
+  const requests = [];
   const fetch = mock.method(globalThis, 'fetch', async (url, options) => {
-    if (url.href === relay) {
-      messages.push(JSON.parse(options.body));
-      return Response.json({ code: 0 });
-    }
-    assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
-    assert.equal(options.body.get('secret'), bindings.TURNSTILE_SECRET);
-    assert.equal(options.body.get('remoteip'), '192.0.2.10');
-    const token = options.body.get('response');
-    if (token === 'unavailable') return new Response('', { status: 503 });
-    if (token === 'bad-json') return new Response('broken JSON');
-    if (token === 'wrong-host') return Response.json({ ...verified, hostname: 'other.example.test' });
-    if (token === 'wrong-action') return Response.json({ ...verified, action: 'login' });
-    if (token === 'invalid' || usedTokens.has(token)) return Response.json({ success: false });
-    usedTokens.add(token);
-    return Response.json(verified);
+    assert.equal(url.href, `${tickets}/api/v1/tickets`);
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers.get('Authorization'), `Bearer ${bindings.FEEDBACK_TICKETS_API_KEY}`);
+    assert.equal(options.headers.get('Idempotency-Key'), idempotencyKey);
+    const input = JSON.parse(options.body);
+    requests.push(input);
+    if (!input.capToken) return Response.json({ ok: false, code: 'captcha_required', error: '请先完成人机验证。' }, { status: 403 });
+    return Response.json({ ok: true, receipt }, { status: 201 });
   });
   try {
-    const send = token => submit({ ...feedback, 'cf-turnstile-response': token }, bindings, pagesOrigin, origin);
-    for (const token of ['invalid', 'wrong-host', 'wrong-action']) assert.equal((await send(token)).status, 403);
-    for (const token of ['unavailable', 'bad-json']) assert.equal((await send(token)).status, 503);
-    assert.equal(messages.length, 0);
-    assert.deepEqual(await (await send('verified-token')).json(), { ok: true });
-    assert.equal((await send('verified-token')).status, 403);
-    assert.equal(messages.length, 1);
-    assert.equal(messages[0].content.post.zh_cn.content[1][0].text, feedback.message);
-    assert.ok(!JSON.stringify(messages[0]).includes('verified-token'));
+    assert.equal((await submit({ ...feedback, capToken: 'x'.repeat(2049) })).status, 403);
+    assert.equal(fetch.mock.callCount(), 0);
+    const missing = await submit(feedback, bindings, pagesOrigin, origin);
+    assert.equal(missing.status, 403);
+    assert.equal((await missing.json()).code, 'captcha_required');
+    const response = await submit({ ...feedback, capToken: 'cap-token' }, bindings, pagesOrigin, origin);
+    assert.equal(response.status, 201);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await response.json(), { ok: true, receipt });
+    assert.deepEqual(requests[1], { ...feedback, page: origin + feedback.page, contact: '', notifyByEmail: false, capToken: 'cap-token' });
+  } finally {
+    fetch.mock.restore();
+  }
+});
+
+test('requires a Cap proof and forwards it with the feedback number', async () => {
+  const available = { ok: true, ticket: { number: receipt.number, status: 'in_progress', timeline: [] } };
+  const fetch = mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, `${tickets}/api/v1/tickets/lookup`);
+    assert.equal(options.headers.get('Authorization'), `Bearer ${bindings.FEEDBACK_TICKETS_API_KEY}`);
+    const input = JSON.parse(options.body);
+    assert.deepEqual(input, { number: receipt.number, capToken: input.capToken });
+    if (input.capToken !== 'cap-token') return Response.json({ ok: false, code: 'captcha_invalid', error: '人机验证未通过，请重新验证。' }, { status: 403 });
+    return Response.json(available);
+  });
+  const lookup = (input, requestOrigin = origin) => lookupRequest({
+    request: new Request(`${pagesOrigin}/api/feedback/lookup`, {
+      method: 'POST', headers: { Origin: requestOrigin, 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+    }),
+    env: bindings,
+  });
+  try {
+    assert.equal((await lookup(receipt, 'https://other.example.test')).status, 403);
+    assert.equal((await lookup({ number: 'invalid' })).status, 404);
+    const missing = await lookup({ number: receipt.number });
+    assert.equal(missing.status, 403);
+    assert.equal((await missing.json()).code, 'captcha_required');
+    const malformed = await lookup({ number: receipt.number, capToken: 'x'.repeat(2049) });
+    assert.equal(malformed.status, 403);
+    assert.equal((await malformed.json()).code, 'captcha_invalid');
+    assert.equal(fetch.mock.callCount(), 0);
+    const expired = await lookup({ number: receipt.number, capToken: 'expired-cap-token' });
+    assert.equal(expired.status, 403);
+    assert.equal((await expired.json()).code, 'captcha_invalid');
+    const response = await lookup({ number: receipt.number.toLowerCase(), capToken: 'cap-token' });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await response.json(), available);
   } finally {
     fetch.mock.restore();
   }

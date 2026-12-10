@@ -1,11 +1,12 @@
 /* Auxiliary pages share the notebook's spacing and fine dividers. */
-.content-page { width: min(100%, var(--content-width)); min-width: 0; margin-inline: auto; padding-top: clamp(22px, 4vw, 38px); }
+.content-page { width: min(100%, var(--content-width)); margin: clamp(18px, 3vw, 30px) auto 0; padding: clamp(16px, 3.4vw, 32px); }
 .content-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
 .content-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
 .page-message { margin: 6px 0 12px; color: var(--muted); }
-.home-content { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 52px; width: min(100%, var(--content-width)); margin-inline: auto; }
-.home-sidebar { display: grid; gap: 26px; min-width: 0; padding-top: 5px; }
+.home-content { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; width: min(100%, var(--content-width)); margin-inline: auto; }
+.home-sidebar { display: grid; gap: 14px; min-width: 0; }
 .home-sponsor-slot:empty { display: none; }
+.home-sidebar-section { padding: 16px 18px; }
 .home-sidebar-section h2 { margin-bottom: 9px; color: var(--ink); font-size: var(--font-control); font-weight: 600; }
 .home-sidebar-section > p { color: var(--muted); font-size: var(--font-control); line-height: 1.8; }
 .home-sidebar-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 2px; color: var(--muted); font-size: var(--font-control); }
@@ -43,8 +44,8 @@
   .category-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
 }
 @media (max-width: 960px) {
-  .home-content { grid-template-columns: minmax(0, 1fr); gap: 38px; }
-  .home-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .home-content { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .home-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .content-title { font-size: 20px; }

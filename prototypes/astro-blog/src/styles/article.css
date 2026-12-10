@@ -3,7 +3,7 @@
 .reading-page { --article-width: 840px; --article-sidebar-width: 244px; --article-gap: 36px; max-width: calc(var(--article-width) + var(--article-sidebar-width) + var(--article-gap)); margin-inline: auto; padding-top: 26px; }
 .article-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; color: var(--muted); font-size: var(--font-control); }
 .article-back:hover { color: var(--ink); }
-.article-header { grid-area: header; min-width: 0; padding-bottom: 24px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.article-header { grid-area: header; margin-bottom: 16px; padding: clamp(16px, 3vw, 30px); }
 .article-header h1 { font-size: clamp(30px, 3.5vw, 44px); font-weight: 620; line-height: 1.32; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: pretty; }
 .article-description { margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.8; }
 .article-header .article-byline { margin-top: 16px; }
@@ -26,7 +26,7 @@
 .article-related a { display: block; color: var(--text); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .article-related a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
 .article-related li > span { display: block; margin-top: 4px; color: var(--faint); font-size: var(--font-caption); }
-.article-main { padding: 0; }
+.article-main { padding: clamp(16px, 3vw, 30px); }
 .article-cover { width: 100%; height: auto; max-height: 330px; object-fit: cover; margin-bottom: 28px; border-radius: 14px; }
 .prose { min-width: 0; font-size: var(--reading-size, 14px); line-height: 2; overflow-wrap: anywhere; }
 .prose > :first-child { margin-top: 0; }
@@ -58,7 +58,7 @@
 [data-theme='dark'] .astro-code, [data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
 .article-end { display: grid; gap: 8px; padding-top: 18px; margin-top: 38px; border-top: 1px solid var(--line); }
 .article-end-links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; }
-.article-column > .comments-section { margin-top: 42px; }
+.article-column > .comments-section { margin-top: 18px; padding: clamp(16px, 3vw, 30px); }
 .toc-wrap { --reading-control-size: 36px; position: sticky; top: calc(var(--navigation-offset) + env(safe-area-inset-top, 0px)); max-height: calc(100dvh - var(--navigation-offset) - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; }
 .article-toc > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--reading-control-size); color: var(--ink); font-size: var(--font-control); font-weight: 600; list-style: none; cursor: pointer; }
 .article-toc > summary::-webkit-details-marker { display: none; }
@@ -89,7 +89,7 @@
   .article-column, .article-sidebar { width: 100%; }
   .article-sidebar { padding-top: 0; }
   .article-header { margin-bottom: 0; }
-  .toc-wrap { --reading-control-size: 44px; position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; max-height: none; overflow: visible; padding: 0; border: 0; }
+  .toc-wrap { --reading-control-size: 44px; position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; max-height: none; overflow: visible; padding: 6px 12px; }
   .article-toc { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
   .article-toc > summary { width: fit-content; max-width: calc(100% - 3 * var(--reading-control-size)); }
   .toc-list { max-height: min(260px, 45dvh); overflow-y: auto; margin: 0; padding-block: 4px; border-top: 1px solid var(--line); }
@@ -100,7 +100,6 @@
 @media (max-width: 600px) {
   .reading-page { padding-top: 12px; }
   .article-back { margin-bottom: 10px; font-size: var(--font-caption); }
-  .article-header { padding-bottom: 18px; }
   .article-header h1 { font-size: clamp(28px, 7vw, 36px); line-height: 1.4; letter-spacing: -.025em; }
   .article-cover { max-height: 220px; margin-bottom: 24px; border-radius: 12px; }
   .prose h1, .prose h2 { margin-top: 36px; }

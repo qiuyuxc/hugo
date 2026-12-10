@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/api/status", "/api/feedback"],
+  "include": ["/api/status", "/api/feedback", "/api/feedback/lookup"],
   "exclude": []
 }

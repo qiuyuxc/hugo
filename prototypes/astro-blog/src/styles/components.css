@@ -1,5 +1,5 @@
 /* Shared controls and quiet surfaces for the personal notebook. */
-:where(.ui-card) {
+:where(.ui-card, .content-page) {
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--card-border);
@@ -68,7 +68,7 @@
 .empty-state { padding: 12px 14px; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); }
 .empty-state h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .preview-notice { padding: 16px 18px; margin: 20px 0; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: var(--font-control); }
-.comments-section { margin: 40px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.content-page .comments-section { margin: 40px 0 0; padding: 28px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .comments-section .section-heading { margin-bottom: 8px; }
 .comments-status { margin: 10px 0 22px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: var(--font-control); }
 .tk-aliyun-captcha-active #aliyunCaptcha-mask {
@@ -114,6 +114,6 @@
   .subtle-link { font-size: var(--font-caption); }
   .search-form { gap: 8px; padding-left: 12px; }
   .search-form button { padding-inline: 10px; }
-  .comments-section { margin-top: 30px; padding-top: 22px; }
+  .content-page .comments-section { margin-top: 30px; padding-top: 22px; }
   .comments-section .section-heading { align-items: flex-start; }
 }

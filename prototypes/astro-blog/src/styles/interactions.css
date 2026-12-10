@@ -39,7 +39,7 @@ html:not(.theme-transition)::view-transition-old(root), html:not(.theme-transiti
 .theme-transition::view-transition-image-pair(root) { isolation: isolate; }
 .announcement-open { overflow: hidden; }
 .announcement-dialog { width: min(410px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding: 18px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 36px #0003; }
-.announcement-dialog::backdrop { background: #11182766; backdrop-filter: blur(4px); }
+.announcement-dialog::backdrop { background: rgb(17 24 39 / 32%); }
 .announcement-dialog[open] { animation: notice-open 280ms cubic-bezier(.22,1,.36,1) both; }
 .announcement-dialog[open]::backdrop { animation: notice-backdrop-in 240ms ease-out both; }
 .announcement-dialog[data-state="closing"] { animation: notice-close 180ms ease-in both; }

@@ -27,7 +27,7 @@ const relatedPosts = (await getPosts())
 <Base title={post.data.title} description={post.data.description} active="文章归档" layout="article">
   <div class="reading-page">
   <div class="article-grid">
-  <header class="article-header">
+  <header class="article-header ui-card">
     <a class="article-back" href="/#notes"><Icon name="back" size={16} /> 回到笔记</a>
     <h1>{post.data.title}</h1>
     {post.data.description && <p class="article-description">{post.data.description}</p>}
@@ -39,7 +39,7 @@ const relatedPosts = (await getPosts())
     </div>
   </header>
     <div class="article-column">
-      <div class="article-main">
+      <div class="article-main ui-card">
         {post.data.cover && <img class="article-cover" src={post.data.cover} alt={post.data.title} width="1364" height="768" />}
         <article class="prose" id="article-body"><Content /></article>
         <div class="article-end">
@@ -69,7 +69,7 @@ const relatedPosts = (await getPosts())
       </div>
     </aside>
     <aside class="article-sidebar" aria-label="阅读导航">
-      <div class="toc-wrap">
+      <div class="toc-wrap ui-card">
         {sections.length > 0 && <details class="article-toc" open><summary>本篇目录 <Icon name="chevron" size={16} /></summary><ol class="toc-list">{sections.map(section => <li class:list={{ 'toc-subsection': section.depth === 3 }}><a href={'#' + section.slug}>{section.text}</a></li>)}</ol></details>}
         <div class="reading-tools" role="group" aria-label="阅读工具">
           <span>阅读字号</span>

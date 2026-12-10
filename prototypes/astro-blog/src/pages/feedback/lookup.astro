@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/ui/Button.astro';
+import '../../styles/site-services.css';
+const title = '反馈进度';
+---
+<Base title={title} description="用反馈编号查看处理进度和博主回复。" active="问题反馈">
+  <div class="content-page feedback-page feedback-lookup-page" data-feedback-lookup-page>
+    <header class="content-heading">
+      <h1 class="content-title" id="feedback-lookup-title">{title}</h1>
+      <Button variant="ghost" href="/feedback/">返回反馈</Button>
+    </header>
+    <form class="feedback-form" action="/api/feedback/lookup" method="post" novalidate aria-labelledby="feedback-lookup-title" data-feedback-lookup>
+      <label class="feedback-lookup-number">反馈编号
+        <input type="text" name="number" placeholder="FB-…" maxlength="15" autocomplete="off" spellcheck="false" aria-describedby="feedback-lookup-message" required />
+      </label>
+      <div data-feedback-verification></div>
+      <div class="feedback-actions"><Button type="submit" disabled>查询</Button></div>
+    </form>
+    <p class="feedback-result feedback-lookup-message" id="feedback-lookup-message" data-feedback-lookup-message role="status" aria-atomic="true"></p>
+    <noscript><p class="muted">请启用 JavaScript 后查询反馈进度。</p></noscript>
+    <section class="ui-card ui-card-unpadded feedback-history" hidden data-feedback-history aria-labelledby="feedback-history-title">
+      <header class="feedback-history-header">
+        <h2 id="feedback-history-title" tabindex="-1">反馈详情</h2>
+        <dl class="feedback-history-meta">
+          <div>
+            <dt>当前状态</dt>
+            <dd><span class="feedback-history-status" data-feedback-history-status></span></dd>
+          </div>
+          <div>
+            <dt>反馈编号</dt>
+            <dd><code data-feedback-history-number></code></dd>
+          </div>
+        </dl>
+      </header>
+      <section class="feedback-history-section" aria-labelledby="feedback-history-submission-title">
+        <h3 id="feedback-history-submission-title">你提交的内容</h3>
+        <dl class="feedback-history-meta">
+          <div data-feedback-history-type hidden>
+            <dt>反馈类型</dt>
+            <dd></dd>
+          </div>
+          <div data-feedback-history-created hidden>
+            <dt>提交时间</dt>
+            <dd><time></time></dd>
+          </div>
+          <div class="feedback-history-page" data-feedback-history-page hidden>
+            <dt>相关页面</dt>
+            <dd><a></a></dd>
+          </div>
+        </dl>
+        <p class="feedback-history-message" data-feedback-history-message></p>
+      </section>
+      <section class="feedback-history-section" aria-labelledby="feedback-timeline-title">
+        <h3 id="feedback-timeline-title">处理记录</h3>
+        <ol class="feedback-timeline" data-feedback-timeline role="list"></ol>
+        <p class="muted" data-feedback-timeline-empty hidden>暂无处理记录。</p>
+      </section>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { mountFeedbackLookup } from '../../scripts/feedback';
+  document.addEventListener('astro:page-load', mountFeedbackLookup);
+</script>

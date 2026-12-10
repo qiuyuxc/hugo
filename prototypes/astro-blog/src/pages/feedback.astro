@@ -8,9 +8,12 @@ const title = '问题反馈';
 const description = '发现文章错别字、链接失效或网站故障？告诉我遇到了什么。';
 ---
 <Base title={title} description={description} active={title}>
-  <div class="content-page">
+  <div class="content-page feedback-page">
+    <header class="content-heading">
+      <h1 class="content-title" id="feedback-title">{title}</h1>
+      <Button variant="ghost" href="/feedback/lookup/">查进度</Button>
+    </header>
     <form class="feedback-form" action="/api/feedback" method="post" novalidate aria-labelledby="feedback-title" data-feedback-form>
-      <h1 class="sr-only" id="feedback-title">{title}</h1>
       <fieldset class="feedback-types" aria-describedby="feedback-type-error">
         <legend>反馈类型</legend>
         <div class="feedback-options">
@@ -38,15 +41,26 @@ const description = '发现文章错别字、链接失效或网站故障？告�
           <p class="feedback-field-error" id="feedback-contact-error" hidden></p>
         </div>
       </div>
+      <label class="feedback-notify"><input type="checkbox" name="notifyByEmail" /> 用邮箱接收进度提醒</label>
       <div hidden><label>网站<input type="text" name="website" autocomplete="off" tabindex="-1" /></label></div>
       <div data-feedback-verification></div>
       <div class="feedback-actions">
         <Button type="submit" disabled><Icon name="message" size={17} /> 提交反馈</Button>
-        <p class="muted">内容会发送给博主。</p>
       </div>
       <p class="feedback-result" data-feedback-result role="status" aria-atomic="true"></p>
       <noscript><p class="muted">请启用 JavaScript 后提交反馈。</p></noscript>
     </form>
+    <section class="feedback-record" hidden data-feedback-receipt aria-labelledby="feedback-receipt-title">
+      <h2 id="feedback-receipt-title" tabindex="-1">反馈已收到</h2>
+      <p class="muted">记下反馈编号，之后可以回来查进度。</p>
+      <dl class="feedback-receipt-details">
+        <div><dt>反馈编号</dt><dd><code data-receipt-number></code></dd></div>
+      </dl>
+      <div class="feedback-actions">
+        <Button variant="secondary" data-receipt-copy>复制回执</Button>
+      </div>
+      <p class="feedback-result" data-receipt-copy-result role="status"></p>
+    </section>
   </div>
 </Base>
 

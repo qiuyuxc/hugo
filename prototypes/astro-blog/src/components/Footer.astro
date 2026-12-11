@@ -11,6 +11,7 @@ const servers = footer.serverInfo;
   <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since === year ? year : `${since}–${year}`} Kukie</span></div>
   <nav class="footer-meta" aria-label="页脚导航">
     {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
+    <a href="/privacy/">隐私声明</a>
     <a href="/index.xml">RSS</a>
     <a href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer">GitHub ↗</a>
   </nav>

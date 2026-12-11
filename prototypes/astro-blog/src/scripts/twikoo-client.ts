@@ -23,10 +23,11 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import '../../vendor/twikoo.min.js';
+import * as bundled from '../../vendor/twikoo.min.js';
 
-// The UMD artifact installs the client on globalThis. Expose the entry used by the comment loader.
-const client = (globalThis as { twikoo?: typeof import('twikoo') }).twikoo;
-if (typeof client?.init !== 'function') throw new Error('Twikoo client is missing init');
+// The bundler can expose the UMD exports as a module. The standalone script uses globalThis.
+const globalClient = (globalThis as { twikoo?: typeof import('twikoo') }).twikoo;
+const clientInit = bundled.init ?? bundled.default?.init ?? globalClient?.init;
+if (typeof clientInit !== 'function') throw new Error('Twikoo client is missing init');
 
-export const init = client.init;
+export const init = clientInit;

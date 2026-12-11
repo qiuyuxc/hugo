@@ -1,4 +1,5 @@
 import { parseReadingSize, readingSettings } from '../config/reading';
+import { copyText } from './clipboard';
 
 function loadReadingSize() {
   try {
@@ -39,4 +40,43 @@ export function mountReadingPreferences(signal: AbortSignal) {
     size = loadReadingSize();
     apply();
   }, { signal });
+}
+
+export function mountCodeCopy(signal: AbortSignal) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-code]')) {
+    const code = button.parentElement?.querySelector(':scope > pre > code');
+    const status = button.parentElement?.querySelector('[data-copy-code-status]');
+    if (!code || !status) continue;
+
+    const label = button.textContent;
+    let timer = 0;
+    button.hidden = false;
+
+    const reset = () => {
+      window.clearTimeout(timer);
+      button.textContent = label;
+      status.textContent = '';
+    };
+
+    button.addEventListener('click', async () => {
+      const selectCode = () => {
+        const selection = window.getSelection();
+        if (signal.aborted || !selection) return false;
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return true;
+      };
+
+      const copied = await copyText(code.textContent ?? '', selectCode);
+      if (signal.aborted) return;
+      reset();
+      if (!copied) selectCode();
+      button.textContent = copied ? '已复制' : '复制失败';
+      status.textContent = copied ? '代码已复制。' : '复制失败，请手动复制代码。';
+      timer = window.setTimeout(reset, 2000);
+    }, { signal });
+    signal.addEventListener('abort', reset, { once: true });
+  }
 }

@@ -4,7 +4,7 @@
 
 ## 本地开发
 
-仓库通过 `.node-version` 指定 Node.js 22.20.0，根目录 `package.json` 指定 pnpm 10.11.1。在仓库根目录执行以下命令，启动 Astro 开发服务。
+仓库通过 `.node-version` 指定 Node.js 24.24.0（LTS），根目录 `package.json` 指定 pnpm 10.11.1。在仓库根目录执行以下命令，启动 Astro 开发服务。
 
 ```sh
 npm --prefix prototypes/astro-blog ci

@@ -52,6 +52,9 @@
 .prose pre { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; margin: 26px 0; padding: 20px; border: 1px solid var(--line); border-radius: 12px; font: 13px/1.85 var(--mono); tab-size: 2; }
 .prose pre:not(.astro-code) { background: var(--neutral); }
 .prose pre code { font: inherit; }
+.code-block { position: relative; margin: 26px 0; }
+.prose .code-block > pre { margin: 0; padding-block-start: 48px; }
+.code-copy.outline-button { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; min-height: 32px; padding: 0 9px; border-radius: 6px; font-size: var(--font-caption); }
 .prose :not(pre) > code { padding: 3px 6px; border-radius: 5px; background: var(--neutral); color: var(--ink); font: .85em var(--mono); }
 .prose details { margin: 26px 0; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; }
 .prose summary { color: var(--ink); cursor: pointer; font-weight: 600; }

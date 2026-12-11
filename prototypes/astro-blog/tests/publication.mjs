@@ -27,10 +27,11 @@ assert.match(memoEntry, /<a\b[^>]*data-memo-discussion[^>]*>详情/);
 const memoAvatar = memosPage.match(/<img\b[^>]*class="memo-avatar"[^>]*>/)?.[0];
 assert.ok(memoAvatar);
 assert.doesNotMatch(memoAvatar, /\b(?:src|data-fallback)=/);
-for (const path of ['archives', 'categories', 'links', 'memos', 'status', 'feedback', 'about', 'search']) {
+for (const path of ['archives', 'categories', 'links', 'memos', 'status', 'about', 'search']) {
   assert.match(await read(`${path}/index.html`), /<h1\b[^>]*class="sr-only"/, `Navigation page heading: ${path}`);
 }
 const feedback = await read('feedback/index.html');
+assert.match(feedback, /<h1\b[^>]*class="content-title"[^>]*>问题反馈<\/h1>/);
 const feedbackForm = feedback.match(/<form\b[^>]*data-feedback-form[^>]*>[\s\S]*?<\/form>/)?.[0];
 assert.ok(feedbackForm, 'Published feedback page contains its form');
 assert.match(feedbackForm, /<form\b[^>]*\bnovalidate\b/);

@@ -6,6 +6,10 @@ export function initializeScroll() {
     } catch {}
     history.replaceState({ ...history.state, scrollX, scrollY }, '');
   }
+  window.addEventListener('beforeunload', () => {
+    // ClientRouter enables native restoration on unload. Home reloads start at the top.
+    if (location.pathname === '/') history.scrollRestoration = 'manual';
+  });
   window.addEventListener('pagehide', savePosition);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') savePosition();

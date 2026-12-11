@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const origin = process.env.PREVIEW_ORIGIN || 'http://127.0.0.1:8085';
 const build = fileURLToPath(new URL('../scripts/build.mjs', import.meta.url));
@@ -42,11 +42,21 @@ try {
   const builtComments = (await readdir(assets)).find(file => /^comments\.[\w-]+\.js$/.test(file));
   assert.ok(builtComments, 'The production build emitted the comment loader');
   const loader = await readFile(join(assets, builtComments), 'utf8');
-  const entry = loader.match(/\bimport\(["']\.\/(twikoo-client\.[\w-]+\.js)["']\)/)?.[1];
+  const entry = loader.match(/\bimport\((["'`])\.\/(twikoo-client\.[\w-]+\.js)\1\)/)?.[2];
   assert.ok(entry, 'Production comments import the Twikoo module entry');
   const client = await readFile(join(assets, entry), 'utf8');
   assert.match(client, /initAliyunCaptcha/);
-  assert.match(client, /\bexport\s*\{[^}]*\binit\s*(?:,|\})/, 'The production module exposes the named init export');
+  const element = () => ({ style: {}, setAttribute() {}, appendChild() {} });
+  globalThis.document = { head: element(), body: element(), createElement: element, createTextNode: String };
+  globalThis.window = globalThis;
+  try {
+    const { init } = await import(pathToFileURL(join(assets, entry)));
+    assert.equal(typeof init, 'function', 'The bundled Twikoo module initializes and exports init');
+  } finally {
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.twikoo;
+  }
   await checkPreview();
   console.log('PASS: the running dev server still renders content and serves the original browser modules after a release build');
 } finally {

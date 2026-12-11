@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -6,15 +7,33 @@ import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
 import { handleFeedback } from '../../functions/api/feedback.js';
 
-function lazyRemoteMarkdownImages() {
-  return function visit(node) {
-    if (node.tagName === 'img' && /^(?:https?:)?\/\//i.test(node.properties.src)) {
-      // A slow external image must not hold the load event that initializes the reading controls.
-      node.properties.loading ??= 'lazy';
+const lazyRemoteMarkdownImages = {
+  name: 'lazy-remote-markdown-images',
+  element: {
+    filter: ['img'],
+    visit(node, ctx) {
+      const { src, loading } = node.properties ?? {};
+      if (loading == null && typeof src === 'string' && /^(?:https?:)?\/\//i.test(src)) {
+        // A slow external image must not hold the load event that initializes the reading controls.
+        ctx.setProperty(node, 'loading', 'lazy');
+      }
     }
-    node.children?.forEach(visit);
-  };
-}
+  }
+};
+
+const codeCopyControls = {
+  name: 'code-copy-controls',
+  element: {
+    filter: ['pre'],
+    visit(node, ctx) {
+      if (!node.children?.some(child => child.type === 'element' && child.tagName === 'code')) return;
+      ctx.wrapNode(node, { raw: `<div class="code-block">
+        <button type="button" class="outline-button code-copy" data-copy-code hidden>复制</button>
+        <span class="sr-only" data-copy-code-status role="status"></span>
+      </div>` });
+    }
+  }
+};
 
 function localPagesApis() {
   async function handle(request, response, next) {
@@ -86,12 +105,16 @@ export default defineConfig({
   ],
   publicDir: '../../static',
   trailingSlash: 'always',
+  compressHTML: true,
   image: { service: { entrypoint: 'astro/assets/services/noop' } },
   devToolbar: { enabled: false },
   server: { port: 8085 },
   vite: { plugins: [localPagesApis()], server: { strictPort: true }, preview: { strictPort: true } },
   markdown: {
-    rehypePlugins: [lazyRemoteMarkdownImages],
+    processor: satteri({
+      features: { rawHtml: true },
+      hastPlugins: [lazyRemoteMarkdownImages, codeCopyControls]
+    }),
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: true }
   }
 });

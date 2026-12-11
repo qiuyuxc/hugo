@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
-// Astro 5 deletes <cwd>/.astro after building to an external outDir. Give each
-// build its own cwd so the running dev server keeps its content imports.
+// Astro uses <cwd>/.astro for intermediate output when building outside cwd.
+// Keep that directory separate from the running dev server's generated files.
 const work = mkdtempSync(join(project, 'node_modules', '.astro-build-'));
 try {
-  const cli = join(project, 'node_modules', 'astro', 'astro.js');
+  const cli = join(project, 'node_modules', 'astro', 'bin', 'astro.mjs');
   const result = spawnSync(process.execPath, [cli, 'build', '--root', project, ...process.argv.slice(2)], {
     cwd: work, stdio: 'inherit',
   });

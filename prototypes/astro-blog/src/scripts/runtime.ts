@@ -3,7 +3,7 @@ import { mountPageFeatures } from './page-features';
 import { mountNavigation } from './navigation';
 import { mountHeader, syncHeaderState } from './header';
 import { mountPostReveal } from './post-reveal';
-import { mountReadingPreferences, copyReadingPreference } from './reading';
+import { mountReadingPreferences, copyReadingPreference, mountCodeCopy } from './reading';
 import { mountTheme, cancelThemeTransition } from './theme';
 import { mountComments } from './comments';
 import { mountAnnouncement } from './announcement';
@@ -33,6 +33,7 @@ document.addEventListener('astro:page-load', () => {
   mountTheme(signal);
   mountHeader(signal);
   mountReadingPreferences(signal);
+  mountCodeCopy(signal);
   mountPageFeatures(signal);
   mountNavigation(signal);
   mountSceneMotion(signal);

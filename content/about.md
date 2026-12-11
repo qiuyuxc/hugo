@@ -19,3 +19,5 @@ tocEndLevel: 3
 ### 联系方式
 
 - GitHub：https://github.com/qiuyuxc
+- 邮箱 [az@kukie.cn](mailto:az@kukie.cn)
+- [Telegram 双向 Bot @quiyun_bot](https://t.me/quiyun_bot)

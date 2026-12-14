@@ -106,7 +106,6 @@ export function mountMemos() {
   const entryTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-entry]')!;
   const bylineTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-byline]')!;
   const commentTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-comments]')!;
-  const wide = matchMedia('(min-width: 801px)');
   const selected = new URLSearchParams(location.search).get('id');
   const controller = new AbortController();
   const { signal } = controller;
@@ -212,16 +211,10 @@ export function mountMemos() {
     row.dataset.full = '';
     page!.setAttribute('data-detail-ready', '');
     markSelection();
-    if (wide.matches) {
-      const offset = row.getBoundingClientRect().top - feed.getBoundingClientRect().top;
-      if (offset < 0 || offset >= feed.clientHeight) feed.scrollTop += offset;
-    }
     const path = discussionPath(id);
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href = new URL(path, siteUrl).href;
     const comments = commentTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
     comments.dataset.commentPath = path;
-    const heading = detail.querySelector('.memo-detail-heading')!;
-    heading.prepend(byline(memo));
     detailContent.replaceChildren(comments);
     detailStatus.textContent = '';
     detailStatus.hidden = true;
@@ -298,9 +291,8 @@ export function mountMemos() {
   more.disabled = false;
   more.addEventListener('click', loadList, { signal });
   retry.addEventListener('click', loadDetail, { signal });
-  wide.addEventListener('change', () => { if (wide.matches && !state.loaded) void loadList(); }, { signal });
   markSelection();
   if (selected !== null) void loadDetail();
   if (state.loaded) listReady();
-  else if (selected === null || wide.matches) void loadList();
+  else if (selected === null) void loadList();
 }

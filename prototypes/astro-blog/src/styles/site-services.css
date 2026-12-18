@@ -25,6 +25,14 @@
 .status-history { display: flex; gap: 3px; margin-block: 10px; }
 .status-history > span { flex: 1; min-width: 0; height: 12px; background: var(--status-color, var(--line)); border-radius: 2px; }
 .status-monitor-meta { margin-top: 6px; color: var(--muted); font-size: var(--font-caption); }
+.status-skeletons { margin-top: 28px; display: grid; gap: 10px; }
+.status-skeleton-heading { width: 120px; height: 20px; }
+.status-skeleton-item { display: grid; gap: 10px; }
+.status-skeleton-name { width: 140px; height: 16px; }
+.status-skeleton-badge { width: 64px; height: 14px; border-radius: 999px; }
+.status-skeleton-bars { width: 100%; height: 12px; border-radius: 4px; }
+.status-skeleton-meta { width: 132px; height: 12px; }
+.status-skeleton-meta-sm { width: 84px; height: 12px; }
 
 .content-page.feedback-page {
   --feedback-error: #af393e;
@@ -65,7 +73,7 @@
 .feedback-receipt-details div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 8px; }
 .feedback-receipt-details dd { margin: 0; overflow-wrap: anywhere; }
 
-.feedback-history { --history-padding: clamp(12px, 3vw, 20px); margin-top: 16px; }
+.feedback-history { --history-padding: clamp(12px, 3vw, 20px); margin-top: 16px; background: var(--paper); box-shadow: none; }
 .feedback-history-header, .feedback-history-section { padding: var(--history-padding); }
 .feedback-history-header {
   display: flex;
@@ -73,11 +81,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 24px;
-  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
-  background: var(--paper);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--neutral);
 }
 .feedback-history-header h2 { font-size: var(--font-card-title); font-weight: 620; line-height: 1.35; }
-.feedback-history-section { border-top: 1px solid var(--card-border); }
+.feedback-history-section { border-top: 1px solid var(--line); }
 .feedback-history-section h3 { margin: 0 0 8px; font-size: 16px; font-weight: 620; }
 .feedback-history-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
 .feedback-history-meta > div { min-width: 0; max-width: 100%; }

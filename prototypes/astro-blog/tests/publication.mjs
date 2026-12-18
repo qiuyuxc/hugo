@@ -53,7 +53,7 @@ for (const location of locations) {
   assert.ok(existsSync(new URL(`${decodeURIComponent(location.pathname).slice(1)}index.html`, output)), location.href);
 }
 const feed = await read('index.xml');
-assert.equal([...feed.matchAll(/<item>/g)].length, locations.filter(url => url.pathname.startsWith('/posts/')).length);
+assert.equal([...feed.matchAll(/<item>/g)].length, locations.filter(url => url.pathname.startsWith('/posts/') && url.pathname !== '/posts/').length);
 assert.ok(existsSync(new URL('kukie-sw.js', output)), 'Production output includes the service worker');
 
 const redirects = new Map((await read('_redirects')).trim().split('\n').map(line => {

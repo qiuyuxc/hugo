@@ -11,7 +11,7 @@ const icons = ['cloud', 'code', 'globe', 'book'];
     <h1 class="sr-only">分类</h1>
     <div class="category-index">{categories.map((category, index) => {
       const count = posts.filter(post => post.data.categories.includes(category)).length;
-      return <a href={'/?category=' + encodeURIComponent(category) + '#notes'}>
+      return <a href={'/posts/?category=' + encodeURIComponent(category) + '#notes'}>
         <Icon name={icons[index % icons.length]} size={18} />
         <h2>{category}</h2>
         <span class="category-count" aria-label={`${count} 篇笔记`}>{count}</span>

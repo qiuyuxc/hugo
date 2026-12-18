@@ -7,6 +7,24 @@ const { title = '留下一点想法', compact = false } = Astro.props;
 <Card class="comments-section" id="comments" aria-labelledby="comments-heading" data-comments data-comment-env={commentEndpoint}>
   {compact ? <h2 class="sr-only" id="comments-heading">{title}</h2> : <SectionHeading title={title} id="comments-heading" />}
   <div class="comments-status" role="status" data-comment-status>正在准备评论…</div>
+  <div class="comments-skeleton" data-comment-skeleton hidden aria-hidden="true">
+    <div class="comments-skeleton-editor">
+      <div class="comments-skeleton-fields">
+        <span class="skeleton-block comments-skeleton-input"></span>
+        <span class="skeleton-block comments-skeleton-input"></span>
+        <span class="skeleton-block comments-skeleton-input"></span>
+      </div>
+      <span class="skeleton-block comments-skeleton-textarea"></span>
+    </div>
+    <div class="comments-skeleton-item">
+      <span class="skeleton-block comments-skeleton-avatar"></span>
+      <div class="comments-skeleton-copy">
+        <span class="skeleton-block skeleton-line skeleton-line-sm"></span>
+        <span class="skeleton-block skeleton-line"></span>
+        <span class="skeleton-block skeleton-line skeleton-line-md"></span>
+      </div>
+    </div>
+  </div>
   <div data-comment-mount></div>
   <button class="outline-button" type="button" data-retry-comments hidden>重新加载评论</button>
   <noscript><p>启用 JavaScript 即可查看和发表评论。</p></noscript>

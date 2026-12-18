@@ -5,7 +5,7 @@ import { getPosts, postUrl, dateLabel } from '../lib/posts';
 const posts = await getPosts();
 const years = [...new Set(posts.map(post => dateLabel(post.data.date).slice(0, 4)))];
 ---
-<Base title="文章归档" active="文章归档">
+<Base title="文章归档" active="归档">
   <div class="content-page">
     <h1 class="sr-only">文章归档</h1>
     <p class="muted">共 {posts.length} 篇文章</p>

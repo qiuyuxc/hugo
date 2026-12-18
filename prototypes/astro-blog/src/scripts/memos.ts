@@ -84,6 +84,7 @@ function prepareMemoContent(memo: Memo) {
 function applyAuthor(byline: Element, author: MemoAuthor) {
   byline.querySelector('[data-memo-author]')!.textContent = author.displayName;
   const avatar = byline.querySelector('img')!;
+  avatar.alt = `${author.displayName} 的头像`;
   if (!author.avatarUrl) return;
   avatar.onload = () => { avatar.hidden = false; };
   avatar.onerror = () => { avatar.hidden = true; };
@@ -98,9 +99,11 @@ export function mountMemos() {
   feeds.set(feed, state);
   const list = feed.querySelector('ol')!;
   const listStatus = feed.querySelector<HTMLElement>('[data-memos-status]')!;
+  const listSkeleton = feed.querySelector<HTMLElement>('[data-memos-skeleton]');
   const more = feed.querySelector<HTMLButtonElement>('[data-memos-load]')!;
   const detail = page.querySelector<HTMLElement>('[data-memo-detail]')!;
   const detailStatus = detail.querySelector<HTMLElement>('[data-detail-status]')!;
+  const detailSkeleton = detail.querySelector<HTMLElement>('[data-detail-skeleton]');
   const detailContent = detail.querySelector<HTMLElement>('[data-detail-content]')!;
   const retry = detail.querySelector<HTMLButtonElement>('[data-detail-retry]')!;
   const entryTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-entry]')!;
@@ -218,6 +221,7 @@ export function mountMemos() {
     detailContent.replaceChildren(comments);
     detailStatus.textContent = '';
     detailStatus.hidden = true;
+    if (detailSkeleton) detailSkeleton.hidden = true;
     mountComments(signal, comments);
   }
 
@@ -225,8 +229,9 @@ export function mountMemos() {
     if (selected === null || retry.disabled) return;
     retry.disabled = true;
     retry.hidden = true;
-    detailStatus.hidden = false;
+    detailStatus.hidden = true;
     detailStatus.textContent = '正在读取动态…';
+    if (detailSkeleton) detailSkeleton.hidden = false;
     try {
       const { memos } = await listPublicMemos(selected, '', signal);
       if (signal.aborted) return;
@@ -234,16 +239,22 @@ export function mountMemos() {
       else {
         state.ids.delete(selected);
         rowFor(selected)?.remove();
+        detailStatus.hidden = false;
         detailStatus.textContent = '这条动态不存在或尚未公开。';
       }
     } catch {
       if (signal.aborted) return;
+      detailStatus.hidden = false;
       detailStatus.textContent = '暂时无法读取这条动态。';
       retry.hidden = false;
-    } finally { retry.disabled = false; }
+    } finally {
+      if (detailSkeleton) detailSkeleton.hidden = true;
+      retry.disabled = false;
+    }
   }
 
   function listReady() {
+    if (listSkeleton) listSkeleton.hidden = true;
     listStatus.textContent = state.ids.size || state.token ? '' : '还没有公开动态。';
     listStatus.hidden = !listStatus.textContent;
     more.textContent = '加载更多';
@@ -254,7 +265,9 @@ export function mountMemos() {
   async function loadList() {
     if (more.disabled) return;
     more.disabled = true;
-    listStatus.hidden = false;
+    const initial = !state.loaded && state.ids.size === 0;
+    if (listSkeleton) listSkeleton.hidden = !initial;
+    listStatus.hidden = initial;
     listStatus.textContent = '正在读取动态…';
     try {
       const { memos, nextPageToken } = await listPublicMemos(null, state.token, signal);
@@ -274,10 +287,14 @@ export function mountMemos() {
       listReady();
     } catch {
       if (signal.aborted) return;
+      listStatus.hidden = false;
       listStatus.textContent = '暂时无法读取动态列表。';
       more.textContent = '重试';
       more.hidden = false;
-    } finally { if (!signal.aborted) more.disabled = false; }
+    } finally {
+      if (listSkeleton) listSkeleton.hidden = true;
+      if (!signal.aborted) more.disabled = false;
+    }
   }
 
   if (!state.author) void getMemoAuthor(signal).then(author => {

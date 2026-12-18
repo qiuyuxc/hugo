@@ -1,6 +1,283 @@
-<div id="page-loader" class="page-loader" hidden aria-hidden="true" role="status" aria-live="polite" transition:persist="page-loader">
+<div id="page-loader" class="page-loader" hidden aria-hidden="true" role="status" aria-live="polite" data-skeleton="default" transition:persist="page-loader">
+  <div class="page-loader-skeletons" aria-hidden="true">
+    <div class="page-loader-skeleton shell sk-home" data-skeleton-view="home">
+      <div class="sk-home-hero">
+        <span class="skeleton-block sk-avatar-lg"></span>
+        <span class="skeleton-block sk-title-center"></span>
+        <span class="skeleton-block sk-subtitle-center"></span>
+        <div class="sk-pill-row">
+          <span class="skeleton-block sk-btn-pill"></span>
+          <span class="skeleton-block sk-btn-pill sk-btn-pill-sm"></span>
+        </div>
+      </div>
+      <div class="sk-home-carousel">
+        <div class="sk-row-between">
+          <span class="skeleton-block sk-heading-sm"></span>
+          <span class="skeleton-block sk-pill"></span>
+        </div>
+        <div class="sk-carousel-stack">
+          <div class="sk-carousel-card sk-carousel-left"></div>
+          <div class="sk-carousel-card sk-carousel-right"></div>
+          <div class="sk-carousel-card sk-carousel-main">
+            <span class="skeleton-block sk-carousel-media"></span>
+            <div class="sk-copy sk-carousel-body">
+              <span class="skeleton-block sk-pill"></span>
+              <span class="skeleton-block sk-line-lg"></span>
+              <span class="skeleton-block sk-line"></span>
+              <span class="skeleton-block sk-line sk-line-md"></span>
+            </div>
+          </div>
+        </div>
+        <div class="sk-dots">
+          <span class="skeleton-block sk-dot-active"></span>
+          <span class="skeleton-block sk-dot"></span>
+          <span class="skeleton-block sk-dot"></span>
+          <span class="skeleton-block sk-dot"></span>
+          <span class="skeleton-block sk-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-posts" data-skeleton-view="posts">
+      <div class="sk-posts-grid">
+        <div class="sk-stack">
+          <div class="sk-row-between">
+            <span class="skeleton-block sk-heading-md"></span>
+            <span class="skeleton-block sk-pill"></span>
+          </div>
+          <div class="sk-tab-row">
+            <span class="skeleton-block sk-tab sk-tab-active"></span>
+            <span class="skeleton-block sk-tab"></span>
+            <span class="skeleton-block sk-tab"></span>
+            <span class="skeleton-block sk-tab"></span>
+          </div>
+          {Array.from({ length: 3 }, () => (
+            <div class="sk-surface sk-post-card">
+              <div class="sk-copy">
+                <span class="skeleton-block sk-line-lg"></span>
+                <span class="skeleton-block sk-line"></span>
+                <span class="skeleton-block sk-line sk-line-sm"></span>
+              </div>
+              <span class="skeleton-block sk-thumb"></span>
+            </div>
+          ))}
+        </div>
+        <div class="sk-aside">
+          <div class="sk-surface sk-side-card">
+            <span class="skeleton-block sk-line sk-line-sm"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line sk-line-md"></span>
+          </div>
+          <div class="sk-surface sk-side-card">
+            <span class="skeleton-block sk-line sk-line-sm"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line sk-line-md"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-article" data-skeleton-view="article">
+      <div class="sk-article-grid">
+        <div class="sk-stack">
+          <div class="sk-surface sk-article-head">
+            <span class="skeleton-block sk-pill"></span>
+            <span class="skeleton-block sk-title-xl"></span>
+            <span class="skeleton-block sk-line sk-line-md"></span>
+            <span class="skeleton-block sk-line sk-line-sm"></span>
+          </div>
+          <div class="sk-surface sk-article-body">
+            <span class="skeleton-block sk-cover-wide"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line sk-line-md"></span>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line sk-line-lg"></span>
+            <span class="skeleton-block sk-line"></span>
+          </div>
+        </div>
+        <div class="sk-surface sk-article-toc">
+          <span class="skeleton-block sk-line sk-line-sm"></span>
+          <span class="skeleton-block sk-line"></span>
+          <span class="skeleton-block sk-line sk-line-md"></span>
+          <span class="skeleton-block sk-line"></span>
+          <span class="skeleton-block sk-line sk-line-sm"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="archives">
+      <div class="sk-surface sk-content-card">
+        <span class="skeleton-block sk-pill"></span>
+        {Array.from({ length: 2 }, () => (
+          <div class="sk-archive-year">
+            <span class="skeleton-block sk-year-label"></span>
+            <div class="sk-archive-rows">
+              {Array.from({ length: 4 }, () => (
+                <div class="sk-archive-row">
+                  <span class="skeleton-block sk-date"></span>
+                  <span class="skeleton-block sk-line sk-line-md"></span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="categories">
+      <div class="sk-surface sk-content-card">
+        <div class="sk-category-grid">
+          {Array.from({ length: 6 }, () => (
+            <div class="sk-category-item">
+              <span class="skeleton-block sk-icon-sq"></span>
+              <span class="skeleton-block sk-line sk-line-md"></span>
+              <span class="skeleton-block sk-count-chip"></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="memos">
+      <div class="sk-surface sk-content-card">
+        <div class="sk-row-between">
+          <span class="skeleton-block sk-pill"></span>
+          <span class="skeleton-block sk-pill"></span>
+        </div>
+        {Array.from({ length: 3 }, () => (
+          <div class="sk-memo-item">
+            <div class="sk-memo-head">
+              <span class="skeleton-block sk-avatar-sm"></span>
+              <div class="sk-copy">
+                <span class="skeleton-block sk-line sk-line-sm"></span>
+                <span class="skeleton-block sk-pill"></span>
+              </div>
+            </div>
+            <span class="skeleton-block sk-line"></span>
+            <span class="skeleton-block sk-line sk-line-md"></span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="links">
+      <div class="sk-surface sk-content-card">
+        <span class="skeleton-block sk-heading-sm"></span>
+        <div class="sk-two-col">
+          {Array.from({ length: 2 }, () => (
+            <div class="sk-friend-item">
+              <span class="skeleton-block sk-avatar-md"></span>
+              <div class="sk-copy">
+                <span class="skeleton-block sk-line sk-line-sm"></span>
+                <span class="skeleton-block sk-line"></span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="sk-divider"></div>
+        <span class="skeleton-block sk-heading-sm"></span>
+        <div class="sk-two-col">
+          <span class="skeleton-block sk-code-box"></span>
+          <span class="skeleton-block sk-code-box"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="status">
+      <div class="sk-surface sk-content-card">
+        <div class="sk-row-between">
+          <span class="skeleton-block sk-heading-md"></span>
+          <span class="skeleton-block sk-pill"></span>
+        </div>
+        <div class="sk-two-col sk-status-grid">
+          {Array.from({ length: 4 }, () => (
+            <div class="sk-status-item">
+              <div class="sk-row-between">
+                <span class="skeleton-block sk-line sk-line-sm"></span>
+                <span class="skeleton-block sk-pill"></span>
+              </div>
+              <span class="skeleton-block sk-bars"></span>
+              <div class="sk-row-between">
+                <span class="skeleton-block sk-pill"></span>
+                <span class="skeleton-block sk-pill"></span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="about">
+      <div class="sk-surface sk-content-card sk-about-grid">
+        <div class="sk-copy sk-prose-copy">
+          <span class="skeleton-block sk-heading-md"></span>
+          <span class="skeleton-block sk-line"></span>
+          <span class="skeleton-block sk-line"></span>
+          <span class="skeleton-block sk-line sk-line-md"></span>
+          <span class="skeleton-block sk-heading-sm"></span>
+          <span class="skeleton-block sk-line"></span>
+          <span class="skeleton-block sk-line sk-line-md"></span>
+        </div>
+        <span class="skeleton-block sk-avatar-xl"></span>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="search">
+      <div class="sk-surface sk-content-card">
+        <span class="skeleton-block sk-search-bar"></span>
+        <span class="skeleton-block sk-pill"></span>
+        <div class="sk-stack">
+          {Array.from({ length: 3 }, () => (
+            <div class="sk-search-row">
+              <span class="skeleton-block sk-line-lg"></span>
+              <span class="skeleton-block sk-line"></span>
+              <span class="skeleton-block sk-line sk-line-sm"></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-feedback" data-skeleton-view="feedback">
+      <div class="sk-surface sk-content-card">
+        <div class="sk-row-between">
+          <span class="skeleton-block sk-heading-md"></span>
+          <span class="skeleton-block sk-pill"></span>
+        </div>
+        <div class="sk-tab-row">
+          <span class="skeleton-block sk-tab"></span>
+          <span class="skeleton-block sk-tab"></span>
+          <span class="skeleton-block sk-tab"></span>
+        </div>
+        <span class="skeleton-block sk-textarea"></span>
+        <div class="sk-two-col">
+          <span class="skeleton-block sk-input"></span>
+          <span class="skeleton-block sk-input"></span>
+        </div>
+        <span class="skeleton-block sk-btn-pill"></span>
+      </div>
+    </div>
+
+    <div class="page-loader-skeleton shell sk-page" data-skeleton-view="default">
+      <div class="sk-surface sk-content-card">
+        <span class="skeleton-block sk-heading-md"></span>
+        <span class="skeleton-block sk-line"></span>
+        <span class="skeleton-block sk-line"></span>
+        <span class="skeleton-block sk-line sk-line-md"></span>
+        <span class="skeleton-block sk-heading-sm"></span>
+        <span class="skeleton-block sk-line"></span>
+        <span class="skeleton-block sk-line sk-line-md"></span>
+      </div>
+    </div>
+  </div>
+
   <div class="page-loader-content">
     <div class="page-loader-scene" aria-hidden="true">
+      <div class="page-loader-halo"></div>
+      <div class="page-loader-ring page-loader-ring-a"></div>
+      <div class="page-loader-ring page-loader-ring-b"></div>
       <div class="page-loader-cube page-loader-cube-outer">
         {Array.from({ length: 6 }, (_, face) => <span class={`cube-face cube-face-${face}`} />)}
       </div>
@@ -8,6 +285,6 @@
         {Array.from({ length: 6 }, (_, face) => <span class={`cube-face cube-face-${face}`} />)}
       </div>
     </div>
-    <p>正在翻开下一页</p>
+    <p class="page-loader-caption">正在翻开下一页<span class="page-loader-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
   </div>
 </div>

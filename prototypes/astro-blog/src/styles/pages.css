@@ -4,6 +4,7 @@
 .content-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
 .page-message { margin: 6px 0 12px; color: var(--muted); }
 .home-content { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 22px; width: min(100%, var(--content-width)); margin-inline: auto; }
+.articles-page { margin-top: clamp(22px, 3.2vw, 34px); }
 .home-sidebar { display: grid; gap: 14px; min-width: 0; }
 .home-sponsor-slot:empty { display: none; }
 .home-sidebar-section { padding: 16px 18px; }
@@ -20,6 +21,9 @@
 .home-topic-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .home-topic-tags a { min-height: 30px; color: var(--muted); font-size: var(--font-caption); }
 .search-results { grid-template-columns: minmax(0, 1fr); }
+.content-page .post-row { background: var(--paper); box-shadow: none; transition: background-color .2s var(--ease); }
+.content-page .post-row:hover { background: var(--neutral); box-shadow: none; }
+.content-page .post-row:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
 .archive-year { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 30px; padding: 28px 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
 .archive-year > h2 { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 10px; padding-top: 7px; font-size: 26px; font-weight: 550; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 .archive-entries { display: grid; grid-template-columns: minmax(0, 1fr); }

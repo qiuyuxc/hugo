@@ -1,5 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -7,15 +9,54 @@ import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
 import { handleFeedback } from '../../functions/api/feedback.js';
 
+const externalScriptTag = /<script\b(?![^>]*\b(?:async|defer)\b)(?=[^>]*\bsrc=)/gi;
+const imgTag = /<img\b[^>]*>/gi;
+
+function ensureImgAlt(tag) {
+  if (/\balt="[^"]+"/i.test(tag) || /\balt='[^']+'/i.test(tag)) return tag;
+  if (/\balt=(?:""|'')/i.test(tag)) return tag.replace(/\balt=(?:""|'')/i, 'alt="文章配图"');
+  if (/\balt(?=\s|>|\/)/i.test(tag)) return tag.replace(/\balt(?=\s|>|\/)/i, 'alt="文章配图"');
+  return tag.replace(/^<img\b/i, '<img alt="文章配图"');
+}
+
+function deferExternalScripts() {
+  return {
+    name: 'defer-external-scripts',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const output = fileURLToPath(dir);
+        async function walk(directory) {
+          for (const entry of await readdir(directory, { withFileTypes: true })) {
+            if (['_astro', 'fonts', 'vendor', 'mouse', 'katex'].includes(entry.name)) continue;
+            const full = join(directory, entry.name);
+            if (entry.isDirectory()) await walk(full);
+            else if (entry.name.endsWith('.html')) {
+              const html = await readFile(full, 'utf8');
+              const updated = html
+                .replace(externalScriptTag, '<script defer')
+                .replace(imgTag, ensureImgAlt);
+              if (updated !== html) await writeFile(full, updated);
+            }
+          }
+        }
+        await walk(output);
+      }
+    }
+  };
+}
+
 const lazyRemoteMarkdownImages = {
   name: 'lazy-remote-markdown-images',
   element: {
     filter: ['img'],
     visit(node, ctx) {
-      const { src, loading } = node.properties ?? {};
+      const { src, loading, alt } = node.properties ?? {};
       if (loading == null && typeof src === 'string' && /^(?:https?:)?\/\//i.test(src)) {
         // A slow external image must not hold the load event that initializes the reading controls.
         ctx.setProperty(node, 'loading', 'lazy');
+      }
+      if (alt == null || String(alt).trim() === '') {
+        ctx.setProperty(node, 'alt', '文章配图');
       }
     }
   }
@@ -101,6 +142,7 @@ export default defineConfig({
         })
       }
     },
+    deferExternalScripts(),
     pwaIntegration()
   ],
   publicDir: '../../static',

@@ -1,5 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { mountPageFeatures } from './page-features';
+import { mountPostCarousel } from './carousel';
 import { mountNavigation } from './navigation';
 import { mountHeader, syncHeaderState } from './header';
 import { mountPostReveal } from './post-reveal';
@@ -35,6 +36,7 @@ document.addEventListener('astro:page-load', () => {
   mountReadingPreferences(signal);
   mountCodeCopy(signal);
   mountPageFeatures(signal);
+  mountPostCarousel(signal);
   mountNavigation(signal);
   mountSceneMotion(signal);
   mountPostReveal(signal);

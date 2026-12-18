@@ -15,5 +15,5 @@ const date = dateLabel(post.data.date);
       <span>{readTime(post)} 分钟阅读</span>
     </div>
   </div>
-  {post.data.cover && <a class="post-cover" href={postUrl(post)} tabindex="-1" aria-hidden="true"><img src={post.data.cover} alt="" width="320" height="200" loading="lazy" /></a>}
+  {post.data.cover && <a class="post-cover" href={postUrl(post)} tabindex="-1" aria-hidden="true"><img src={post.data.cover} alt={`${post.data.title} 封面图`} width="320" height="200" loading="lazy" /></a>}
 </article>

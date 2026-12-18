@@ -2,75 +2,104 @@
 import Base from '../layouts/Base.astro';
 import AuthorAvatar from '../components/AuthorAvatar.astro';
 import Icon from '../components/Icon.astro';
-import PostRow from '../components/PostRow.astro';
-import Sponsor from '../components/Sponsor.astro';
-import Card from '../components/ui/Card.astro';
-import SectionHeading from '../components/ui/SectionHeading.astro';
 import { siteTitle } from '../config/site';
-import { aliyunSponsor } from '../config/sponsor';
-import { getPosts, postUrl } from '../lib/posts';
+import { getPosts, postUrl, dateLabel, readTime } from '../lib/posts';
+
 const posts = await getPosts();
+const featuredPosts = posts.slice(0, 5);
 const categories = [...new Set(posts.flatMap(post => post.data.categories))];
-const tags = [...new Set(posts.flatMap(post => post.data.tags))];
 ---
 <Base>
-  <Card class="home-profile" aria-labelledby="home-heading">
-    <a class="profile-avatar" href="/about/" aria-label="关于 Kukie">
-      <AuthorAvatar width="88" height="88" alt="" fetchpriority="high" />
-    </a>
-    <div>
-      <h1 id="home-heading">{siteTitle}</h1>
-      <p>写 Cloudflare、CDN、网络和日常。</p>
-      <div class="profile-actions">
-        <a class="profile-space" href="/memos/">
-          博客空间
-          <strong class="profile-space-count" data-profile-memo-count aria-hidden="true"></strong>
-        </a>
-        <nav class="profile-nav" aria-label="博客入口">
-          <a href="#notes"><strong>{posts.length}</strong> 篇文章</a>
-          <a href="/categories/"><strong>{categories.length}</strong> 个分类</a>
-          <div class="profile-links">
-            {posts.length > 0 && <a class="icon-button" href={postUrl(posts[Math.min(3, posts.length - 1)])} id="random-post" aria-label="随机文章" title="随机文章"><Icon name="shuffle" size={17} /></a>}
+  <div class="home-stage">
+    <section class="home-hero" aria-labelledby="home-heading">
+      <a class="profile-avatar" href="/about/" aria-label="关于 Kukie">
+        <AuthorAvatar width="104" height="104" alt="Kukie 的头像" fetchpriority="high" />
+      </a>
+      <div class="home-intro">
+        <h1 id="home-heading">{siteTitle}</h1>
+        <p class="home-bio">写 Cloudflare、CDN、网络实践，也收集生活里的小小发现。</p>
+        <div class="home-actions">
+          <a class="profile-space" href="/memos/">
+            博客空间
+            <strong class="profile-space-count" data-profile-memo-count aria-hidden="true"></strong>
+          </a>
+          <a class="home-secondary-entry" href="/posts/">
+            全部文章
+            <span>{posts.length}</span>
+            <Icon name="arrow" size={14} />
+          </a>
+          <div class="profile-links" aria-label="快捷入口">
+            <a class="icon-button" href="/categories/" aria-label={`${categories.length} 个分类`} title={`${categories.length} 个分类`}><Icon name="grid" size={17} /></a>
             <a class="icon-button" href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github" size={17} /></a>
             <a class="icon-button" href="https://x.com/type279222" target="_blank" rel="noreferrer" aria-label="X（推特）" title="X（推特）"><Icon name="x" size={17} /></a>
           </div>
-        </nav>
+        </div>
       </div>
-    </div>
-  </Card>
-
-  <div class="home-content">
-    <section class="notes-section" id="notes" aria-labelledby="notes-heading">
-      <SectionHeading title="文章" id="notes-heading">
-        <a class="subtle-link" href="/archives/">全部归档 <Icon name="arrow" size={16} /></a>
-      </SectionHeading>
-      <div class="filter-tabs" aria-label="按分类筛选文章">
-        <button type="button" class="active" data-category="all" aria-pressed="true">全部</button>
-        {categories.map(category => <button type="button" data-category={category} aria-pressed="false">{category}</button>)}
-      </div>
-      <div class="post-list" data-scroll-posts>{posts.map((post, index) => <PostRow post={post} index={index} />)}</div>
-      <p class="list-end" id="post-count" aria-live="polite">共 {posts.length} 篇文章</p>
     </section>
 
-    <aside class="home-sidebar" aria-label="博客索引">
-      <Card class="home-sidebar-section">
-        <h2>关于这里</h2>
-        <p>记录 Cloudflare、CDN、网络实践，也收集日常里的小小发现。</p>
-        <a class="home-sidebar-link" href="/about/">更多关于 Kukie <Icon name="arrow" size={15} /></a>
-      </Card>
-      {aliyunSponsor.enabled && <div class="home-sponsor-slot" data-home-sponsor-slot><Sponsor placement="home" /></div>}
-      <Card class="home-sidebar-section">
-        <h2>按分类浏览</h2>
-        <ul class="home-topic-list">
-          {categories.map(category => <li><a href={'/?category=' + encodeURIComponent(category) + '#notes'}><span>{category}</span><span>{posts.filter(post => post.data.categories.includes(category)).length}</span></a></li>)}
-        </ul>
-      </Card>
-      <Card class="home-sidebar-section">
-        <h2>常用标签</h2>
-        <div class="home-topic-tags">
-          {tags.slice(0, 12).map(tag => <a href={'/search/?q=' + encodeURIComponent(tag)}>#{tag}</a>)}
+    {featuredPosts.length > 0 && (
+      <section class="home-carousel-section" aria-labelledby="featured-heading">
+        <div class="home-carousel-header">
+          <div class="home-carousel-heading">
+            <h2 id="featured-heading">最近更新</h2>
+            <span class="home-carousel-counter" data-carousel-counter>01 / {String(featuredPosts.length).padStart(2, '0')}</span>
+          </div>
+          <a class="subtle-link" href="/posts/">查看全部 {posts.length} 篇 <Icon name="arrow" size={15} /></a>
         </div>
-      </Card>
-    </aside>
+
+        <div class="post-carousel" data-post-carousel tabindex="0" aria-roledescription="carousel" aria-label="最新 5 篇文章">
+          <div class="post-carousel-stage" data-carousel-stage>
+            {featuredPosts.map((post, index) => (
+              <article
+                class:list={['carousel-card', 'ui-card', 'ui-card-unpadded', { 'carousel-card-has-cover': Boolean(post.data.cover) }]}
+                data-carousel-card
+                data-index={index}
+                data-offset={index === featuredPosts.length - 1 && featuredPosts.length > 2 ? -1 : index}
+                aria-hidden={index === 0 ? 'false' : 'true'}
+              >
+                <a class="carousel-card-link" href={postUrl(post)} tabindex={index === 0 ? 0 : -1} draggable="false">
+                  {post.data.cover && (
+                    <div class="carousel-card-media">
+                      <img src={post.data.cover} alt={`${post.data.title} 封面图`} width="800" height="450" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+                    </div>
+                  )}
+                  <div class="carousel-card-body">
+                    <div class="post-meta carousel-card-meta">
+                      <span>{post.data.categories[0] ?? '随记'}</span>
+                      <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
+                      <span>{readTime(post)} 分钟阅读</span>
+                    </div>
+                    <h3>{post.data.title}</h3>
+                    {post.data.description && <p class="carousel-card-excerpt">{post.data.description}</p>}
+                    <span class="carousel-card-read">阅读全文 <Icon name="arrow" size={14} /></span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <div class="post-carousel-controls">
+            <button type="button" class="icon-button carousel-nav" data-carousel-prev aria-label="上一篇">
+              <Icon name="back" size={18} />
+            </button>
+            <div class="post-carousel-dots" role="tablist" aria-label="切换最新文章">
+              {featuredPosts.map((post, index) => (
+                <button
+                  type="button"
+                  class:list={['carousel-dot', { active: index === 0 }]}
+                  data-carousel-dot={index}
+                  role="tab"
+                  aria-selected={index === 0 ? 'true' : 'false'}
+                  aria-label={`第 ${index + 1} 篇：${post.data.title}`}
+                ></button>
+              ))}
+            </div>
+            <button type="button" class="icon-button carousel-nav" data-carousel-next aria-label="下一篇">
+              <Icon name="arrow" size={18} />
+            </button>
+          </div>
+        </div>
+      </section>
+    )}
   </div>
 </Base>

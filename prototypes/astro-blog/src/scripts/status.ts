@@ -95,6 +95,7 @@ export function mountStatus() {
       groups.replaceChildren(...rendered);
     } catch {
       if (signal.aborted) return;
+      if (!lastUpdate) groups.replaceChildren();
       overview.dataset.state = 'unknown';
       summary.textContent = lastUpdate ? '更新失败，显示上次获取的状态' : '暂时无法读取监控数据';
       detail.textContent = lastUpdate ? `上次获取于 ${lastUpdate}` : '可以重新刷新，或打开原状态页查看。';

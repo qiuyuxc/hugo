@@ -21,7 +21,26 @@ const description = '查看博客及相关服务的运行状态与过去 24 小�
       </div>
       <p class="muted" data-status-detail hidden></p>
     </header>
-    <div class="status-groups" data-status-groups></div>
+    <div class="status-groups" data-status-groups>
+      <div class="status-skeletons" data-status-skeleton aria-hidden="true">
+        <span class="skeleton-block status-skeleton-heading"></span>
+        <div class="status-list">
+          {Array.from({ length: 4 }, () => (
+            <div class="status-monitor status-skeleton-item">
+              <div class="status-monitor-head">
+                <span class="skeleton-block status-skeleton-name"></span>
+                <span class="skeleton-block status-skeleton-badge"></span>
+              </div>
+              <span class="skeleton-block status-skeleton-bars"></span>
+              <div class="status-monitor-meta">
+                <span class="skeleton-block status-skeleton-meta"></span>
+                <span class="skeleton-block status-skeleton-meta-sm"></span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
     <template data-status-group>
       <section class="status-group">
         <h2></h2>

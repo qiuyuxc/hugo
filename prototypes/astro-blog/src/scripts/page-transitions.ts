@@ -10,6 +10,22 @@ interface PageTransition {
   abort: () => void;
 }
 
+function skeletonForPath(pathname: string) {
+  const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  if (path === '/') return 'home';
+  if (path === '/posts/') return 'posts';
+  if (path.startsWith('/posts/')) return 'article';
+  if (path === '/archives/') return 'archives';
+  if (path === '/categories/') return 'categories';
+  if (path === '/memos/') return 'memos';
+  if (path === '/links/') return 'links';
+  if (path === '/status/') return 'status';
+  if (path === '/about/') return 'about';
+  if (path === '/search/') return 'search';
+  if (path.startsWith('/feedback/')) return 'feedback';
+  return 'default';
+}
+
 export function initializePageTransitions() {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const loader = document.querySelector<HTMLElement>('#page-loader');
@@ -17,10 +33,11 @@ export function initializePageTransitions() {
   let loaderTimelines: { target: Element; name: string; startTime: Animation['startTime'] }[] = [];
   let current: PageTransition | undefined;
 
-  function showLoader() {
+  function showLoader(pathname?: string) {
     loaderExit?.cancel();
     loaderExit = undefined;
     if (!loader) return;
+    if (pathname) loader.dataset.skeleton = skeletonForPath(pathname);
     loader.hidden = false;
     loader.removeAttribute('aria-hidden');
   }
@@ -70,7 +87,7 @@ export function initializePageTransitions() {
     };
     current = transition;
     document.documentElement.dataset.pageTransition = '';
-    showLoader();
+    showLoader(event.to?.pathname);
     event.signal.addEventListener('abort', transition.abort, { once: true });
     outgoing.setAttribute('aria-busy', 'true');
     const sceneFinished = beginSceneExit();

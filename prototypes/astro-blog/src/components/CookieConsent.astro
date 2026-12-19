@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+---
+<aside class="consent-banner" data-consent-banner aria-labelledby="consent-banner-title" hidden>
+  <div class="consent-banner-copy">
+    <div class="consent-banner-heading">
+      <h2 id="consent-banner-title">站点存储与 Cookie</h2>
+      <a class="consent-banner-link" href="/cookies/">查看说明</a>
+    </div>
+    <p>无广告或跟踪 Cookie；评论与离线缓存由你选择。</p>
+  </div>
+  <div class="consent-banner-actions">
+    <button class="consent-action consent-action-secondary" type="button" data-consent-necessary>仅必要</button>
+    <button class="consent-action consent-action-quiet" type="button" data-open-consent>管理偏好</button>
+    <button class="consent-action consent-action-primary" type="button" data-consent-all>接受全部</button>
+  </div>
+</aside>
+
+<dialog class="consent-dialog" id="consent-dialog" data-consent-dialog aria-labelledby="consent-dialog-title" aria-describedby="consent-dialog-intro">
+  <form class="consent-dialog-form" data-consent-form>
+    <header class="consent-dialog-header">
+      <div>
+        <p class="consent-dialog-kicker">隐私与存储</p>
+        <h2 id="consent-dialog-title">许可偏好</h2>
+      </div>
+      <button class="icon-button consent-dialog-close" type="button" data-close-consent aria-label="关闭许可偏好" autofocus><Icon name="close" size={18} /></button>
+    </header>
+    <p class="consent-dialog-intro" id="consent-dialog-intro">可选项目默认关闭，保存后立即生效，无需刷新页面。</p>
+    <div class="consent-options">
+      <section class="consent-option">
+        <div class="consent-option-copy">
+          <h3>必要存储</h3>
+          <p>记住主题、文章字号、公告关闭状态、滚动位置、反馈编号和本许可选择，维持站点正常使用。</p>
+        </div>
+        <span class="consent-required">始终开启</span>
+      </section>
+      <section class="consent-option">
+        <div class="consent-option-copy">
+          <h3>评论</h3>
+          <p id="consent-comments-desc">允许加载 Twikoo 评论，并在本机保存昵称、邮箱、网址、草稿和评论凭据。</p>
+        </div>
+        <label class="consent-switch">
+          <input id="consent-comments" type="checkbox" role="switch" aria-label="允许评论" aria-describedby="consent-comments-desc" data-consent-comments />
+          <span class="consent-switch-track" aria-hidden="true"><span class="consent-switch-thumb"></span></span>
+        </label>
+      </section>
+      <section class="consent-option">
+        <div class="consent-option-copy">
+          <h3>离线阅读与应用</h3>
+          <p id="consent-offline-desc">允许注册 Service Worker，在本机缓存部分页面、图片、字体和脚本，以支持离线阅读与安装应用。</p>
+        </div>
+        <label class="consent-switch">
+          <input id="consent-offline" type="checkbox" role="switch" aria-label="允许离线阅读与应用" aria-describedby="consent-offline-desc" data-consent-offline />
+          <span class="consent-switch-track" aria-hidden="true"><span class="consent-switch-thumb"></span></span>
+        </label>
+      </section>
+    </div>
+    <p class="consent-dialog-note">撤回评论许可会清除本机保存的评论资料与草稿；撤回离线许可会停用 Service Worker 并删除本站离线缓存。</p>
+    <footer class="consent-dialog-footer">
+      <a class="consent-dialog-more" href="/cookies/" data-consent-more>完整说明 <Icon name="arrow" size={14} /></a>
+      <div class="consent-dialog-actions">
+        <button class="consent-action consent-action-secondary" type="button" data-consent-necessary>仅必要</button>
+        <button class="consent-action consent-action-primary" type="submit">保存选择</button>
+      </div>
+    </footer>
+  </form>
+</dialog>

@@ -8,12 +8,15 @@ import { mountReadingPreferences, copyReadingPreference, mountCodeCopy } from '.
 import { mountTheme, cancelThemeTransition } from './theme';
 import { mountComments } from './comments';
 import { mountAnnouncement } from './announcement';
+import { mountSiteSettings } from './site-settings';
+import { mountCookieConsent } from './consent';
 import { mountFriends } from './friends';
 import { initializePwa, mountPwa } from './pwa';
 import { mountFooter } from './footer';
 import { initializeScroll } from './scroll';
 import { initializePageTransitions } from './page-transitions';
 import { mountSceneMotion } from './scene-motion';
+import { mountExternalLinks } from '../lib/external-links';
 
 let pageController: AbortController | undefined;
 
@@ -31,6 +34,8 @@ document.addEventListener('astro:page-load', () => {
   pageController?.abort();
   pageController = new AbortController();
   const { signal } = pageController;
+  mountExternalLinks(signal);
+  mountCookieConsent(signal);
   mountTheme(signal);
   mountHeader(signal);
   mountReadingPreferences(signal);
@@ -42,6 +47,7 @@ document.addEventListener('astro:page-load', () => {
   mountPostReveal(signal);
   mountComments(signal);
   mountAnnouncement(signal);
+  mountSiteSettings(signal);
   mountFriends(signal);
   mountPwa(signal);
   mountFooter(signal);

@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="外部链接" description="离开本站前的跳转确认。" active="">
+  <section class="jump-page" data-jump-page aria-labelledby="jump-heading">
+    <div class="jump-card">
+      <header class="jump-header">
+        <span class="jump-label"><Icon name="link" size={15} /> 外部链接</span>
+        <a class="jump-back" href="/" data-jump-back><Icon name="back" size={15} /> 返回上一页</a>
+      </header>
+      <div class="jump-body">
+        <h1 class="jump-title" id="jump-heading">即将离开本站</h1>
+        <p class="jump-copy">你将前往外部站点。请确认域名和链接地址可信后，再继续访问。</p>
+        <div class="jump-target" data-jump-target hidden>
+          <span class="jump-icon-wrap" data-jump-icon-wrap>
+            <img class="jump-icon" data-jump-icon alt="" hidden />
+            <span class="jump-icon-fallback" data-jump-icon-fallback aria-hidden="true"></span>
+          </span>
+          <div class="jump-target-copy">
+            <strong data-jump-title></strong>
+            <span class="jump-host" data-jump-host hidden></span>
+            <p class="jump-url" data-jump-url></p>
+          </div>
+        </div>
+        <p class="jump-error" data-jump-error hidden>链接地址无效或不受支持。</p>
+      </div>
+      <footer class="jump-footer">
+        <a class="jump-continue" data-jump-continue hidden>继续访问 <Icon name="arrow" size={16} /></a>
+        <p class="jump-note" data-jump-note hidden>外部网站的内容与隐私政策由目标站点负责。</p>
+      </footer>
+      <noscript><p class="jump-copy">需要启用 JavaScript 才能确认外部链接。</p></noscript>
+    </div>
+  </section>
+</Base>
+
+<script>
+function setBreakableUrl(element: HTMLElement, value: string) {
+  const parts = value.match(/[^/.?_&=-]+[/.?_&=-]*/g) ?? [value];
+  parts.forEach((part, index) => {
+    element.append(document.createTextNode(part));
+    if (index < parts.length - 1) element.append(document.createElement('wbr'));
+  });
+}
+
+function initJumpPage() {
+  const page = document.querySelector<HTMLElement>('[data-jump-page]');
+  if (!page) return;
+  const targetBox = page.querySelector<HTMLElement>('[data-jump-target]')!;
+  const iconWrap = page.querySelector<HTMLElement>('[data-jump-icon-wrap]')!;
+  const host = page.querySelector<HTMLElement>('[data-jump-host]')!;
+  const title = page.querySelector<HTMLElement>('[data-jump-title]')!;
+  const url = page.querySelector<HTMLElement>('[data-jump-url]')!;
+  const icon = page.querySelector<HTMLImageElement>('[data-jump-icon]')!;
+  const iconFallback = page.querySelector<HTMLElement>('[data-jump-icon-fallback]')!;
+  const error = page.querySelector<HTMLElement>('[data-jump-error]')!;
+  const continueLink = page.querySelector<HTMLAnchorElement>('[data-jump-continue]')!;
+  const note = page.querySelector<HTMLElement>('[data-jump-note]')!;
+  const back = page.querySelector<HTMLAnchorElement>('[data-jump-back]')!;
+
+  try {
+    if (document.referrer && new URL(document.referrer).origin === location.origin) back.href = document.referrer;
+  } catch {}
+
+  let target: URL | undefined;
+  try {
+    const raw = new URLSearchParams(location.search).get('url') || '';
+    const candidate = new URL(raw);
+    if ((candidate.protocol === 'https:' || candidate.protocol === 'http:') && !candidate.username && !candidate.password) {
+      target = candidate;
+    }
+  } catch {}
+
+  if (!target) {
+    error.hidden = false;
+    targetBox.hidden = true;
+    continueLink.hidden = true;
+    note.hidden = true;
+  } else {
+    const displayHost = target.hostname.replace(/^www\./, '');
+    host.textContent = target.hostname;
+    host.hidden = true;
+    title.textContent = displayHost;
+    url.replaceChildren();
+    setBreakableUrl(url, target.href);
+    iconFallback.textContent = displayHost.slice(0, 1).toUpperCase() || '↗';
+    continueLink.href = target.href;
+    continueLink.rel = 'noreferrer';
+    continueLink.hidden = false;
+    note.hidden = false;
+    targetBox.hidden = false;
+    const controller = new AbortController();
+    const previewUrl = new URL('/api/link-preview', location.origin);
+    previewUrl.searchParams.set('url', target.href);
+    previewUrl.searchParams.set('v', '3');
+    void fetch(previewUrl, { signal: controller.signal, credentials: 'same-origin' })
+      .then(response => response.ok ? response.json() as Promise<Record<string, unknown>> : null)
+      .then(preview => {
+        if (!preview || controller.signal.aborted) return;
+        const previewTitle = String(preview.title || preview.siteName || '').trim();
+        if (previewTitle) {
+          title.textContent = previewTitle;
+          host.hidden = previewTitle.toLowerCase() === displayHost.toLowerCase()
+            || previewTitle.toLowerCase() === target!.hostname.toLowerCase();
+        }
+        const candidates: { url: string; icon: boolean }[] = [];
+        for (const [value, kind] of [[preview.icon, true], [preview.image, false]] as const) {
+          if (typeof value !== 'string' || !value) continue;
+          try {
+            const image = new URL(value, target!.href);
+            if (image.href === target!.href || !['http:', 'https:'].includes(image.protocol)) continue;
+            if (image.origin === target!.origin && image.pathname === '/' && !image.search && !image.hash) continue;
+            if (!candidates.some(candidate => candidate.url === image.href)) candidates.push({ url: image.href, icon: kind });
+          } catch {}
+        }
+        let index = 0;
+        const loadNextIcon = () => {
+          const candidate = candidates[index++];
+          if (!candidate || controller.signal.aborted) return;
+          icon.onload = () => {
+            iconWrap.dataset.kind = candidate.icon ? 'icon' : 'image';
+            icon.hidden = false;
+            iconFallback.hidden = true;
+          };
+          icon.onerror = () => {
+            icon.hidden = true;
+            iconWrap.removeAttribute('data-kind');
+            loadNextIcon();
+          };
+          icon.referrerPolicy = 'no-referrer';
+          icon.src = candidate.url;
+        };
+        loadNextIcon();
+      })
+      .catch(() => {});
+    document.addEventListener('astro:before-preparation', () => controller.abort(), { once: true });
+  }
+
+  back.addEventListener('click', event => {
+    if (history.length > 1) {
+      event.preventDefault();
+      history.back();
+    }
+  });
+}
+document.addEventListener('astro:page-load', initJumpPage);
+</script>
+
+<style>
+  .jump-page { width: min(100%, 620px); margin: clamp(32px, 6vh, 64px) auto clamp(40px, 7vh, 68px); }
+  .jump-card { padding: clamp(22px, 2.7vw, 34px); border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px rgb(15 23 42 / 5%), 0 2px 5px rgb(15 23 42 / 6%), 0 24px 56px -28px rgb(15 23 42 / 32%); }
+  :global(html[data-theme='dark']) .jump-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 5%), 0 2px 5px rgb(0 0 0 / 30%), 0 24px 56px -26px rgb(0 0 0 / 64%); }
+  .jump-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .jump-label { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; background: color-mix(in srgb, var(--neutral) 66%, var(--surface)); color: var(--muted); font-size: 14px; font-weight: 550; line-height: 1; }
+  .jump-back { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 2px; color: var(--muted); font-size: 15px; font-weight: 500; transition: color .2s var(--ease); }
+  .jump-back:hover { color: var(--ink); }
+  .jump-back svg { transition: transform .2s var(--ease); }
+  .jump-back:hover svg { transform: translateX(-2px); }
+  .jump-body { margin-top: 26px; }
+  .jump-title { color: var(--ink); font-size: clamp(27px, 2.4vw, 32px); font-weight: 640; letter-spacing: -.025em; line-height: 1.3; }
+  .jump-copy { margin-top: 10px; color: var(--muted); font-size: 18px; line-height: 1.72; }
+  .jump-target { display: flex; align-items: flex-start; gap: 15px; margin-top: 24px; padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--neutral) 58%, var(--surface)); }
+  .jump-icon-wrap { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); }
+  .jump-icon { width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+  .jump-icon-wrap[data-kind='image'] .jump-icon { padding: 0; object-fit: cover; }
+  .jump-icon-fallback { color: var(--muted); font-size: 19px; font-weight: 650; letter-spacing: -.03em; }
+  .jump-target-copy { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
+  .jump-target-copy strong { color: var(--ink); font-size: 20px; font-weight: 620; line-height: 1.4; overflow-wrap: anywhere; }
+  .jump-host { color: var(--muted); font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+  .jump-url { margin-top: 2px; color: var(--muted); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; text-wrap: balance; }
+  .jump-error { margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--neutral) 58%, var(--surface)); color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .jump-footer { margin-top: 24px; }
+  .jump-continue { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 600; box-shadow: 0 14px 30px -20px rgb(15 23 42 / 55%); transition: background-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease); }
+  .jump-continue:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .jump-continue svg { transition: transform .2s var(--ease); }
+  .jump-continue:hover svg { transform: translateX(2px); }
+  .jump-note { margin-top: 12px; color: var(--faint); font-size: 14px; line-height: 1.55; text-align: center; }
+  .jump-page noscript .jump-copy { margin-top: 14px; }
+  @media (max-width: 600px) {
+    .jump-page { margin-top: 12px; margin-bottom: 26px; }
+    .jump-card { padding: 18px 16px 16px; border-radius: 18px; }
+    .jump-label { min-height: 28px; font-size: 12px; }
+    .jump-back { min-height: 34px; font-size: 13px; }
+    .jump-body { margin-top: 20px; }
+    .jump-title { font-size: 22px; }
+    .jump-copy { margin-top: 8px; font-size: 15px; line-height: 1.65; }
+    .jump-target { gap: 11px; margin-top: 20px; padding: 12px; border-radius: 14px; }
+    .jump-icon-wrap { width: 40px; height: 40px; border-radius: 10px; }
+    .jump-icon { padding: 7px; }
+    .jump-target-copy strong { font-size: 16px; }
+    .jump-host, .jump-url { font-size: 12px; }
+    .jump-url { text-wrap: balance; }
+    .jump-error { margin-top: 18px; padding: 12px; font-size: 14px; }
+    .jump-footer { margin-top: 20px; }
+    .jump-continue { min-height: 46px; border-radius: 12px; font-size: 15px; }
+    .jump-note { margin-top: 10px; font-size: 12px; }
+  }
+</style>

@@ -9,11 +9,11 @@ const date = dateLabel(post.data.date);
   <div class="post-copy">
     <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
     {post.data.description && <p class="post-excerpt">{post.data.description}</p>}
-    <div class="post-meta">
-      <time datetime={post.data.date.toISOString()}>{date}</time>
-      <span>{post.data.categories[0] ?? '随记'}</span>
-      <span>{readTime(post)} 分钟阅读</span>
-    </div>
+  </div>
+  <div class="post-meta">
+    <time datetime={post.data.date.toISOString()}>{date}</time>
+    <span>{post.data.categories[0] ?? '随记'}</span>
+    <span>{readTime(post)} 分钟阅读</span>
   </div>
   {post.data.cover && <a class="post-cover" href={postUrl(post)} tabindex="-1" aria-hidden="true"><img src={post.data.cover} alt={`${post.data.title} 封面图`} width="320" height="200" loading="lazy" /></a>}
 </article>

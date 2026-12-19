@@ -24,6 +24,7 @@ assert.ok(memoEntry, 'The feed contains its own post template');
 assert.match(memoEntry, /class="prose memo-content"/);
 assert.match(memoEntry, /class="memo-attachments"/);
 assert.match(memoEntry, /<a\b[^>]*data-memo-discussion[^>]*>详情/);
+assert.doesNotMatch(memosPage, /data-memos-load|加载更多/, 'The memo feed must load automatically instead of showing a load-more button');
 const memoAvatar = memosPage.match(/<img\b[^>]*class="memo-avatar"[^>]*>/)?.[0];
 assert.ok(memoAvatar);
 assert.doesNotMatch(memoAvatar, /\b(?:src|data-fallback)=/);

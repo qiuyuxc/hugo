@@ -5,6 +5,7 @@ export const memosProfile = `${memosOrigin}/?creator=${encodeURIComponent(memoUs
 const excerptCharacters = 200;
 const excerptLines = 4;
 const graphemes = new Intl.Segmenter('zh-CN', { granularity: 'grapheme' });
+export const memoExcerptLimits = { characters: excerptCharacters, lines: excerptLines } as const;
 
 export interface MemoAuthor { displayName: string; avatarUrl?: string }
 
@@ -25,6 +26,31 @@ export interface Memo {
   createTime: string;
   updateTime?: string;
   attachments: MemoAttachment[];
+  relations?: MemoRelation[];
+  property?: { title?: string; hasLink?: boolean };
+}
+
+export interface MemoRelation {
+  memo: { name: string; snippet?: string };
+  relatedMemo: { name: string; snippet?: string };
+  type?: string;
+}
+
+/** A memo references another public memo; surface it as a link card in the feed. */
+export function memoReferences(memo: Memo) {
+  const ids = new Set<string>();
+  return (memo.relations ?? [])
+    .filter(relation => relation.type === 'REFERENCE'
+      && (!relation.memo?.name || relation.memo.name === memo.name))
+    .map(relation => relation.relatedMemo)
+    .filter(related => typeof related?.name === 'string' && /^memos\/[^/]+$/.test(related.name))
+    .filter(related => related.name !== memo.name)
+    .map(related => ({ id: related.name.slice('memos/'.length), snippet: (related.snippet || '').trim() }))
+    .filter(reference => {
+      if (ids.has(reference.id)) return false;
+      ids.add(reference.id);
+      return true;
+    });
 }
 
 export function memoExcerpt(text: string) {
@@ -53,7 +79,7 @@ export function attachmentUrl(attachment: MemoAttachment) {
   return webUrl(attachment.externalLink || `/file/${attachment.name}/${encodeURIComponent(attachment.filename)}`);
 }
 
-function mediaKey(src: string) {
+export function attachmentKey(src: string) {
   const url = new URL(src, memosOrigin);
   url.hash = '';
   // Memos uses both /file/attachments/{uid} and /file/attachments/{uid}/{filename}.
@@ -65,11 +91,11 @@ function mediaKey(src: string) {
 }
 
 export function additionalAttachments(attachments: MemoAttachment[], inlineImages: string[]) {
-  const displayed = new Set(inlineImages.map(mediaKey));
+  const displayed = new Set(inlineImages.map(attachmentKey));
   return attachments.filter(attachment => {
     const url = attachmentUrl(attachment);
     if (!url) return false;
-    const key = mediaKey(url);
+    const key = attachmentKey(url);
     const duplicate = displayed.has(attachment.name) || displayed.has(key);
     displayed.add(attachment.name);
     displayed.add(key);

@@ -1,11 +1,34 @@
-import { themeColors } from '../config/site';
+import { parseThemeMode, themeColors, themeModes, themeStorageKey, type ThemeMode } from '../config/site';
 
 let busy = false;
 let transition: ViewTransition | undefined;
+let media: MediaQueryList | undefined;
+let mediaListener: (() => void) | undefined;
+
+export function storedThemeMode(): ThemeMode {
+  try {
+    return parseThemeMode(localStorage.getItem(themeStorageKey));
+  } catch {
+    return 'system';
+  }
+}
+
+function applyMode(mode: ThemeMode) {
+  const root = document.documentElement;
+  const theme = mode === 'system'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : mode;
+  root.dataset.themeMode = mode;
+  root.dataset.theme = theme;
+  syncTheme();
+}
 
 function syncTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   document.querySelector('.theme-toggle')?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+  document.querySelectorAll<HTMLInputElement>('[data-theme-mode]').forEach(input => {
+    input.checked = input.value === document.documentElement.dataset.themeMode;
+  });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? themeColors.dark : themeColors.light);
   document.dispatchEvent(new CustomEvent('kukie:theme-change', { detail: dark ? 'dark' : 'light' }));
 }
@@ -15,13 +38,16 @@ export function cancelThemeTransition() {
   document.documentElement.classList.remove('theme-transition');
 }
 
-async function toggleTheme() {
+export async function setThemeMode(mode: ThemeMode) {
   if (busy || document.documentElement.hasAttribute('data-astro-transition') || document.documentElement.hasAttribute('data-page-transition')) return;
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (!themeModes.includes(mode)) return;
+  const next = mode === 'system'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    : mode;
+  if (document.documentElement.dataset.theme === next && document.documentElement.dataset.themeMode === mode) return;
   const apply = () => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('kukie-theme', theme); } catch {}
-    syncTheme();
+    applyMode(mode);
+    try { localStorage.setItem(themeStorageKey, mode); } catch {}
   };
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     apply();
@@ -49,7 +75,31 @@ async function toggleTheme() {
   }
 }
 
+export function toggleTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  // The header button is a quick switch; the panel exposes the follow-system option.
+  return setThemeMode(dark ? 'light' : 'dark');
+}
+
 export function mountTheme(signal: AbortSignal) {
   syncTheme();
+  document.querySelectorAll<HTMLInputElement>('[data-theme-mode]').forEach(input => {
+    input.addEventListener('change', () => {
+      if (input.checked) void setThemeMode(parseThemeMode(input.value));
+    }, { signal });
+  });
   document.querySelector('.theme-toggle')?.addEventListener('click', () => { void toggleTheme(); }, { signal });
+  // Follow the device while the visitor has not pinned a theme.
+  if (!media) {
+    media = matchMedia('(prefers-color-scheme: dark)');
+    mediaListener = () => {
+      if (document.documentElement.dataset.themeMode === 'system') applyMode('system');
+    };
+    media.addEventListener('change', mediaListener);
+  }
+  signal.addEventListener('abort', () => {
+    if (mediaListener) media?.removeEventListener('change', mediaListener);
+    media = undefined;
+    mediaListener = undefined;
+  }, { once: true });
 }

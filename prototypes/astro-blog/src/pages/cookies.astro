@@ -1,0 +1,259 @@
+---
+import Base from '../layouts/Base.astro';
+const title = 'Cookie 与站点存储';
+const description = '了解 Kukie 的个人笔记使用哪些浏览器存储、为什么需要它们，以及如何管理或撤回评论与离线阅读许可。';
+---
+<Base title={title} description={description} active="">
+  <article class="content-page cookie-page">
+    <header class="cookie-heading">
+      <p class="eyebrow">站点说明</p>
+      <h1 class="content-title cookie-title">{title}</h1>
+      <p class="cookie-lead">本站不使用广告或跨站跟踪 Cookie。主题、字号和页面状态由必要存储维持；评论与离线阅读默认关闭，只有你明确允许后才会启用。</p>
+      <div class="cookie-actions">
+        <button class="solid-button" type="button" data-open-consent>管理许可偏好</button>
+        <a class="text-link" href="#storage-list">查看存储项目</a>
+      </div>
+    </header>
+
+    <div class="cookie-current">
+      <span class="cookie-current-label">当前选择</span>
+      <p class="consent-summary" data-consent-summary aria-live="polite">正在读取许可状态…</p>
+    </div>
+
+    <div class="cookie-content">
+      <section class="cookie-section" aria-labelledby="cookie-principles-title">
+        <h2 id="cookie-principles-title">基本原则</h2>
+        <p>本站把浏览器存储分成必要、评论和离线阅读三类。前一类只用于维持基础体验，后两类默认关闭，并且可以随时撤回。</p>
+        <ul class="cookie-points">
+          <li><strong>没有广告或统计脚本。</strong>本站没有接入广告平台、访问统计、热力图或跨站跟踪脚本。</li>
+          <li><strong>可选项默认关闭。</strong>评论和离线缓存不会在首次访问时自动开启，也不会提前连接对应服务或写入缓存。</li>
+          <li><strong>可以随时更改。</strong>保存选择后，可通过页脚的“Cookie 管理”重新打开偏好弹窗，也可使用本页顶部的“管理许可偏好”。</li>
+        </ul>
+      </section>
+
+      <section class="cookie-section" id="storage-list" aria-labelledby="cookie-storage-title">
+        <h2 id="cookie-storage-title">实际使用的存储</h2>
+        <p>下面列出当前版本会写入或读取的浏览器存储，以及托管服务可能设置的必要 Cookie。</p>
+
+        <div class="storage-group">
+          <div class="storage-group-head">
+            <h3>必要存储</h3>
+            <span class="storage-badge">始终开启</span>
+          </div>
+          <p class="storage-group-copy">用于记住界面偏好、页面状态和许可本身，不涉及广告或跨站识别。</p>
+          <dl class="storage-list">
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">站点许可</span>
+                <span class="storage-item-meta"><code>localStorage</code> · <code>kukie-cookie-consent</code></span>
+              </dt>
+              <dd>
+                <p>保存本许可的版本，以及评论、离线阅读的选择。</p>
+                <p class="storage-term">保留到清除站点数据；再次保存时覆盖。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">外观与阅读偏好</span>
+                <span class="storage-item-meta"><code>localStorage</code> · <code>kukie-theme</code>、字号设置、<code>kukie-announcement-dismissed</code></span>
+              </dt>
+              <dd>
+                <p>记住日夜主题、文章字号，以及已关闭公告的标记。</p>
+                <p class="storage-term">保留到清除站点数据。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">页面恢复</span>
+                <span class="storage-item-meta"><code>sessionStorage</code> · <code>kukie-page-exit-position</code></span>
+              </dt>
+              <dd>
+                <p>在当前标签页内记录离页时的滚动位置，返回原页面后恢复并清理。</p>
+                <p class="storage-term">关闭标签页后自动清除。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">反馈回填</span>
+                <span class="storage-item-meta"><code>sessionStorage</code> · <code>kukie-feedback-receipt-number</code></span>
+              </dt>
+              <dd>
+                <p>在当前标签页内记住最近一次反馈编号，方便回到查询页时自动填入。</p>
+                <p class="storage-term">关闭标签页后自动清除。</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="storage-group">
+          <div class="storage-group-head">
+            <h3>托管服务</h3>
+            <span class="storage-badge">Cloudflare 管理</span>
+          </div>
+          <p class="storage-group-copy">这部分由托管与 CDN 服务按其安全和访问规则处理，不受本站许可开关控制。</p>
+          <dl class="storage-list">
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">安全与访问</span>
+                <span class="storage-item-meta">Cookie / 请求日志</span>
+              </dt>
+              <dd>
+                <p>Cloudflare Pages 与 CDN 可能按安全、防滥用和故障排查需要设置必要 Cookie，并处理 IP 地址、请求地址、访问时间和浏览器信息。</p>
+                <p class="storage-term">由 Cloudflare 按其规则管理。</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="storage-group">
+          <div class="storage-group-head">
+            <h3>评论</h3>
+            <span class="storage-badge">可选 · 默认关闭</span>
+          </div>
+          <p class="storage-group-copy">只有允许评论后，接近评论区时才会加载 Twikoo。以下项目由 Twikoo 在浏览器中写入：</p>
+          <dl class="storage-list">
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">评论资料</span>
+                <span class="storage-item-meta"><code>localStorage</code> · <code>twikoo</code></span>
+              </dt>
+              <dd>
+                <p>保存你填写过的昵称、邮箱、网址和头像设置，方便下次评论时回填。</p>
+                <p class="storage-term">撤回评论许可时清除。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">评论草稿</span>
+                <span class="storage-item-meta"><code>localStorage</code> · <code>twikoo-draft</code></span>
+              </dt>
+              <dd>
+                <p>保存尚未发送的评论草稿，避免误刷新导致内容丢失。</p>
+                <p class="storage-term">撤回评论许可时清除。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">评论凭据</span>
+                <span class="storage-item-meta"><code>localStorage</code> · <code>twikoo-access-token</code>、<code>twikoo-aliyun-captcha-pass:*</code></span>
+              </dt>
+              <dd>
+                <p>保存评论登录会话和人机验证通过凭据，避免重复验证。</p>
+                <p class="storage-term">验证凭据到期或撤回评论许可时清除。</p>
+              </dd>
+            </div>
+          </dl>
+          <p class="storage-note">撤回评论许可会停止加载评论，并清除本机以 <code>twikoo</code> 开头的 localStorage 记录。已经发表到评论服务的内容不会自动删除，如需删除请联系站长。</p>
+        </div>
+
+        <div class="storage-group">
+          <div class="storage-group-head">
+            <h3>离线阅读与应用</h3>
+            <span class="storage-badge">可选 · 默认关闭</span>
+          </div>
+          <p class="storage-group-copy">允许后才会注册 Service Worker 并写入离线缓存；安装到桌面也依赖这项能力。</p>
+          <dl class="storage-list">
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">离线页面与资源</span>
+                <span class="storage-item-meta"><code>Cache Storage</code> · <code>kukie-reader-core-*</code>、<code>kukie-reader-pages-*</code>、<code>kukie-reader-media-*</code></span>
+              </dt>
+              <dd>
+                <p>缓存站点页面、脚本、字体、图标和部分图片，以支持离线阅读。缓存会随版本更新自动清理，页面最多保留 60 个，媒体资源最多保留 180 个。</p>
+                <p class="storage-term">撤回许可或清除站点数据时删除。</p>
+              </dd>
+            </div>
+            <div class="storage-item">
+              <dt>
+                <span class="storage-item-name">离线应用脚本</span>
+                <span class="storage-item-meta"><code>Service Worker</code> · <code>/kukie-sw.js</code></span>
+              </dt>
+              <dd>
+                <p>在断网或网络较慢时提供缓存页面和离线提示，并维护本站缓存。</p>
+                <p class="storage-term">撤回许可时注销并清理缓存。</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="cookie-section" aria-labelledby="cookie-withdraw-title">
+        <h2 id="cookie-withdraw-title">更改或撤回许可</h2>
+        <p>首次访问时，页面底部会显示许可横幅。保存选择后，可以通过页脚的“Cookie 管理”或本页顶部的“管理许可偏好”随时重新打开。</p>
+        <ul class="cookie-points">
+          <li><strong>关闭评论：</strong>停止加载 Twikoo，并清除本机保存的评论资料、草稿与凭据。</li>
+          <li><strong>关闭离线阅读与应用：</strong>注销 <code>/kukie-sw.js</code> 并删除 <code>kukie-reader-*</code> 缓存；已安装到桌面的应用刷新或重新打开后会恢复联网读取。</li>
+          <li><strong>清除必要存储：</strong>必要存储无法在站内关闭，否则主题、字号和许可选择无法保留。你可以在浏览器设置中清除本站网站数据，清除后下次访问会重新询问许可。</li>
+        </ul>
+        <p class="cookie-related">关于访问日志、评论和反馈数据的处理，见 <a href="/privacy/">隐私声明</a>。</p>
+      </section>
+
+      <section class="cookie-section" aria-labelledby="cookie-absent-title">
+        <h2 id="cookie-absent-title">本站没有使用的项目</h2>
+        <p>本站没有接入广告平台、访问统计、热力图、设备指纹或跨站跟踪脚本，也没有设置用于识别访客的广告 Cookie。站内搜索、问题反馈和外部链接跳转都由你主动触发。</p>
+      </section>
+
+      <p class="cookie-updated">最近更新：2026 年 12 月 19 日 · 如果存储项目发生实质变化，本站会更新本页并在必要时重新征求许可。</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .cookie-page { width: min(100%, 960px); padding: clamp(20px, 3.8vw, 38px); }
+  .cookie-heading { display: grid; gap: 10px; max-width: 720px; }
+  .cookie-heading .eyebrow { margin-bottom: 2px; }
+  .cookie-title { font-size: clamp(27px, 3vw, 33px); letter-spacing: -.03em; line-height: 1.28; }
+  .cookie-lead { color: var(--muted); font-size: var(--font-body); line-height: 1.8; text-wrap: pretty; }
+  .cookie-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+  .cookie-actions .text-link { min-height: 40px; color: var(--muted); }
+  .cookie-current { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 22px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--neutral) 62%, var(--surface)); }
+  .cookie-current-label { color: var(--ink); font-size: var(--font-caption); font-weight: 620; }
+  .cookie-current .consent-summary { font-size: var(--font-caption); }
+  .cookie-content { max-width: 780px; margin-top: 30px; }
+  .cookie-section + .cookie-section { margin-top: 34px; }
+  .cookie-section > h2 { margin-bottom: 10px; color: var(--ink); font-size: 21px; font-weight: 630; letter-spacing: -.02em; line-height: 1.4; }
+  .cookie-section > p { color: var(--text); font-size: var(--font-control); line-height: 1.8; }
+  .cookie-points { display: grid; gap: 10px; padding: 0; margin: 16px 0 0; list-style: none; }
+  .cookie-points li { position: relative; padding-left: 16px; color: var(--text); font-size: var(--font-control); line-height: 1.78; }
+  .cookie-points li::before { content: ''; position: absolute; left: 0; top: .78em; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+  .cookie-points strong { color: var(--ink); font-weight: 620; }
+  .cookie-points code, .storage-note code { color: var(--muted); font: .9em var(--mono); }
+  .storage-group { margin-top: 26px; }
+  .storage-group:first-of-type { margin-top: 18px; }
+  .storage-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+  .storage-group-head h3 { color: var(--ink); font-size: 18px; font-weight: 620; line-height: 1.4; }
+  .storage-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px; border-radius: 999px; background: var(--neutral); color: var(--muted); font-size: var(--font-caption); font-weight: 550; white-space: nowrap; }
+  .storage-group-copy { margin-top: 6px; color: var(--muted); font-size: var(--font-control); line-height: 1.7; }
+  .storage-list { margin: 10px 0 0; padding: 0; }
+  .storage-item { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: 6px 28px; padding: 14px 0; }
+  .storage-item + .storage-item { border-top: 1px solid color-mix(in srgb, var(--line) 78%, transparent); }
+  .storage-item dt { display: grid; gap: 3px; align-content: start; }
+  .storage-item-name { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.5; }
+  .storage-item-meta { color: var(--faint); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+  .storage-item-meta code { font-family: var(--mono); }
+  .storage-item dd { margin: 0; color: var(--text); font-size: var(--font-control); line-height: 1.72; }
+  .storage-item dd p + p { margin-top: 4px; }
+  .storage-term { color: var(--muted); font-size: var(--font-caption); line-height: 1.6; }
+  .storage-note { margin-top: 12px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--line) 90%, transparent); color: var(--muted); font-size: var(--font-caption); line-height: 1.7; }
+  .cookie-related { margin-top: 14px; color: var(--muted); }
+  .cookie-related a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .cookie-related a:hover { text-decoration-color: var(--accent); }
+  .cookie-updated { margin-top: 34px; color: var(--faint); font-size: var(--font-caption); line-height: 1.7; }
+  @media (max-width: 700px) {
+    .cookie-page { padding: 16px; }
+    .cookie-title { font-size: 24px; }
+    .cookie-lead { line-height: 1.72; }
+    .cookie-content { margin-top: 24px; }
+    .cookie-section + .cookie-section { margin-top: 28px; }
+    .cookie-section > h2 { font-size: 19px; }
+    .storage-group { margin-top: 22px; }
+    .storage-group-head h3 { font-size: 17px; }
+    .storage-item { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 12px 0; }
+    .storage-item-name { font-size: 15px; }
+    .storage-item-meta { font-size: 11px; }
+    .storage-item dd { line-height: 1.68; }
+    .storage-term { font-size: 12px; }
+    .storage-note { font-size: 12px; }
+    .cookie-updated { margin-top: 28px; }
+  }
+</style>

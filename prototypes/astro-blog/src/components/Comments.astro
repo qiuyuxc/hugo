@@ -7,6 +7,16 @@ const { title = '留下一点想法', compact = false } = Astro.props;
 <Card class="comments-section" id="comments" aria-labelledby="comments-heading" data-comments data-comment-env={commentEndpoint}>
   {compact ? <h2 class="sr-only" id="comments-heading">{title}</h2> : <SectionHeading title={title} id="comments-heading" />}
   <div class="comments-status" role="status" data-comment-status>正在准备评论…</div>
+  <div class="comments-consent" data-comment-consent hidden>
+    <div class="comments-consent-copy">
+      <strong>加载评论需要你的许可</strong>
+      <p>允许后会连接 Twikoo，并在本机保存昵称、邮箱、网址、草稿和评论凭据。</p>
+    </div>
+    <div class="comments-consent-actions">
+      <button class="outline-button" type="button" data-enable-comments>允许并加载</button>
+      <button class="text-link" type="button" data-open-consent>许可设置</button>
+    </div>
+  </div>
   <div class="comments-skeleton" data-comment-skeleton hidden aria-hidden="true">
     <div class="comments-skeleton-editor">
       <div class="comments-skeleton-fields">

@@ -1,3 +1,5 @@
+import { rewriteExternalLinks } from '../lib/external-links';
+
 const dismissalKey = 'kukie-announcement-dismissed';
 let shownThisVisit = false;
 let cachedNotice: Notice | undefined;
@@ -60,6 +62,10 @@ export function mountAnnouncement(signal: AbortSignal) {
       pendingNotice = { notice, message };
       return;
     }
+    if (document.querySelector('dialog[open]:not(#announcement-dialog)')) {
+      pendingNotice = { notice, message };
+      return;
+    }
     displayedNotice = notice;
     content.textContent = notice?.text || message;
     dialog.querySelector('#announcement-title')!.textContent = notice?.badge || '站点公告';
@@ -67,6 +73,7 @@ export function mountAnnouncement(signal: AbortSignal) {
     if (notice?.link) {
       link.href = notice.link;
       link.hidden = false;
+      rewriteExternalLinks(link);
     }
     checkbox.checked = Boolean(notice && suppressed(notice));
     checkbox.disabled = !notice;
@@ -158,8 +165,14 @@ export function mountAnnouncement(signal: AbortSignal) {
     if (menu) menu.open = false;
     void load(true);
   }, { signal });
+  document.addEventListener('kukie:consent-dialog-open', () => {
+    if (dialog.open) dismiss();
+  }, { signal });
+  document.addEventListener('close', event => {
+    if (event.target instanceof HTMLDialogElement && event.target.id !== 'announcement-dialog') flushWaitingNotice();
+  }, { capture: true, signal });
   function flushWaitingNotice() {
-    if (!pendingNotice || signal.aborted || document.hidden) return;
+    if (!pendingNotice || signal.aborted || document.hidden || document.querySelector('dialog[open]:not(#announcement-dialog)')) return;
     const { notice, message } = pendingNotice;
     pendingNotice = undefined;
     show(notice, message);

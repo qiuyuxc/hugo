@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { additionalAttachments, countPublicMemos, getMemoAuthor, listPublicMemos, memoExcerpt } from '../src/lib/memos.ts';
+import { additionalAttachments, countPublicMemos, getMemoAuthor, listPublicMemos, memoExcerpt, memoReferences } from '../src/lib/memos.ts';
 
 const memo = { name: 'memos/first', creator: 'users/kukie', visibility: 'PUBLIC', state: 'NORMAL' };
 const signal = new AbortController().signal;
@@ -10,6 +10,21 @@ test('the feed excerpt limits visible characters and lines without splitting emo
   assert.deepEqual(memoExcerpt('一\n二\n三\n四\n五'), { text: '一\n二\n三\n四…', truncated: true });
   const first = '字'.repeat(199) + '👩🏽‍💻';
   assert.deepEqual(memoExcerpt(first + '末尾'), { text: first + '…', truncated: true });
+});
+
+test('memo references keep forward targets once and ignore self, reverse, and non-reference relations', () => {
+  const source = {
+    ...memo,
+    name: 'memos/source',
+    relations: [
+      { memo: { name: 'memos/source' }, relatedMemo: { name: 'memos/target', snippet: ' 目标动态 ' }, type: 'REFERENCE' },
+      { memo: { name: 'memos/other' }, relatedMemo: { name: 'memos/backlink' }, type: 'REFERENCE' },
+      { memo: { name: 'memos/source' }, relatedMemo: { name: 'memos/target' }, type: 'REFERENCE' },
+      { memo: { name: 'memos/source' }, relatedMemo: { name: 'memos/source' }, type: 'REFERENCE' },
+      { memo: { name: 'memos/source' }, relatedMemo: { name: 'memos/mention' }, type: 'COMMENT' },
+    ],
+  };
+  assert.deepEqual(memoReferences(source), [{ id: 'target', snippet: '目标动态' }]);
 });
 
 test('the anonymous feed requests public top-level memos and preserves the pagination token', async t => {

@@ -8,13 +8,20 @@ const since = footer.since || year;
 const servers = footer.serverInfo;
 ---
 <footer class="site-footer shell" transition:name="site-footer" transition:animate="none">
-  <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since === year ? year : `${since}–${year}`} Kukie</span></div>
-  <nav class="footer-meta" aria-label="页脚导航">
-    {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
-    <a href="/privacy/">隐私声明</a>
-    <a href="/index.xml">RSS</a>
-    <a href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer">GitHub ↗</a>
-  </nav>
+  <div class="footer-main">
+    <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since === year ? year : `${since}–${year}`} Kukie</span></div>
+    <nav class="footer-meta" aria-label="页脚导航">
+      <div class="footer-meta-group">
+        {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
+        <button type="button" data-open-consent>Cookie 管理</button>
+        <a href="/privacy/">隐私声明</a>
+      </div>
+      <div class="footer-meta-group footer-meta-external">
+        <a href="/index.xml">RSS</a>
+        <a href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </nav>
+  </div>
   {servers?.enable && !!servers.entries?.length && <ul class="footer-services" aria-label="站点服务与 CDN" data-footer-network data-asn-fallback={servers.asnFallback ? '1' : '0'}>
     {servers.entries.map(entry => <li class="footer-service" data-server-url={entry.url || ''} data-server-cdn={entry.cdn || ''} title={entry.url || '当前站点'}>
       <span class="footer-service-label">{entry.text === '评论' ? '评论 API' : entry.text}</span>

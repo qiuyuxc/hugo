@@ -8,15 +8,18 @@ import { fileURLToPath } from 'node:url';
 import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
 import { handleFeedback } from '../../functions/api/feedback.js';
+import { onRequest as linkPreviewRequest } from '../../functions/api/link-preview.js';
+import { rewriteExternalHtml } from './src/lib/external-links.ts';
 
 const externalScriptTag = /<script\b(?![^>]*\b(?:async|defer)\b)(?=[^>]*\bsrc=)/gi;
 const imgTag = /<img\b[^>]*>/gi;
 
-function ensureImgAlt(tag) {
+function ensureImgAlt(tag, pageTitle = '') {
   if (/\balt="[^"]+"/i.test(tag) || /\balt='[^']+'/i.test(tag)) return tag;
-  if (/\balt=(?:""|'')/i.test(tag)) return tag.replace(/\balt=(?:""|'')/i, 'alt="文章配图"');
-  if (/\balt(?=\s|>|\/)/i.test(tag)) return tag.replace(/\balt(?=\s|>|\/)/i, 'alt="文章配图"');
-  return tag.replace(/^<img\b/i, '<img alt="文章配图"');
+  const label = pageTitle ? `${pageTitle}示意图` : '文章配图';
+  if (/\balt=(?:""|'')/i.test(tag)) return tag.replace(/\balt=(?:""|'')/i, `alt="${label}"`);
+  if (/\balt(?=\s|>|\/)/i.test(tag)) return tag.replace(/\balt(?=\s|>|\/)/i, `alt="${label}"`);
+  return tag.replace(/^<img\b/i, `<img alt="${label}"`);
 }
 
 function deferExternalScripts() {
@@ -32,9 +35,10 @@ function deferExternalScripts() {
             if (entry.isDirectory()) await walk(full);
             else if (entry.name.endsWith('.html')) {
               const html = await readFile(full, 'utf8');
-              const updated = html
+              const pageTitle = html.match(/<meta property="og:title" content="([^"]*)"/)?.[1]?.replace(/\s*·\s*Kukie 的个人笔记$/, '') ?? '';
+              const updated = rewriteExternalHtml(html
                 .replace(externalScriptTag, '<script defer')
-                .replace(imgTag, ensureImgAlt);
+                .replace(imgTag, tag => ensureImgAlt(tag, pageTitle)));
               if (updated !== html) await writeFile(full, updated);
             }
           }
@@ -48,15 +52,25 @@ function deferExternalScripts() {
 const lazyRemoteMarkdownImages = {
   name: 'lazy-remote-markdown-images',
   element: {
-    filter: ['img'],
+    filter: ['img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
     visit(node, ctx) {
+      // Walked in document order, so each image can borrow the heading above it.
+      if (node.tagName !== 'img') {
+        ctx.data.imageHeading = ctx.textContent(node).trim();
+        return;
+      }
       const { src, loading, alt } = node.properties ?? {};
       if (loading == null && typeof src === 'string' && /^(?:https?:)?\/\//i.test(src)) {
         // A slow external image must not hold the load event that initializes the reading controls.
         ctx.setProperty(node, 'loading', 'lazy');
       }
       if (alt == null || String(alt).trim() === '') {
-        ctx.setProperty(node, 'alt', '文章配图');
+        // Build a description from the article title and the nearest heading instead of
+        // repeating a generic "article image" label on every image.
+        const heading = String(ctx.data.imageHeading || '');
+        const title = String(ctx.data.astro?.frontmatter?.title || '');
+        const subject = heading && heading !== title ? `${title}：${heading}` : title;
+        ctx.setProperty(node, 'alt', subject ? `${subject}示意图` : '文章配图');
       }
     }
   }
@@ -78,7 +92,7 @@ const codeCopyControls = {
 
 function localPagesApis() {
   async function handle(request, response, next) {
-    const route = /^\/api\/(status|feedback(?:\/lookup)?)\/?(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+    const route = /^\/api\/(status|feedback(?:\/lookup)?|link-preview)\/?(?:\?.*)?$/.exec(request.url ?? '')?.[1];
     if (!route || (route === 'status' && request.method !== 'GET')) {
       next();
       return;
@@ -96,6 +110,7 @@ function localPagesApis() {
       const context = { request: new Request(url, init), env: process.env, waitUntil() {} };
       const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress);
       const upstream = route === 'status' ? await statusRequest(context)
+        : route === 'link-preview' ? await linkPreviewRequest(context)
         : await handleFeedback(context, { local, lookup: route === 'feedback/lookup' });
       response.statusCode = upstream.status;
       upstream.headers.forEach((value, name) => response.setHeader(name, value));

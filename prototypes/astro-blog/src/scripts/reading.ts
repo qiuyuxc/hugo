@@ -1,16 +1,19 @@
-import { parseReadingSize, readingSettings } from '../config/reading';
+import { defaultReadingSize, parseReadingSize, readingSettings } from '../config/reading';
 import { copyText } from './clipboard';
 
 function loadReadingSize() {
   try {
-    return parseReadingSize(localStorage.getItem(readingSettings.storageKey));
+    return parseReadingSize(localStorage.getItem(readingSettings.storageKey), defaultReadingSize());
   } catch {
-    return parseReadingSize(document.documentElement.style.getPropertyValue('--reading-size').replace(/px$/, ''));
+    return parseReadingSize(
+      document.documentElement.style.getPropertyValue('--reading-size').replace(/px$/, ''),
+      defaultReadingSize(),
+    );
   }
 }
 
 export function copyReadingPreference(nextDocument: Document) {
-  const size = document.documentElement.style.getPropertyValue('--reading-size') || readingSettings.defaultSize + 'px';
+  const size = document.documentElement.style.getPropertyValue('--reading-size') || defaultReadingSize() + 'px';
   nextDocument.documentElement.style.setProperty('--reading-size', size);
 }
 
@@ -30,14 +33,27 @@ export function mountReadingPreferences(signal: AbortSignal) {
     size = Math.min(readingSettings.maxSize, Math.max(readingSettings.minSize, size + delta));
     apply();
     try { localStorage.setItem(readingSettings.storageKey, String(size)); } catch {}
+    document.dispatchEvent(new CustomEvent('kukie:reading-size-change', { detail: size }));
   }
 
   apply();
   smaller?.addEventListener('click', () => resize(-1), { signal });
   larger?.addEventListener('click', () => resize(1), { signal });
+  document.addEventListener('kukie:reading-size-change', event => {
+    size = parseReadingSize(String((event as CustomEvent<number>).detail), defaultReadingSize());
+    apply();
+  }, { signal });
   window.addEventListener('storage', event => {
     if (event.key !== readingSettings.storageKey && event.key !== null) return;
     size = loadReadingSize();
+    apply();
+  }, { signal });
+  const mobile = matchMedia('(max-width: 600px)');
+  mobile.addEventListener('change', () => {
+    try {
+      if (localStorage.getItem(readingSettings.storageKey) !== null) return;
+    } catch {}
+    size = defaultReadingSize();
     apply();
   }, { signal });
 }

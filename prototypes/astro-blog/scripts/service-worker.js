@@ -2,6 +2,7 @@ const PREFIX = 'kukie-reader-';
 const CORE_CACHE = `${PREFIX}core-${VERSION}`;
 const PAGE_CACHE = `${PREFIX}pages-${VERSION}`;
 const MEDIA_CACHE = `${PREFIX}media-${VERSION}`;
+let enabled = true;
 
 async function store(cacheName, key, response, limit) {
   if (!response.ok || response.type !== 'basic') return;
@@ -9,6 +10,11 @@ async function store(cacheName, key, response, limit) {
   await cache.put(key, response);
   const keys = await cache.keys();
   await Promise.all(keys.slice(0, Math.max(0, keys.length - limit)).map(request => cache.delete(request)));
+}
+
+async function removeReaderCaches() {
+  const names = (await caches.keys()).filter(name => name.startsWith(PREFIX));
+  await Promise.all(names.map(name => caches.delete(name)));
 }
 
 self.addEventListener('install', event => {
@@ -25,6 +31,14 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data?.type !== 'DISABLE') return;
+  enabled = false;
+  const port = event.ports[0];
+  event.waitUntil((async () => {
+    await removeReaderCaches();
+    await self.registration.unregister();
+    port?.postMessage({ type: 'DISABLED' });
+  })());
 });
 
 async function readPage(request, key) {
@@ -38,6 +52,7 @@ async function readPage(request, key) {
 }
 
 self.addEventListener('fetch', event => {
+  if (!enabled) return;
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;

@@ -344,13 +344,44 @@ html:not(.theme-transition)::view-transition-old(root), html:not(.theme-transiti
 .announcement-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .announcement-top .icon-button { margin: -8px -8px 0 0; }
 .announcement-symbol { display: inline-flex; padding: 8px; border-radius: 10px; background: var(--tint); color: var(--accent); margin: 8px 0; }
-.announcement-dialog h2 { font-size: 22px; font-weight: 650; }
+.announcement-dialog h2 { font-size: var(--font-card-title); font-weight: 650; }
 .announcement-content { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--font-body); line-height: 1.8; margin: 8px 0 12px; }
 .announcement-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
 .announcement-actions label { display: flex; align-items: center; gap: 8px; font-size: var(--font-caption); cursor: pointer; }
 .announcement-actions input { width: 16px; height: 16px; accent-color: var(--accent); }
 @supports (corner-shape: squircle) {
   .announcement-dialog { corner-shape: squircle; }
+}
+.settings-menu { position: relative; display: flex; }
+.settings-panel { position: absolute; z-index: 40; top: calc(100% + 12px); right: 0; width: min(320px, calc(100vw - 32px)); padding: 12px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 12px 32px rgb(17 24 39 / 14%); }
+[data-theme='dark'] .settings-panel { box-shadow: 0 14px 38px rgb(0 0 0 / 48%); }
+.settings-panel:not([hidden]) { animation: settings-panel-in 200ms var(--ease) both; }
+@keyframes settings-panel-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.settings-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.settings-panel-header h2 { font-size: var(--font-control); font-weight: 650; letter-spacing: -.015em; }
+.settings-panel-header .icon-button { width: 32px; height: 32px; border-radius: 9px; }
+.settings-panel-group { display: grid; gap: 7px; }
+.settings-panel-group + .settings-panel-group { margin-top: 12px; }
+.settings-panel-group h3 { color: var(--muted); font-size: var(--font-caption); font-weight: 600; line-height: 1.4; }
+.settings-theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 11px; background: var(--neutral); }
+.settings-theme-option { position: relative; display: block; min-width: 0; }
+.settings-theme-option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.settings-theme-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 34px; padding: 5px 6px; border-radius: 8px; color: var(--text); font-size: var(--font-caption); font-weight: 550; text-align: center; cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
+.settings-theme-option:hover .settings-theme-chip { background: color-mix(in srgb, var(--surface) 56%, transparent); color: var(--ink); }
+.settings-theme-option input:checked + .settings-theme-chip { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: var(--shadow-card); }
+.settings-theme-option input:focus-visible + .settings-theme-chip { outline: 2px solid var(--accent); outline-offset: 2px; }
+.settings-reading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-reading h3 { margin-inline-end: auto; }
+.settings-reading-controls { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--neutral); }
+.settings-reading button { display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 7px; border-radius: 8px; color: var(--text); font-size: var(--font-caption); }
+.settings-reading button:hover:not(:disabled) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.settings-reading output { min-width: 42px; color: var(--ink); font-size: var(--font-caption); font-variant-numeric: tabular-nums; text-align: center; }
+@media (max-width: 800px) {
+  .settings-menu { position: static; }
+  .settings-panel { top: calc(100% + 8px); right: 6px; width: min(320px, calc(100% - 12px)); padding: 10px 12px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel:not([hidden]) { animation: none; }
 }
 @media (max-width: 380px) {
   .announcement-dialog { padding: 14px; }

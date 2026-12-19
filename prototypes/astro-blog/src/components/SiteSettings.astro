@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { themeModes } from '../config/site';
+import { readingSettings } from '../config/reading';
+const labels: Record<string, string> = { system: '跟随系统', light: '浅色', dark: '深色' };
+---
+<div class="settings-menu" data-settings-menu>
+  <button class="icon-button settings-trigger" type="button" data-open-settings aria-label="站点设置" aria-haspopup="true" aria-expanded="false" aria-controls="site-settings-panel" title="站点设置"><Icon name="settings" size={19} /></button>
+  <section class="settings-panel" id="site-settings-panel" aria-labelledby="site-settings-title" hidden>
+    <header class="settings-panel-header">
+      <h2 id="site-settings-title">站点设置</h2>
+      <button type="button" class="icon-button" data-close-settings aria-label="关闭站点设置"><Icon name="close" size={16} /></button>
+    </header>
+    <div class="settings-panel-group">
+      <h3 id="settings-theme-title">外观</h3>
+      <p class="sr-only" id="settings-theme-help">选择跟随系统、浅色或深色模式；跟随系统会随设备设置自动切换。</p>
+      <div class="settings-theme-options" role="radiogroup" aria-labelledby="settings-theme-title" aria-describedby="settings-theme-help">
+        {themeModes.map(mode => (
+          <label class="settings-theme-option">
+            <input type="radio" name="theme-mode" value={mode} data-theme-mode />
+            <span class="settings-theme-chip">
+              {mode === 'system' && <Icon name="globe" size={14} />}
+              {mode === 'light' && <Icon name="sun" size={14} />}
+              {mode === 'dark' && <Icon name="moon" size={14} />}
+              {labels[mode]}
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+    <div class="settings-panel-group settings-reading" role="group" aria-labelledby="settings-reading-title" aria-describedby="settings-reading-help">
+      <h3 id="settings-reading-title">文章字号</h3>
+      <p class="sr-only" id="settings-reading-help">调整文章正文字号，设置会保存在当前设备。</p>
+      <div class="settings-reading-controls">
+        <button type="button" id="settings-font-smaller" aria-label="缩小文章正文字号">A−</button>
+        <output id="settings-font-size" for="settings-font-smaller settings-font-larger" aria-live="polite">{readingSettings.mobileSize}px</output>
+        <button type="button" id="settings-font-larger" aria-label="放大文章正文字号">A+</button>
+      </div>
+    </div>
+  </section>
+</div>

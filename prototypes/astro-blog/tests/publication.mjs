@@ -56,6 +56,8 @@ for (const location of locations) {
 const feed = await read('index.xml');
 assert.equal([...feed.matchAll(/<item>/g)].length, locations.filter(url => url.pathname.startsWith('/posts/') && url.pathname !== '/posts/').length);
 assert.ok(existsSync(new URL('kukie-sw.js', output)), 'Production output includes the service worker');
+const routes = JSON.parse(await read('_routes.json'));
+assert.ok(routes.include.includes('/api/link-preview'), 'Pages routes must expose the link preview function');
 
 const redirects = new Map((await read('_redirects')).trim().split('\n').map(line => {
   const [from, to, status] = line.split(/\s+/);

@@ -1,0 +1,42 @@
+name: 友链定时死链巡检（飞书中转告警）
+
+on:
+  schedule:
+    # 每周一北京时间 09:00（UTC 01:00）
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: '即使全部友链正常，也强制发送一条飞书中转测试消息'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: friend-link-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: 巡检所有友链并通过飞书中转告警
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 执行全量友链巡检
+        env:
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify == 'true' && 'true' || 'false' }}
+          FEISHU_RELAY_URL: ${{ secrets.FEISHU_RELAY_URL }}
+          FEISHU_RELAY_SECRET: ${{ secrets.FEISHU_RELAY_SECRET }}
+        run: node scripts/check-dead-links.mjs

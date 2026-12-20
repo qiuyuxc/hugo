@@ -1,0 +1,76 @@
+name: 友链 PR 自动体检
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'data/friends.json'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: friend-pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check-friend-link:
+    name: 校验格式、连通性、头像与反链提示
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 运行友链体检脚本
+        id: check
+        continue-on-error: true
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BACKLINK_TARGET_DOMAINS: ${{ vars.BACKLINK_TARGET_DOMAINS || 'www.kukie.cn,kukie.cn' }}
+          FEISHU_RELAY_URL: ${{ secrets.FEISHU_RELAY_URL }}
+          FEISHU_RELAY_SECRET: ${{ secrets.FEISHU_RELAY_SECRET }}
+        run: node scripts/check-pr-friends.mjs --report-out /tmp/friend-pr-report.md
+
+      - name: 发表或更新 PR 体检报告评论
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- friend-link-check-report -->';
+            const body = fs.existsSync('/tmp/friend-pr-report.md')
+              ? fs.readFileSync('/tmp/friend-pr-report.md', 'utf8')
+              : `${marker}\n## 友链自动体检报告\n\n❌ 体检脚本未能生成报告，请查看 Actions 日志。`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+              const existing = comments.find(c => typeof c.body === 'string' && c.body.includes(marker));
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              }
+            } catch (error) {
+              core.warning(`无法在 PR 下发表评论（可能来自外部 Fork）：${error.message}`);
+            }
+
+      - name: 根据必检结果决定检查状态
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "存在必检失败项，请查看 PR 评论中的体检报告。"
+          exit 1

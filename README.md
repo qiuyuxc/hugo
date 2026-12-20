@@ -21,7 +21,7 @@ npm --prefix prototypes/astro-blog run dev
 | --- | --- |
 | `prototypes/astro-blog/` | Astro 页面、组件、配置和测试 |
 | `content/posts/` | Markdown 文章，支持嵌套目录 |
-| `content/about.md`、`data/links.yaml` | 关于页正文和友链数据 |
+| `content/about.md`、`data/friends.json` | 关于页正文和友链数据（旧版 Hugo 仍保留 `data/links.yaml`） |
 | `hugo.toml` | Astro 复用其中的头像、Twikoo、公告和页脚服务配置 |
 | `static/` | 网站直接发布的图片、字体、图标和 Pages 路由清单 |
 | `functions/` | Cloudflare Pages 的状态和反馈接口 |
@@ -92,6 +92,7 @@ Cloudflare Pages 从仓库根目录的 `functions/` 部署接口。`static/_rout
 | `/feedback/`、`/feedback/lookup/` | `GET /api/feedback` | 读取 Cap 公开端点和组件脚本地址 |
 | `/feedback/` | `POST /api/feedback` | 保存反馈并返回编号 |
 | `/feedback/lookup/` | `POST /api/feedback/lookup` | 验证 Cap 后查询反馈状态和公开回复 |
+| `/links/` | `GET / POST /api/friend-apply` | 读取 Cap 配置并自动提交友链审批 PR |
 
 博客的反馈接口代理到独立部署的 Feedback Desk。反馈存储、Cap 验证、SMTP 邮件和 Webhook 通知由反馈后台处理，Webhook 支持飞书 Relay。 [Feedback Desk 部署说明](https://github.com/qiuyuxc/feedback-desk)
 
@@ -103,6 +104,9 @@ Cloudflare Pages 从仓库根目录的 `functions/` 部署接口。`static/_rout
 | `FEEDBACK_TICKETS_API_KEY` | 加密 Secret，使用反馈服务的 `FEEDBACK_API_KEY` |
 | `FEEDBACK_HOSTNAMES` | 可选。逗号分隔的允许访问主机名，默认 `www.kukie.cn` |
 | `UPTIME_KUMA_STATUS_PAGE_URL` | 可选。完整的公开 HTTPS 状态页地址，默认 `https://status.kukie.cn/status/kukie` |
+| `FRIEND_APPLY_GITHUB_TOKEN` | 加密 Secret。仅授权当前仓库 `Contents(R/W)`、`Pull requests(R/W)` 的 Fine-grained PAT（也可兼容 `GITHUB_TOKEN`） |
+| `CAP_VERIFY_MODE` | 友链申请 Cap 验签模式：`feedback-desk`（默认）或 `siteverify` |
+| `FRIEND_APPLY_HOSTNAMES` | 可选。允许提交友链申请的主机名列表，默认复用 `FEEDBACK_HOSTNAMES` 或 `www.kukie.cn` |
 
 在反馈后台的「人机验证」保存自部署 Cap 的端点和验证设置。如果由 Cap 面板提供组件，把安装代码中的脚本地址填入「Cap 组件脚本地址」。访客提交后可以使用反馈编号查询，每次查询需要通过 Cap 验证。
 

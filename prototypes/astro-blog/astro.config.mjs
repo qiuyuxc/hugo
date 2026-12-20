@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import pwaIntegration from './scripts/pwa-integration.mjs';
 import { onRequest as statusRequest } from '../../functions/api/status.js';
 import { handleFeedback } from '../../functions/api/feedback.js';
+import { handleFriendApply } from '../../functions/api/friend-apply.js';
 import { onRequest as linkPreviewRequest } from '../../functions/api/link-preview.js';
 import { rewriteExternalHtml } from './src/lib/external-links.ts';
 
@@ -92,7 +93,7 @@ const codeCopyControls = {
 
 function localPagesApis() {
   async function handle(request, response, next) {
-    const route = /^\/api\/(status|feedback(?:\/lookup)?|link-preview)\/?(?:\?.*)?$/.exec(request.url ?? '')?.[1];
+    const route = /^\/api\/(status|feedback(?:\/lookup)?|friend-apply|link-preview)\/?(?:\?.*)?$/.exec(request.url ?? '')?.[1];
     if (!route || (route === 'status' && request.method !== 'GET')) {
       next();
       return;
@@ -111,6 +112,7 @@ function localPagesApis() {
       const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress);
       const upstream = route === 'status' ? await statusRequest(context)
         : route === 'link-preview' ? await linkPreviewRequest(context)
+        : route === 'friend-apply' ? await handleFriendApply(context, { local })
         : await handleFeedback(context, { local, lookup: route === 'feedback/lookup' });
       response.statusCode = upstream.status;
       upstream.headers.forEach((value, name) => response.setHeader(name, value));

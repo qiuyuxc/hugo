@@ -17,6 +17,7 @@
     "test:build-preview": "node tests/build-preview.mjs",
     "test:publication": "node tests/publication.mjs",
     "test:feedback": "node --test tests/feedback.mjs",
+    "test:friends": "node --test tests/friends.mjs",
     "build": "node scripts/build.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 8085"
   },

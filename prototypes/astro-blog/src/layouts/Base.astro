@@ -13,7 +13,6 @@ import Navigation from '../components/Navigation.astro';
 import NavigationMore from '../components/NavigationMore.astro';
 import Announcement from '../components/Announcement.astro';
 import CookieConsent from '../components/CookieConsent.astro';
-import SiteSettings from '../components/SiteSettings.astro';
 import Footer from '../components/Footer.astro';
 import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
@@ -148,14 +147,12 @@ const structuredData = ogType === 'article' ? {
     <header class="site-header shell" transition:name="site-header" transition:animate="none">
       <div class="masthead">
         <a href="/" class="brand" aria-label="Kukie 的个人笔记，首页">
-          <img class="brand-mark" src="/brand/kukie.svg" alt="Kukie 站标" width="36" height="36" />
           <span class="brand-label">kukie<span class="brand-dot">.</span></span>
         </a>
         <Navigation active={active} />
         <div class="header-actions">
-          <SiteSettings />
           <a class="search-trigger" href="/search/" aria-label="搜索文章"><Icon name="search" size={18} /><span>搜索笔记</span><kbd>/</kbd></a>
-          <button class="icon-button theme-toggle" type="button" aria-label="切换深色模式" title="切换日夜主题"><span class="sun-icon"><Icon name="sun" size={19} /></span><span class="moon-icon"><Icon name="moon" size={19} /></span></button>
+          <button class="icon-button theme-toggle" type="button" aria-label="切换主题模式" title="主题：自动 / 浅色 / 深色"><span class="auto-icon"><Icon name="themeAuto" size={19} /></span><span class="sun-icon"><Icon name="sun" size={19} /></span><span class="moon-icon"><Icon name="moon" size={19} /></span></button>
           <NavigationMore active={active} />
         </div>
       </div>

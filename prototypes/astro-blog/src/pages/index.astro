@@ -6,99 +6,186 @@ import { siteTitle } from '../config/site';
 import { getPosts, postUrl, dateLabel, readTime } from '../lib/posts';
 
 const posts = await getPosts();
-const featuredPosts = posts.slice(0, 5);
+const featuredPosts = posts.filter(post => post.data.featured);
+const recentPosts = posts.slice(0, 3);
 const categories = [...new Set(posts.flatMap(post => post.data.categories))];
+const mottos = [
+  '写 Cloudflare、CDN、网络实践，也收集生活里的小小发现。',
+  '把折腾过的架构与踩过的坑，整理成清晰可读的个人笔记。',
+  '在代码与日常之间，保留一处安静记录想法的自留地。'
+];
+const nextSectionId = featuredPosts.length > 0 ? 'featured-posts' : 'recent-updates';
+const nextSectionLabel = featuredPosts.length > 0 ? '下滑查看精选文章' : '下滑查看最近更新';
 ---
 <Base>
   <div class="home-stage">
     <section class="home-hero" aria-labelledby="home-heading">
       <a class="profile-avatar" href="/about/" aria-label="关于 Kukie">
-        <AuthorAvatar width="104" height="104" alt="Kukie 的头像" fetchpriority="high" />
+        <AuthorAvatar width="124" height="124" alt="Kukie 的头像" fetchpriority="high" />
       </a>
+
       <div class="home-intro">
         <h1 id="home-heading">{siteTitle}</h1>
-        <p class="home-bio">写 Cloudflare、CDN、网络实践，也收集生活里的小小发现。</p>
-        <div class="home-actions">
-          <a class="profile-space" href="/memos/">
-            博客空间
-            <strong class="profile-space-count" data-profile-memo-count aria-hidden="true"></strong>
-          </a>
-          <a class="home-secondary-entry" href="/posts/">
-            全部文章
-            <span>{posts.length}</span>
-            <Icon name="arrow" size={14} />
-          </a>
-          <div class="profile-links" aria-label="快捷入口">
-            <a class="icon-button" href="/categories/" aria-label={`${categories.length} 个分类`} title={`${categories.length} 个分类`}><Icon name="grid" size={17} /></a>
-            <a class="icon-button" href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><Icon name="github" size={17} /></a>
-            <a class="icon-button" href="https://x.com/type279222" target="_blank" rel="noreferrer" aria-label="X（推特）" title="X（推特）"><Icon name="x" size={17} /></a>
-          </div>
-        </div>
+        <p class="home-bio" data-home-motto-wrap>
+          <span data-home-motto data-mottos={JSON.stringify(mottos)}>{mottos[0]}</span><span class="home-motto-cursor" aria-hidden="true"></span>
+        </p>
       </div>
+
+      <nav class="home-nav-row" aria-label="常用入口">
+        <a class="home-nav-link" href="/posts/">
+          <span>文章</span>
+          <span class="home-nav-count">{posts.length}</span>
+        </a>
+        <span class="home-nav-sep" aria-hidden="true">·</span>
+        <a class="home-nav-link" href="/categories/">
+          <span>分类</span>
+          <span class="home-nav-count">{categories.length}</span>
+        </a>
+        <span class="home-nav-sep" aria-hidden="true">·</span>
+        <a class="home-nav-link" href="/memos/">
+          <span>空间</span>
+          <span class="home-nav-count profile-space-count" data-profile-memo-count aria-hidden="true"></span>
+        </a>
+      </nav>
+
+      <div class="home-social-row" aria-label="社交与订阅">
+        <a class="home-social-link" href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+          <Icon name="github" size={19} />
+        </a>
+        <a class="home-social-link" href="https://x.com/type279222" target="_blank" rel="noreferrer" aria-label="X（推特）" title="X（推特）">
+          <Icon name="x" size={18} />
+        </a>
+        <a class="home-social-link" href="/index.xml" aria-label="RSS 订阅" title="RSS 订阅">
+          <Icon name="rss" size={18} />
+        </a>
+        <a class="home-social-link" href="/links/" aria-label="友情链接" title="友情链接">
+          <Icon name="link" size={18} />
+        </a>
+        <a class="home-social-link" href="/feedback/" aria-label="留言与反馈" title="留言与反馈">
+          <Icon name="mail" size={18} />
+        </a>
+      </div>
+
+      {(featuredPosts.length > 0 || recentPosts.length > 0) && (
+        <a class="home-scroll-cue" href={`#${nextSectionId}`} aria-label={nextSectionLabel}>
+          <Icon name="chevron" size={18} />
+        </a>
+      )}
     </section>
 
     {featuredPosts.length > 0 && (
-      <section class="home-carousel-section" aria-labelledby="featured-heading">
+      <section class="home-carousel-section" id="featured-posts" aria-labelledby="featured-heading">
         <div class="home-carousel-header">
           <div class="home-carousel-heading">
-            <h2 id="featured-heading">最近更新</h2>
+            <h2 id="featured-heading">精选文章</h2>
             <span class="home-carousel-counter" data-carousel-counter>01 / {String(featuredPosts.length).padStart(2, '0')}</span>
           </div>
-          <a class="subtle-link" href="/posts/">查看全部 {posts.length} 篇 <Icon name="arrow" size={15} /></a>
+          <a class="subtle-link" href="/posts/">全部 {posts.length} 篇 <Icon name="arrow" size={15} /></a>
         </div>
 
-        <div class="post-carousel" data-post-carousel tabindex="0" aria-roledescription="carousel" aria-label="最新 5 篇文章">
-          <div class="post-carousel-stage" data-carousel-stage>
+        <div class="post-gallery" data-post-carousel data-count={featuredPosts.length} tabindex="0" aria-roledescription="carousel" aria-label={`精选 ${featuredPosts.length} 篇文章`}>
+          <div class="post-gallery-track" data-carousel-stage>
             {featuredPosts.map((post, index) => (
               <article
-                class:list={['carousel-card', 'ui-card', 'ui-card-unpadded', { 'carousel-card-has-cover': Boolean(post.data.cover) }]}
+                class:list={['gallery-slide', 'ui-card', 'ui-card-unpadded', { 'gallery-slide-has-cover': Boolean(post.data.cover) }]}
                 data-carousel-card
                 data-index={index}
-                data-offset={index === featuredPosts.length - 1 && featuredPosts.length > 2 ? -1 : index}
-                aria-hidden={index === 0 ? 'false' : 'true'}
               >
-                <a class="carousel-card-link" href={postUrl(post)} tabindex={index === 0 ? 0 : -1} draggable="false">
+                <a class="gallery-slide-link" href={postUrl(post)} draggable="false">
                   {post.data.cover && (
-                    <div class="carousel-card-media">
+                    <div class="gallery-slide-media">
                       <img src={post.data.cover} alt={`${post.data.title} 封面图`} width="800" height="450" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
                     </div>
                   )}
-                  <div class="carousel-card-body">
-                    <div class="post-meta carousel-card-meta">
+                  <div class="gallery-slide-body">
+                    <div class="post-meta gallery-slide-meta">
                       <span>{post.data.categories[0] ?? '随记'}</span>
                       <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
                       <span>{readTime(post)} 分钟阅读</span>
                     </div>
                     <h3>{post.data.title}</h3>
-                    {post.data.description && <p class="carousel-card-excerpt">{post.data.description}</p>}
-                    <span class="carousel-card-read">阅读全文 <Icon name="arrow" size={14} /></span>
+                    {post.data.description && <p class="gallery-slide-excerpt">{post.data.description}</p>}
                   </div>
                 </a>
               </article>
             ))}
           </div>
 
-          <div class="post-carousel-controls">
-            <button type="button" class="icon-button carousel-nav" data-carousel-prev aria-label="上一篇">
-              <Icon name="back" size={18} />
-            </button>
-            <div class="post-carousel-dots" role="tablist" aria-label="切换最新文章">
-              {featuredPosts.map((post, index) => (
-                <button
-                  type="button"
-                  class:list={['carousel-dot', { active: index === 0 }]}
-                  data-carousel-dot={index}
-                  role="tab"
-                  aria-selected={index === 0 ? 'true' : 'false'}
-                  aria-label={`第 ${index + 1} 篇：${post.data.title}`}
-                ></button>
-              ))}
+          {featuredPosts.length > 1 && (
+            <div class="post-carousel-controls">
+              <button type="button" class="carousel-tri carousel-tri-prev" data-carousel-prev aria-label="上一篇"></button>
+              <div class="post-carousel-dots" role="tablist" aria-label="切换精选文章">
+                {featuredPosts.map((post, index) => (
+                  <button
+                    type="button"
+                    class:list={['carousel-dot', { active: index === 0 }]}
+                    data-carousel-dot={index}
+                    role="tab"
+                    aria-selected={index === 0 ? 'true' : 'false'}
+                    aria-label={`第 ${index + 1} 篇：${post.data.title}`}
+                  ></button>
+                ))}
+              </div>
+              <button type="button" class="carousel-tri carousel-tri-next" data-carousel-next aria-label="下一篇"></button>
             </div>
-            <button type="button" class="icon-button carousel-nav" data-carousel-next aria-label="下一篇">
-              <Icon name="arrow" size={18} />
-            </button>
+          )}
+        </div>
+      </section>
+    )}
+
+    {recentPosts.length > 0 && (
+      <section class="home-recent-section" id="recent-updates" aria-labelledby="recent-heading">
+        <div class="home-section-header">
+          <div class="home-section-heading">
+            <h2 id="recent-heading">最近更新</h2>
+            <span class="home-section-note">文章与空间动态</span>
           </div>
         </div>
+
+        <div class="recent-feed" data-home-recent-feed>
+          {recentPosts.map((post, index) => (
+            <article class:list={['recent-item', 'recent-item-post', 'ui-card', 'ui-card-unpadded', { 'recent-item-has-cover': Boolean(post.data.cover) }]} data-recent-post={index}>
+              <a class="recent-item-link" href={postUrl(post)}>
+                {post.data.cover && (
+                  <div class="recent-item-media">
+                    <img src={post.data.cover} alt={`${post.data.title} 封面图`} width="640" height="360" loading="lazy" decoding="async" />
+                  </div>
+                )}
+                <div class="recent-item-body">
+                  <div class="recent-item-top">
+                    <span class="recent-badge recent-badge-post">文章</span>
+                    <div class="post-meta recent-item-meta">
+                      <span>{post.data.categories[0] ?? '随记'}</span>
+                      <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
+                      <span>{readTime(post)} 分钟阅读</span>
+                    </div>
+                  </div>
+                  <h3>{post.data.title}</h3>
+                  {post.data.description && <p class="recent-item-excerpt">{post.data.description}</p>}
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+
+        <template data-home-recent-memo-template>
+          <article class="recent-item recent-item-memo ui-card ui-card-unpadded">
+            <a class="recent-item-link" data-memo-link>
+              <div class="recent-item-media" data-memo-media hidden>
+                <img alt="动态配图" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-memo-image />
+              </div>
+              <div class="recent-item-body">
+                <div class="recent-item-top">
+                  <span class="recent-badge recent-badge-memo">动态</span>
+                  <div class="post-meta recent-item-meta">
+                    <time data-memo-date></time>
+                  </div>
+                </div>
+                <p class="recent-memo-text" data-memo-text></p>
+              </div>
+            </a>
+          </article>
+        </template>
       </section>
     )}
   </div>

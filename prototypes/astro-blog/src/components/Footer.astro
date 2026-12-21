@@ -1,31 +1,49 @@
 ---
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { siteParams } from '../config/hugo';
-import { providerName } from '../lib/cdn';
 import { siteServiceLinks } from '../config/navigation';
-const footer = siteParams.footer as { since?: number; serverInfo?: { enable?: boolean; asnFallback?: boolean; entries?: { text: string; url?: string; cdn?: string }[] } };
-const year = new Date().getFullYear();
-const since = footer.since || year;
-const servers = footer.serverInfo;
+
+const footer = siteParams.footer as { since?: number; runtimeSince?: string };
+const since = footer.since || 2024;
+const runtimeSince = footer.runtimeSince?.trim() || `${since}-01-01`;
+
+let astroVersion = 'Astro';
+try {
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { dependencies?: { astro?: string } };
+  if (pkg.dependencies?.astro) {
+    astroVersion = `Astro ${pkg.dependencies.astro.replace(/^[^\d]*/, '')}`;
+  }
+} catch {}
+
+let commitHash = '';
+try {
+  commitHash = execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+} catch {}
+
+const now = new Date();
+const buildDate = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai'
+}).format(now).replaceAll('/', '.');
+const buildLabel = commitHash ? `${commitHash} · ${buildDate}` : buildDate;
+
+const startMs = Date.parse(`${runtimeSince}T00:00:00+08:00`);
+const initialDays = Number.isFinite(startMs) ? Math.max(0, Math.floor((now.getTime() - startMs) / 86400000)) : 0;
 ---
 <footer class="site-footer shell" transition:name="site-footer" transition:animate="none">
   <div class="footer-main">
-    <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since === year ? year : `${since}–${year}`} Kukie</span></div>
+    <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since}–现在 Kukie</span></div>
     <nav class="footer-meta" aria-label="页脚导航">
       <div class="footer-meta-group">
         {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
         <button type="button" data-open-consent>Cookie 管理</button>
         <a href="/privacy/">隐私声明</a>
       </div>
-      <div class="footer-meta-group footer-meta-external">
-        <a href="/index.xml">RSS</a>
-        <a href="https://github.com/qiuyuxc" target="_blank" rel="noreferrer">GitHub ↗</a>
-      </div>
     </nav>
   </div>
-  {servers?.enable && !!servers.entries?.length && <ul class="footer-services" aria-label="站点服务与 CDN" data-footer-network data-asn-fallback={servers.asnFallback ? '1' : '0'}>
-    {servers.entries.map(entry => <li class="footer-service" data-server-url={entry.url || ''} data-server-cdn={entry.cdn || ''} title={entry.url || '当前站点'}>
-      <span class="footer-service-label">{entry.text === '评论' ? '评论 API' : entry.text}</span>
-      <span class="footer-service-provider" data-server-value>{entry.cdn ? providerName(entry.cdn) : '待识别'}</span>
-    </li>)}
-  </ul>}
+  <ul class="footer-services" aria-label="构建与运行信息">
+    <li class="footer-pill" title="站点框架">{astroVersion}</li>
+    <li class="footer-pill" title="构建版本">{buildLabel}</li>
+    <li class="footer-uptime" title="站点运行时长">已运行 <span data-site-uptime={runtimeSince}>{initialDays} 天</span></li>
+  </ul>
 </footer>

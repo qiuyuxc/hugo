@@ -57,14 +57,15 @@
 .sk-content-card { display: grid; gap: 18px; padding: clamp(18px, 3.4vw, 32px); }
 
 /* Home skeleton */
-.sk-home { justify-items: center; gap: clamp(28px, 4.5vw, 48px); padding-top: clamp(12px, 3vw, 34px); }
-.sk-home-hero { display: grid; justify-items: center; gap: 14px; width: min(100%, 560px); }
-.sk-avatar-lg { width: 104px; height: 104px; border-radius: 50%; }
+.sk-home { justify-items: center; gap: 36px; padding-top: 0; }
+.sk-home-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; width: min(100%, 560px); min-height: calc(100svh - 140px); padding-bottom: 48px; }
+.sk-avatar-lg { width: 120px; height: 120px; border-radius: 50%; }
 .sk-title-center { width: min(260px, 68%); height: 34px; border-radius: 10px; }
-.sk-subtitle-center { width: min(380px, 88%); height: 16px; }
-.sk-pill-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; }
-.sk-btn-pill { width: 108px; height: 38px; border-radius: 999px; }
-.sk-btn-pill-sm { width: 96px; }
+.sk-subtitle-center { width: min(390px, 88%); height: 18px; }
+.sk-nav-row { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 2px; }
+.sk-nav-word { width: 54px; height: 16px; border-radius: 6px; }
+.sk-orb-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sk-orb { width: 32px; height: 32px; border-radius: 50%; }
 .sk-home-carousel { display: grid; gap: 18px; width: min(100%, 960px); }
 .sk-carousel-stack { position: relative; display: grid; place-items: center; min-height: 310px; }
 .sk-carousel-card { grid-area: 1 / 1; width: min(100%, 660px); min-height: 292px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-card); }
@@ -293,7 +294,8 @@
 }
 @media (max-width: 600px) {
   .page-loader-skeletons { inset: calc(var(--navigation-offset) + 16px) 0 auto; }
-  .sk-avatar-lg { width: 84px; height: 84px; }
+  .sk-avatar-lg { width: 92px; height: 92px; }
+  .sk-orb { width: 28px; height: 28px; }
   .sk-carousel-card { width: calc(100% - 28px); min-height: 0; }
   .sk-post-card { grid-template-columns: minmax(0, 1fr) 84px; gap: 12px; padding: 14px; }
   .sk-archive-year, .sk-two-col { grid-template-columns: minmax(0, 1fr); }

@@ -1,60 +1,53 @@
-const AUTOPLAY_INTERVAL_MS = 2400;
+const AUTOPLAY_INTERVAL_MS = 3000;
 
 export function mountPostCarousel(signal: AbortSignal) {
   const carousel = document.querySelector<HTMLElement>('[data-post-carousel]');
   if (!carousel) return;
 
-  const stage = carousel.querySelector<HTMLElement>('[data-carousel-stage]');
-  const cards = [...carousel.querySelectorAll<HTMLElement>('[data-carousel-card]')];
+  const track = carousel.querySelector<HTMLElement>('[data-carousel-stage]');
+  const slides = [...carousel.querySelectorAll<HTMLElement>('[data-carousel-card]')];
   const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
   const prevButton = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
   const nextButton = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
   const counter = document.querySelector<HTMLElement>('[data-carousel-counter]');
-  const total = cards.length;
-  if (!stage || total === 0) return;
+  const total = slides.length;
+  if (!track || total === 0) return;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let activeIndex = 0;
-  let dragging = false;
-  let pointerId: number | null = null;
-  let startX = 0;
-  let startY = 0;
-  let dragX = 0;
-  let lockedAxis: 'x' | 'y' | null = null;
-  let suppressClick = false;
-  let wheelCooldown = 0;
+  let scrollFrame: number | undefined;
+  let scrollEndTimer: number | undefined;
+  let autoplayTimer: number | undefined;
   let hovered = false;
   let focused = false;
-  let timer: number | undefined;
+  let interacting = false;
 
   function canAutoplay() {
-    return total > 1 && !reducedMotion.matches && !document.hidden && !hovered && !focused && !dragging;
+    return total > 1 && !reducedMotion.matches && !document.hidden && !hovered && !focused && !interacting;
   }
 
   function stopAutoplay() {
-    if (timer !== undefined) {
-      window.clearTimeout(timer);
-      timer = undefined;
+    if (autoplayTimer !== undefined) {
+      window.clearTimeout(autoplayTimer);
+      autoplayTimer = undefined;
     }
     carousel!.dataset.autoplayState = 'paused';
+    for (const dot of dots) dot.classList.remove('is-counting');
   }
 
   function restartProgress() {
-    for (const dot of dots) {
-      dot.classList.remove('is-counting');
-    }
+    for (const dot of dots) dot.classList.remove('is-counting');
     if (!canAutoplay()) return;
     const activeDot = dots[activeIndex];
     if (!activeDot) return;
-    // Force reflow so the CSS progress bar restarts cleanly on each slide.
     void activeDot.offsetWidth;
     activeDot.classList.add('is-counting');
   }
 
   function scheduleAutoplay() {
-    if (timer !== undefined) {
-      window.clearTimeout(timer);
-      timer = undefined;
+    if (autoplayTimer !== undefined) {
+      window.clearTimeout(autoplayTimer);
+      autoplayTimer = undefined;
     }
     if (!canAutoplay()) {
       carousel!.dataset.autoplayState = 'paused';
@@ -63,79 +56,81 @@ export function mountPostCarousel(signal: AbortSignal) {
     }
     carousel!.dataset.autoplayState = 'running';
     restartProgress();
-    timer = window.setTimeout(() => {
-      timer = undefined;
+    autoplayTimer = window.setTimeout(() => {
+      autoplayTimer = undefined;
       if (signal.aborted || !canAutoplay()) return;
-      step(1);
+      scrollToIndex(activeIndex + 1);
     }, AUTOPLAY_INTERVAL_MS);
   }
 
-  function relativeOffset(index: number) {
-    let diff = index - activeIndex;
-    const half = Math.floor(total / 2);
-    if (diff > half) diff -= total;
-    if (diff < -half) diff += total;
-    return diff;
-  }
-
-  function render() {
-    for (let index = 0; index < total; index++) {
-      const card = cards[index]!;
-      const offset = relativeOffset(index);
-      const isCurrent = offset === 0;
-      card.dataset.offset = String(offset);
-      card.setAttribute('aria-hidden', String(!isCurrent));
-      const link = card.querySelector<HTMLAnchorElement>('.carousel-card-link');
-      if (link) link.tabIndex = isCurrent ? 0 : -1;
-    }
-
-    for (let index = 0; index < dots.length; index++) {
-      const dot = dots[index]!;
-      const isCurrent = index === activeIndex;
+  function updateUI(index: number) {
+    activeIndex = index;
+    for (let i = 0; i < dots.length; i++) {
+      const dot = dots[i]!;
+      const isCurrent = i === activeIndex;
       dot.classList.toggle('active', isCurrent);
       dot.setAttribute('aria-selected', String(isCurrent));
     }
-
     if (counter) {
       counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     }
-
+    if (prevButton) prevButton.disabled = total <= 1;
+    if (nextButton) nextButton.disabled = total <= 1;
     scheduleAutoplay();
   }
 
-  function goTo(index: number) {
-    activeIndex = ((index % total) + total) % total;
-    render();
-  }
-
-  function step(delta: number) {
-    goTo(activeIndex + delta);
-  }
-
-  prevButton?.addEventListener('click', () => step(-1), { signal });
-  nextButton?.addEventListener('click', () => step(1), { signal });
-
-  for (const dot of dots) {
-    dot.addEventListener('click', () => {
-      const target = Number(dot.dataset.carouselDot);
-      if (Number.isInteger(target)) goTo(target);
-    }, { signal });
-  }
-
-  for (let index = 0; index < total; index++) {
-    const card = cards[index]!;
-    card.addEventListener('click', event => {
-      if (suppressClick) {
-        event.preventDefault();
-        return;
+  function nearestIndex() {
+    const left = track!.scrollLeft;
+    let best = 0;
+    let bestDistance = Infinity;
+    for (let i = 0; i < total; i++) {
+      const distance = Math.abs(slides[i]!.offsetLeft - left);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
       }
-      const offset = relativeOffset(index);
-      if (offset !== 0) {
-        event.preventDefault();
-        goTo(index);
-      }
-    }, { signal });
+    }
+    return best;
   }
+
+  function scrollToIndex(index: number) {
+    const targetIndex = ((index % total) + total) % total;
+    const targetSlide = slides[targetIndex];
+    if (!targetSlide) return;
+    track!.scrollTo({
+      left: targetSlide.offsetLeft,
+      behavior: reducedMotion.matches ? 'instant' : 'smooth'
+    });
+    updateUI(targetIndex);
+  }
+
+  track.addEventListener('scroll', () => {
+    if (scrollEndTimer !== undefined) window.clearTimeout(scrollEndTimer);
+    scrollEndTimer = window.setTimeout(() => {
+      scrollEndTimer = undefined;
+      if (!interacting) scheduleAutoplay();
+    }, 180);
+
+    if (scrollFrame !== undefined) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = undefined;
+      const index = nearestIndex();
+      if (index !== activeIndex) updateUI(index);
+    });
+  }, { passive: true, signal });
+
+  track.addEventListener('pointerdown', () => {
+    interacting = true;
+    stopAutoplay();
+  }, { passive: true, signal });
+
+  const endInteraction = () => {
+    if (!interacting) return;
+    interacting = false;
+    scheduleAutoplay();
+  };
+  track.addEventListener('pointerup', endInteraction, { passive: true, signal });
+  track.addEventListener('pointercancel', endInteraction, { passive: true, signal });
 
   carousel.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') {
@@ -173,95 +168,32 @@ export function mountPostCarousel(signal: AbortSignal) {
     else scheduleAutoplay();
   }, { signal });
 
+  prevButton?.addEventListener('click', () => scrollToIndex(activeIndex - 1), { signal });
+  nextButton?.addEventListener('click', () => scrollToIndex(activeIndex + 1), { signal });
+
+  for (const dot of dots) {
+    dot.addEventListener('click', () => {
+      const target = Number(dot.dataset.carouselDot);
+      if (Number.isInteger(target)) scrollToIndex(target);
+    }, { signal });
+  }
+
   carousel.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      step(-1);
+      scrollToIndex(activeIndex - 1);
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      step(1);
+      scrollToIndex(activeIndex + 1);
     }
   }, { signal });
 
-  stage.addEventListener('wheel', event => {
-    const absX = Math.abs(event.deltaX);
-    const absY = Math.abs(event.deltaY);
-    if (absX < 18 || absX <= absY) return;
-    event.preventDefault();
-    const now = performance.now();
-    if (now - wheelCooldown < 280) return;
-    wheelCooldown = now;
-    step(event.deltaX > 0 ? 1 : -1);
-  }, { passive: false, signal });
-
-  function resetDrag() {
-    dragging = false;
-    pointerId = null;
-    lockedAxis = null;
-    dragX = 0;
-    stage!.classList.remove('is-dragging');
-    stage!.style.removeProperty('--drag-x');
-  }
-
-  stage.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    dragging = true;
-    pointerId = event.pointerId;
-    startX = event.clientX;
-    startY = event.clientY;
-    dragX = 0;
-    lockedAxis = null;
-    suppressClick = false;
+  signal.addEventListener('abort', () => {
     stopAutoplay();
-  }, { signal });
-
-  stage.addEventListener('pointermove', event => {
-    if (!dragging || event.pointerId !== pointerId) return;
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-
-    if (!lockedAxis) {
-      if (Math.hypot(dx, dy) < 8) return;
-      lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      if (lockedAxis === 'y') {
-        resetDrag();
-        scheduleAutoplay();
-        return;
-      }
-      stage.classList.add('is-dragging');
-      stage.setPointerCapture?.(event.pointerId);
-    }
-
-    dragX = Math.max(-180, Math.min(180, dx));
-    stage.style.setProperty('--drag-x', `${dragX}px`);
-  }, { signal });
-
-  function finishDrag(event: PointerEvent) {
-    if (!dragging || event.pointerId !== pointerId) return;
-    const moved = dragX;
-    const wasHorizontal = lockedAxis === 'x';
-    if (stage!.hasPointerCapture?.(event.pointerId)) {
-      stage!.releasePointerCapture(event.pointerId);
-    }
-    resetDrag();
-    if (wasHorizontal && Math.abs(moved) >= 48) {
-      suppressClick = true;
-      step(moved < 0 ? 1 : -1);
-      window.setTimeout(() => { suppressClick = false; }, 120);
-    } else {
-      if (wasHorizontal && Math.abs(moved) > 10) {
-        suppressClick = true;
-        window.setTimeout(() => { suppressClick = false; }, 120);
-      }
-      scheduleAutoplay();
-    }
-  }
-
-  stage.addEventListener('pointerup', finishDrag, { signal });
-  stage.addEventListener('pointercancel', finishDrag, { signal });
-
-  signal.addEventListener('abort', stopAutoplay, { once: true });
+    if (scrollFrame !== undefined) cancelAnimationFrame(scrollFrame);
+    if (scrollEndTimer !== undefined) window.clearTimeout(scrollEndTimer);
+  }, { once: true });
 
   carousel.style.setProperty('--carousel-duration', `${AUTOPLAY_INTERVAL_MS}ms`);
-  render();
+  updateUI(nearestIndex());
 }

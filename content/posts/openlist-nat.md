@@ -4,6 +4,7 @@ title: 手机当公网网盘：把 OpenList 和 Natter 打洞塞进一个 Androi
 date: 2026-10-17T23:50:00+08:00
 description: 从 NAT 打洞到 KernelSU 模块：静态 musl Python 怎么在 Android 上跑起来、Natter 为什么一开网页就卡、地址漂移怎么守，以及给会变的 IP:PORT 配固定域名时踩到的鉴权漏洞。
 cover: /img/covers/openlist-nat.webp?v=2
+featured: true
 draft: false
 categories:
     - Android

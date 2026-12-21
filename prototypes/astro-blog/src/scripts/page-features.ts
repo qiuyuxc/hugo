@@ -1,6 +1,58 @@
 import { navigate } from 'astro:transitions/client';
 
 export function mountPageFeatures(signal: AbortSignal) {
+  const mottoEl = document.querySelector<HTMLElement>('[data-home-motto]');
+  const mottoWrap = document.querySelector<HTMLElement>('[data-home-motto-wrap]');
+  if (mottoEl && mottoWrap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let mottos: string[] = [];
+    try {
+      const parsed = JSON.parse(mottoEl.dataset.mottos || '[]');
+      if (Array.isArray(parsed)) mottos = parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    } catch {}
+    if (mottos.length > 1) {
+      let mottoIndex = 0;
+      let charIndex = mottos[0]!.length;
+      let deleting = true;
+      let timer: number | undefined;
+      mottoWrap.classList.add('is-typing');
+      const schedule = (delay: number) => {
+        if (signal.aborted) return;
+        timer = window.setTimeout(tick, delay);
+      };
+      const tick = () => {
+        if (signal.aborted || document.hidden) {
+          schedule(600);
+          return;
+        }
+        const current = mottos[mottoIndex]!;
+        if (deleting) {
+          charIndex = Math.max(0, charIndex - 1);
+          mottoEl.textContent = current.slice(0, charIndex);
+          if (charIndex === 0) {
+            deleting = false;
+            mottoIndex = (mottoIndex + 1) % mottos.length;
+            schedule(360);
+          } else {
+            schedule(34);
+          }
+        } else {
+          charIndex = Math.min(current.length, charIndex + 1);
+          mottoEl.textContent = current.slice(0, charIndex);
+          if (charIndex === current.length) {
+            deleting = true;
+            schedule(4200);
+          } else {
+            schedule(68);
+          }
+        }
+      };
+      schedule(4200);
+      signal.addEventListener('abort', () => {
+        if (timer !== undefined) window.clearTimeout(timer);
+      }, { once: true });
+    }
+  }
+
   const memoCount = document.querySelector<HTMLElement>('[data-profile-memo-count]');
   if (memoCount) {
     void import('../lib/memos').then(({ countPublicMemos }) => countPublicMemos(signal)).then(count => {
@@ -8,6 +60,65 @@ export function mountPageFeatures(signal: AbortSignal) {
       memoCount.textContent = String(count);
       memoCount.closest('a')?.setAttribute('aria-label', `博客空间，${count} 条公开动态`);
     }).catch(() => { /* Keep the link available when the count cannot be read. */ });
+  }
+
+  const recentFeed = document.querySelector<HTMLElement>('[data-home-recent-feed]');
+  const memoTemplate = document.querySelector<HTMLTemplateElement>('[data-home-recent-memo-template]');
+  if (recentFeed && memoTemplate) {
+    void import('../lib/memos').then(({ listPublicMemos, memoExcerpt, attachmentUrl, webUrl }) =>
+      listPublicMemos(null, '', signal, 2).then(({ memos }) => {
+        if (signal.aborted || !memos.length) return;
+        const postCards = [...recentFeed.querySelectorAll<HTMLElement>('[data-recent-post]')];
+        const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+          year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai'
+        });
+        const cleanMemoText = (raw: string) => raw
+          .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/[`*_>#~]/g, '')
+          .trim();
+        const firstMemoImage = (memo: (typeof memos)[number]) => {
+          const inlineMatch = /!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/.exec(memo.content || '');
+          if (inlineMatch?.[1]) {
+            const url = webUrl(inlineMatch[1]);
+            if (url) return url;
+          }
+          const imgAttachment = (memo.attachments ?? []).find(item => item.type?.startsWith('image/'));
+          if (imgAttachment) return attachmentUrl(imgAttachment);
+          return undefined;
+        };
+
+        memos.slice(0, 2).forEach((memo, index) => {
+          const anchor = postCards[index];
+          if (!anchor) return;
+          const fragment = memoTemplate.content.cloneNode(true) as DocumentFragment;
+          const card = fragment.querySelector<HTMLElement>('.recent-item-memo');
+          const link = fragment.querySelector<HTMLAnchorElement>('[data-memo-link]');
+          const media = fragment.querySelector<HTMLElement>('[data-memo-media]');
+          const img = fragment.querySelector<HTMLImageElement>('[data-memo-image]');
+          const dateEl = fragment.querySelector<HTMLTimeElement>('[data-memo-date]');
+          const textEl = fragment.querySelector<HTMLElement>('[data-memo-text]');
+          const memoId = memo.name.replace(/^memos\//, '');
+          if (link) link.href = `/memos/?id=${encodeURIComponent(memoId)}`;
+          const imageUrl = firstMemoImage(memo);
+          if (imageUrl && media && img) {
+            img.src = imageUrl;
+            media.hidden = false;
+            card?.classList.add('recent-item-has-cover');
+          }
+          const created = new Date(memo.createTime);
+          if (dateEl && !Number.isNaN(created.getTime())) {
+            dateEl.dateTime = created.toISOString();
+            dateEl.textContent = dateFormatter.format(created).replaceAll('/', '.');
+          }
+          if (textEl) {
+            const excerpt = memoExcerpt(cleanMemoText(memo.content || '')).text;
+            textEl.textContent = excerpt || (imageUrl ? '分享了图片动态' : '点击查看这条动态');
+          }
+          anchor.after(fragment);
+        });
+      })
+    ).catch(() => { /* Silently fall back to the 3 recent posts when Memos is unreachable. */ });
   }
 
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-category]')];

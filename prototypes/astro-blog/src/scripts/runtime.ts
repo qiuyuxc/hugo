@@ -24,6 +24,7 @@ document.addEventListener('astro:before-preparation', cancelThemeTransition);
 document.addEventListener('astro:after-swap', syncHeaderState);
 document.addEventListener('astro:before-swap', event => {
   pageController?.abort();
+  event.newDocument.documentElement.dataset.themeMode = document.documentElement.dataset.themeMode || 'system';
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
   copyReadingPreference(event.newDocument);
   const toc = event.newDocument.querySelector<HTMLDetailsElement>('.article-toc');

@@ -4,6 +4,7 @@ title: 映屿：一个免费多用户图床的配额、存储与部署实现
 date: 2026-11-05T21:30:00+08:00
 description: 多用户图床映屿的实现记录：一条 UPDATE 语句怎么在并发下守住免费配额，R2/WebDAV 存储与加速域名 302 跳转怎么让历史链接永远不换，单进程单端口的部署边界（反代、PUBLIC_URL、备份与更新），以及上线后被真实使用撞出来的三个坑。
 cover: /img/covers/yingyu-image-host.webp
+featured: true
 draft: false
 categories:
     - GitHub

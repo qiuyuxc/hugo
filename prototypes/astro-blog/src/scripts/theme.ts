@@ -24,10 +24,20 @@ function applyMode(mode: ThemeMode) {
 }
 
 function syncTheme() {
+  const mode = parseThemeMode(document.documentElement.dataset.themeMode);
   const dark = document.documentElement.dataset.theme === 'dark';
-  document.querySelector('.theme-toggle')?.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+  const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  if (toggle) {
+    const label = mode === 'system'
+      ? '当前：自动模式（点击切换浅色）'
+      : mode === 'light'
+        ? '当前：浅色模式（点击切换深色）'
+        : '当前：深色模式（点击切换自动）';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
   document.querySelectorAll<HTMLInputElement>('[data-theme-mode]').forEach(input => {
-    input.checked = input.value === document.documentElement.dataset.themeMode;
+    input.checked = input.value === mode;
   });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? themeColors.dark : themeColors.light);
   document.dispatchEvent(new CustomEvent('kukie:theme-change', { detail: dark ? 'dark' : 'light' }));
@@ -45,11 +55,12 @@ export async function setThemeMode(mode: ThemeMode) {
     ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     : mode;
   if (document.documentElement.dataset.theme === next && document.documentElement.dataset.themeMode === mode) return;
+  const visualChange = document.documentElement.dataset.theme !== next;
   const apply = () => {
     applyMode(mode);
     try { localStorage.setItem(themeStorageKey, mode); } catch {}
   };
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!visualChange || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     apply();
     return;
   }
@@ -76,9 +87,9 @@ export async function setThemeMode(mode: ThemeMode) {
 }
 
 export function toggleTheme() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  // The header button is a quick switch; the panel exposes the follow-system option.
-  return setThemeMode(dark ? 'light' : 'dark');
+  const current = parseThemeMode(document.documentElement.dataset.themeMode);
+  const nextIndex = (themeModes.indexOf(current) + 1) % themeModes.length;
+  return setThemeMode(themeModes[nextIndex]!);
 }
 
 export function mountTheme(signal: AbortSignal) {

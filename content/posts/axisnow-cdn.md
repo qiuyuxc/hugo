@@ -3,6 +3,7 @@ title: "AxisNow CDN 实战：用免费边缘节点和 DNS 优选实现大陆低�
 date: 2026-09-19T18:53:00+08:00
 description: "AxisNow 把控制面、边缘节点和 DNS 调度拆开，让个人站长可以组合不同提供商的免费节点。本文从节点订阅、回源配置到 DNS 优选完整走一遍。"
 cover: /img/covers/axisnow-cdn.webp
+featured: true
 draft: false
 categories:
     - CDN

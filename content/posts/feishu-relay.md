@@ -3,6 +3,7 @@ title: 不用再关签名：我写了一个飞书中转台
 date: 2026-12-06T12:00:00+08:00
 description: 有些通知工具只支持填 Webhook，没有地方填飞书签名密钥。这个中转台补上签名，也顺便把多个机器人的地址管理起来。
 cover: /img/covers/feishu-relay.webp
+featured: true
 draft: false
 categories:
   - GitHub

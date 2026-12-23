@@ -11,7 +11,6 @@ import { mountAnnouncement } from './announcement';
 import { mountSiteSettings } from './site-settings';
 import { mountCookieConsent } from './consent';
 import { privacyEnabled } from '../config/consent';
-import { mountAnalytics } from './analytics';
 import { mountFriends } from './friends';
 import { initializePwa, mountPwa } from './pwa';
 import { mountFooter } from './footer';
@@ -19,7 +18,6 @@ import { initializeScroll } from './scroll';
 import { initializePageTransitions } from './page-transitions';
 import { mountSceneMotion } from './scene-motion';
 import { mountExternalLinks } from '../lib/external-links';
-import { hydrateUmamiStats } from '../lib/umami';
 
 let pageController: AbortController | undefined;
 
@@ -55,8 +53,6 @@ document.addEventListener('astro:page-load', () => {
   mountFriends(signal);
   mountPwa(signal);
   mountFooter(signal);
-  if (!document.querySelector('[data-memos-page]')) mountAnalytics(signal);
-  hydrateUmamiStats(signal);
 });
 document.addEventListener('keydown', event => {
   const target = event.target as HTMLElement;

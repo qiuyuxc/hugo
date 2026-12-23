@@ -14,7 +14,6 @@ import {
 function summaryText(consent: ReturnType<typeof readConsent>) {
   if (!consent) return '尚未保存选择，当前仅使用必要存储。';
   const enabled = [];
-  if (consent.analytics) enabled.push('访问统计');
   if (consent.comments) enabled.push('评论');
   if (consent.offline) enabled.push('离线阅读');
   return enabled.length ? `当前已开启${enabled.join('、')}。` : '当前仅使用必要存储。';
@@ -24,7 +23,6 @@ export function mountCookieConsent(signal: AbortSignal) {
   const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
   const dialog = document.querySelector<HTMLDialogElement>('[data-consent-dialog]');
   const form = dialog?.querySelector<HTMLFormElement>('[data-consent-form]');
-  const analyticsInput = dialog?.querySelector<HTMLInputElement>('[data-consent-analytics]');
   const commentsInput = dialog?.querySelector<HTMLInputElement>('[data-consent-comments]');
   const offlineInput = dialog?.querySelector<HTMLInputElement>('[data-consent-offline]');
   const moreLink = dialog?.querySelector<HTMLAnchorElement>('[data-consent-more]');
@@ -35,7 +33,7 @@ export function mountCookieConsent(signal: AbortSignal) {
     if (!summary) return;
     const consent = readConsent();
     summary.textContent = summaryText(consent);
-    summary.dataset.consentState = !consent ? 'unset' : consent.analytics || consent.comments || consent.offline ? 'optional' : 'necessary';
+    summary.dataset.consentState = !consent ? 'unset' : consent.comments || consent.offline ? 'optional' : 'necessary';
   }
 
   function syncBanner() {
@@ -45,7 +43,6 @@ export function mountCookieConsent(signal: AbortSignal) {
 
   function syncDialog() {
     const choice = readOptionalConsent();
-    if (analyticsInput) analyticsInput.checked = choice.analytics;
     if (commentsInput) commentsInput.checked = choice.comments;
     if (offlineInput) offlineInput.checked = choice.offline;
     if (moreLink) moreLink.hidden = Boolean(document.querySelector('.cookie-page'));
@@ -87,7 +84,6 @@ export function mountCookieConsent(signal: AbortSignal) {
     form?.addEventListener('submit', event => {
       event.preventDefault();
       commit({
-        analytics: Boolean(analyticsInput?.checked),
         comments: Boolean(commentsInput?.checked),
         offline: Boolean(offlineInput?.checked),
       });

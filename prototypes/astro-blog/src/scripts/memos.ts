@@ -7,8 +7,6 @@ import {
   type Memo, type MemoAttachment, type MemoAuthor,
 } from '../lib/memos';
 import { externalTarget, jumpUrlFor } from '../lib/external-links';
-import { hydrateUmamiStats } from '../lib/umami';
-import { mountAnalytics } from './analytics';
 import { mountComments } from './comments';
 
 const publishedTime = new Intl.DateTimeFormat('zh-CN', {
@@ -1087,7 +1085,6 @@ export function mountMemos() {
     row.dataset.version = memo.updateTime || '';
     const byline = row.querySelector('.memo-byline')!;
     if (state.author) applyAuthor(byline, state.author);
-    byline.querySelector<HTMLElement>('[data-memo-meta]')!.dataset.umamiMemo = id;
     byline.querySelector<HTMLAnchorElement>('[data-memo-discussion]')!.href = path;
     const time = byline.querySelector('time')!;
     time.dateTime = memo.createTime;
@@ -1185,9 +1182,6 @@ export function mountMemos() {
     detailStatus.hidden = true;
     if (detailSkeleton) detailSkeleton.hidden = true;
     mountComments(signal, comments);
-    // Only a confirmed public memo can contribute an id to the pageview URL.
-    mountAnalytics(signal, path);
-    hydrateUmamiStats(signal, row);
   }
 
   async function loadDetail() {
@@ -1223,7 +1217,6 @@ export function mountMemos() {
     listStatus.textContent = state.ids.size || state.token ? '' : '还没有公开动态。';
     listStatus.hidden = !listStatus.textContent;
     markSelection();
-    hydrateUmamiStats(signal, list);
   }
 
   async function loadList() {
@@ -1295,7 +1288,6 @@ export function mountMemos() {
   retry.addEventListener('click', loadDetail, { signal });
   markSelection();
   if (selected !== null) void loadDetail();
-  else mountAnalytics(signal);
   if (state.loaded) listReady();
   else if (selected === null) void loadList();
   requestAnimationFrame(maybeLoadMore);

@@ -6,7 +6,6 @@ import Comments from '../../components/Comments.astro';
 import Sponsor from '../../components/Sponsor.astro';
 import AuthorAvatar from '../../components/AuthorAvatar.astro';
 import ArticleShare from '../../components/ArticleShare.astro';
-import UmamiStats from '../../components/UmamiStats.astro';
 import { getPosts, postUrl, dateLabel, readTime, wordCount } from '../../lib/posts';
 export async function getStaticPaths() {
   return (await getPosts()).map(post => ({ params: { id: post.id }, props: { post } }));
@@ -50,7 +49,7 @@ const relatedPosts = (await getPosts())
     </div>
     <h1>{post.data.title}</h1>
     {post.data.description && <p class="article-description">{post.data.description}</p>}
-    <div class="article-byline" data-umami-path={postUrl(post)}>
+    <div class="article-byline">
       <div class="article-byline-primary">
         <a class="article-byline-author" href="/about/">Kukie</a>
         {post.data.categories[0] && <a class="meta-category" href={'/posts/?category=' + encodeURIComponent(post.data.categories[0]) + '#notes'}>{post.data.categories[0]}</a>}
@@ -58,14 +57,13 @@ const relatedPosts = (await getPosts())
       </div>
       <div class="article-byline-metrics">
         <span class="meta-reading">
-          <span class="stat-item" title={`正文约 ${words} 字`}>
+          <span title={`正文约 ${words} 字`}>
             <Icon name="text" size={15} /> {words} 字
           </span>
-          <span class="stat-item" title={`预计阅读时间 ${minutes} 分钟`}>
+          <span title={`预计阅读时间 ${minutes} 分钟`}>
             <Icon name="clock" size={15} /> {minutes} 分钟
           </span>
         </span>
-        <UmamiStats labels />
       </div>
     </div>
   </header>

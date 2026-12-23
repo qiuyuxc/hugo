@@ -172,7 +172,7 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
     ]
 
   # --- 隐私声明与 Cookie 许可管理（Astro，修改后重新构建）---
-  # false：隐藏声明和许可设置，访问统计、评论、离线阅读全部启用。
+  # false：隐藏声明和许可设置，评论和离线阅读全部启用。
   # true：显示声明和许可设置，按访客保存的选择启用各项服务，首次访问默认关闭可选服务。
   [params.privacy]
     enable = false

@@ -27,27 +27,28 @@ const now = new Date();
 const buildDate = new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai'
 }).format(now).replaceAll('/', '.');
-const buildLabel = commitHash ? `${commitHash} · ${buildDate}` : buildDate;
+const buildTitle = [commitHash, buildDate].filter(Boolean).join(' · ');
 
 const startMs = parseRuntimeStart(runtimeSince);
 const initialDays = Number.isFinite(startMs) ? Math.max(0, Math.floor((now.getTime() - startMs) / 86400000)) : 0;
 ---
 <footer class="site-footer shell" transition:name="site-footer" transition:animate="none">
-  <div class="footer-main">
-    <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since}–现在 Kukie</span></div>
-    <nav class="footer-meta" aria-label="页脚导航">
-      <div class="footer-meta-group">
-        {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
-        {privacyEnabled && <>
-          <button type="button" data-open-consent>Cookie 管理</button>
-          <a href="/privacy/">隐私声明</a>
-        </>}
-      </div>
-    </nav>
+  <div class="footer-signature"><a class="footer-brand" href="/">kukie.</a><span>© {since}–现在 Kukie</span></div>
+  <nav class="footer-meta" aria-label="页脚导航">
+    <div class="footer-meta-group">
+      {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
+      {privacyEnabled && <>
+        <button type="button" data-open-consent>Cookie 管理</button>
+        <a href="/privacy/">隐私声明</a>
+      </>}
+    </div>
+  </nav>
+  <div class="footer-build" title={`构建版本：${buildTitle}`}>
+    <span title="站点框架">{astroVersion}</span>
+    {commitHash && <span class="footer-separator" aria-hidden="true">·</span>}
+    {commitHash && <span>{commitHash}</span>}
+    <span class="footer-separator" aria-hidden="true">·</span>
+    <span>{buildDate}</span>
   </div>
-  <ul class="footer-services" aria-label="构建与运行信息">
-    <li class="footer-pill" title="站点框架">{astroVersion}</li>
-    <li class="footer-pill" title="构建版本">{buildLabel}</li>
-    <li class="footer-uptime" title="站点运行时长">已运行 <span data-site-uptime={runtimeSince}>{initialDays} 天</span></li>
-  </ul>
+  <div class="footer-uptime" title="站点运行时长">已运行 <span data-site-uptime={runtimeSince}>{initialDays} 天</span></div>
 </footer>

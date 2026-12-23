@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
       <a class="consent-banner-link" href="/cookies/">Cookie 说明</a>
       <a class="consent-banner-link" href="/privacy/">隐私声明</a>
     </div>
-    <p>本站会记住你的阅读偏好。访问统计、评论和离线阅读默认关闭。</p>
+    <p>本站会记住你的阅读偏好。评论和离线阅读默认关闭。</p>
   </div>
   <div class="consent-banner-actions">
     <button class="consent-action consent-action-secondary" type="button" data-consent-necessary>仅必要</button>
@@ -34,16 +34,6 @@ import Icon from './Icon.astro';
       </section>
       <section class="consent-option">
         <div class="consent-option-copy">
-          <h3>访问统计</h3>
-          <p id="consent-analytics-desc">允许自部署的 Umami 统计你的访问。关闭后仍可查看浏览量和访客数。</p>
-        </div>
-        <label class="consent-switch">
-          <input id="consent-analytics" type="checkbox" role="switch" aria-label="允许访问统计" aria-describedby="consent-analytics-desc" data-consent-analytics />
-          <span class="consent-switch-track" aria-hidden="true"><span class="consent-switch-thumb"></span></span>
-        </label>
-      </section>
-      <section class="consent-option">
-        <div class="consent-option-copy">
           <h3>评论</h3>
           <p id="consent-comments-desc">加载 Twikoo 评论，在本机保存昵称、邮箱、网址、草稿和登录凭据。</p>
         </div>
@@ -62,7 +52,7 @@ import Icon from './Icon.astro';
           <span class="consent-switch-track" aria-hidden="true"><span class="consent-switch-thumb"></span></span>
         </label>
       </section>
-      <p class="consent-dialog-note">关闭统计后停止记录新访问。关闭评论或离线阅读会清除对应的本地数据。</p>
+      <p class="consent-dialog-note">关闭评论或离线阅读会清除对应的本地数据。</p>
     </div>
     <footer class="consent-dialog-footer">
       <a class="consent-dialog-more" href="/cookies/" data-consent-more>Cookie 说明 <Icon name="arrow" size={14} /></a>

@@ -10,19 +10,16 @@ export interface ConsentPreferences extends OptionalConsent {
 }
 
 export interface OptionalConsent {
-  analytics: boolean;
   comments: boolean;
   offline: boolean;
 }
 
 export const optionalConsentOff: Readonly<OptionalConsent> = {
-  analytics: false,
   comments: false,
   offline: false,
 };
 
 export const optionalConsentOn: Readonly<OptionalConsent> = {
-  analytics: true,
   comments: true,
   offline: true,
 };
@@ -40,12 +37,9 @@ export function parseConsent(raw: string | null | undefined): ConsentPreferences
     if (value.version !== 1 && value.version !== consentVersion) return null;
     if (value.necessary !== true) return null;
     if (typeof value.comments !== 'boolean' || typeof value.offline !== 'boolean') return null;
-    if (value.version === consentVersion && typeof value.analytics !== 'boolean') return null;
     return {
       version: consentVersion,
       necessary: true,
-      // The old “accept all” only covered comments and offline reading.
-      analytics: value.version === consentVersion && value.analytics === true,
       comments: value.comments,
       offline: value.offline,
       updatedAt: typeof value.updatedAt === 'string' ? value.updatedAt : '',
@@ -70,7 +64,7 @@ export function readOptionalConsent(): OptionalConsent {
   if (!privacyEnabled) return { ...optionalConsentOn };
   const consent = readConsent();
   return consent
-    ? { analytics: consent.analytics, comments: consent.comments, offline: consent.offline }
+    ? { comments: consent.comments, offline: consent.offline }
     : { ...optionalConsentOff };
 }
 
@@ -91,7 +85,6 @@ export function saveConsent(choice: Partial<OptionalConsent>): ConsentPreference
   const next: ConsentPreferences = {
     version: consentVersion,
     necessary: true,
-    analytics: choice.analytics ?? current.analytics,
     comments: choice.comments ?? current.comments,
     offline: choice.offline ?? current.offline,
     updatedAt: new Date().toISOString(),
@@ -103,7 +96,7 @@ export function saveConsent(choice: Partial<OptionalConsent>): ConsentPreference
     } catch {
       temporaryConsent = next;
       // A full store can still allow removing a grant that was just revoked.
-      if ((current.analytics && !next.analytics) || (current.comments && !next.comments) || (current.offline && !next.offline)) {
+      if ((current.comments && !next.comments) || (current.offline && !next.offline)) {
         try { window.localStorage.removeItem(consentStorageKey); } catch {}
       }
     }

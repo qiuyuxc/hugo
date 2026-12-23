@@ -18,8 +18,10 @@ assert.doesNotMatch(home, /折腾不止|记录不息|\/hero\/hero-1\.jpg|id="sit
 assert.doesNotMatch(home, /name="generator" content="Hugo|preview-badge|Astro 设计预览/);
 assert.match(home, /name="robots" content="index, follow"/);
 assert.match(home, /rel="canonical" href="https:\/\/www\.kukie\.cn\/"/);
+assert.doesNotMatch(home, /data-umami|api-umami|um\.kukie\.cn|stat-cluster|stat-item|stat-num/);
 assert.match(await read('status/index.html'), /data-status-page/);
 const memosPage = await read('memos/index.html');
+assert.doesNotMatch(memosPage, /data-umami|api-umami|um\.kukie\.cn|stat-cluster|stat-item|stat-num/);
 const memoEntry = memosPage.match(/<template\b[^>]*data-memo-entry[^>]*>([\s\S]*?)<\/template>/)?.[1];
 assert.ok(memoEntry, 'The feed contains its own post template');
 assert.match(memoEntry, /class="prose memo-content"/);
@@ -65,8 +67,10 @@ if (privacyEnabled) {
   const statement = (await read('privacy/index.html')).match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(statement);
   assert.match(statement, /href="\/cookies\/"/);
-  assert.doesNotMatch(statement, /data-open-consent|data-consent-summary|api-umami\.kukie\.cn/);
-  assert.match(await read('cookies/index.html'), /data-consent-summary/);
+  assert.doesNotMatch(statement, /data-open-consent|data-consent-summary|data-umami|api-umami|um\.kukie\.cn|访问统计|浏览量|访客数/);
+  const cookiesPage = await read('cookies/index.html');
+  assert.match(cookiesPage, /data-consent-summary/);
+  assert.doesNotMatch(cookiesPage, /data-consent-analytics|data-umami|api-umami|um\.kukie\.cn|Umami|访问统计|浏览量|访客数/);
 }
 assert.ok(locations.some(url => url.pathname === '/memos/'));
 assert.ok(locations.length > 5, 'Sitemap contains actual article routes');

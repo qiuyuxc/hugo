@@ -32,6 +32,11 @@
   gap: 8px 18px;
   font-size: var(--font-caption);
 }
+.article-byline-metrics .meta-reading > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .article-byline-author {
   color: var(--ink);
   font-size: var(--font-caption);
@@ -135,8 +140,11 @@
   .reading-page { padding-top: 12px; }
   .article-header .article-actions { margin-bottom: 10px; }
   .article-header h1 { font-size: clamp(25px, 7vw, 31px); line-height: 1.4; letter-spacing: -.025em; }
-  .article-header .article-byline { margin-top: 14px; padding-top: 12px; }
-  .article-byline-metrics { width: 100%; justify-content: space-between; gap: 6px 10px; }
+  .article-header .article-byline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 14px; padding-top: 12px; }
+  .article-byline-primary { justify-content: flex-start; }
+  .article-byline-primary .meta-date { margin-inline-start: auto; }
+  .article-byline-metrics { width: 100%; }
+  .article-byline-metrics .meta-reading { width: 100%; justify-content: space-between; }
   .article-cover { max-height: 220px; margin-bottom: 24px; border-radius: 12px; }
   .prose h1, .prose h2 { margin-top: 36px; }
   .prose pre { padding: 16px; }

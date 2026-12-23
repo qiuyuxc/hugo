@@ -2,12 +2,12 @@
 import Base from '../layouts/Base.astro';
 import PrivacyHeader from '../components/PrivacyHeader.astro';
 const title = 'Cookie 与站点存储';
-const description = '查看 Kukie 的个人笔记使用的 Cookie 和浏览器存储，管理访问统计、评论与离线阅读许可。';
+const description = '查看 Kukie 的个人笔记使用的 Cookie 和浏览器存储，管理评论与离线阅读许可。';
 ---
 <Base title={title} description={description} active="">
   <article class="content-page cookie-page">
     <PrivacyHeader title={title}>
-      本站用浏览器存储记住阅读偏好和许可选择。访问统计、评论和离线阅读默认关闭，你可以分别开启，也可以选择“仅必要”。
+      本站用浏览器存储记住阅读偏好和许可选择。评论和离线阅读默认关闭，你可以分别开启，也可以选择“仅必要”。
     </PrivacyHeader>
     <div class="cookie-actions">
       <button class="solid-button" type="button" data-open-consent>管理许可偏好</button>
@@ -33,7 +33,7 @@ const description = '查看 Kukie 的个人笔记使用的 Cookie 和浏览器�
                 <span class="storage-item-meta"><code>localStorage</code> · <code>kukie-cookie-consent</code></span>
               </dt>
               <dd>
-                <p>保存许可版本、选择时间和三项开关状态。旧版选择继续适用于评论和离线阅读，新增的访问统计默认关闭。</p>
+                <p>保存许可版本、选择时间和可选功能开关状态。旧版保存的评论和离线阅读选择继续有效。</p>
                 <p class="storage-term">保留至下次保存或清除站点数据。</p>
               </dd>
             </div>
@@ -85,36 +85,6 @@ const description = '查看 Kukie 的个人笔记使用的 Cookie 和浏览器�
               <dd>
                 <p>Cloudflare Pages 与 CDN 可能按安全、防滥用和故障排查需要设置必要 Cookie，并处理 IP 地址、请求地址、访问时间和浏览器信息。</p>
                 <p class="storage-term">保存期限由相应服务商的设置决定。</p>
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="storage-group">
-          <div class="storage-group-head">
-            <h3>访问统计</h3>
-            <span class="storage-badge">可选 · 默认关闭</span>
-          </div>
-          <p class="storage-group-copy">本站使用自部署的 Umami 统计页面浏览量和访客数，不写入统计 Cookie。</p>
-          <dl class="storage-list">
-            <div class="storage-item">
-              <dt>
-                <span class="storage-item-name">记录你的访问</span>
-                <span class="storage-item-meta">Umami · 需许可</span>
-              </dt>
-              <dd>
-                <p>开启后才加载统计脚本，从当前页面开始记录访问。统计内容包括页面路径、标题、浏览器语言和屏幕尺寸。动态详情会附上公开动态编号。</p>
-                <p class="storage-term">关闭后停止上报，之前的访问仍计入历史统计。</p>
-              </dd>
-            </div>
-            <div class="storage-item">
-              <dt>
-                <span class="storage-item-name">显示累计数字</span>
-                <span class="storage-item-meta">Umami · 公开数据</span>
-              </dt>
-              <dd>
-                <p>选择“仅必要”时，浏览器仍会向统计服务读取文章和动态的累计数字。查询不携带 Cookie 或来源网址，也不增加浏览量。</p>
-                <p class="storage-term">页面在内存中复用查询结果 1 分钟，读取公开数据的凭据最多复用 10 分钟。</p>
               </dd>
             </div>
           </dl>
@@ -194,7 +164,7 @@ const description = '查看 Kukie 的个人笔记使用的 Cookie 和浏览器�
 
       <section class="cookie-section" aria-labelledby="cookie-withdraw-title">
         <h2 id="cookie-withdraw-title">更改或撤回许可</h2>
-        <p>点击本页上方的“管理许可偏好”或页脚的“Cookie 管理”，调整开关后选择“保存选择”。选择“仅必要”可一次关闭三项可选功能，同时清除本机评论资料、草稿与离线缓存。</p>
+        <p>点击本页上方的“管理许可偏好”或页脚的“Cookie 管理”，调整开关后选择“保存选择”。选择“仅必要”可一次关闭评论和离线阅读，同时清除本机评论资料、草稿与离线缓存。</p>
         <p>选择只对当前浏览器中的本站生效。清除本站的网站数据也会清除许可记录，下次访问时可以重新选择。</p>
         <p class="cookie-related">文章分享、剪贴板、友链申请和问题反馈涉及的信息见 <a href="/privacy/">隐私声明</a>。</p>
       </section>

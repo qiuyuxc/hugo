@@ -2,21 +2,16 @@
 import Base from '../layouts/Base.astro';
 import PrivacyHeader from '../components/PrivacyHeader.astro';
 const title = '隐私声明';
-const description = '了解 Kukie 的个人笔记如何处理页面访问、评论、文章分享、友链申请和反馈中的信息，以及如何联系站长。';
+const description = '了解 Kukie 的个人笔记如何处理站点请求、评论、文章分享、友链申请和反馈中的信息，以及如何联系站长。';
 ---
 <Base title={title} description={description} active="">
   <article class="content-page privacy-page">
     <PrivacyHeader title={title}>这份声明适用于 Kukie 的个人笔记（www.kukie.cn）。</PrivacyHeader>
     <div class="prose">
-      <h2>页面访问与站内搜索</h2>
+      <h2>站点请求与站内搜索</h2>
       <p>本站由 Cloudflare Pages 托管，通过 CDN 分发页面和资源。为了响应请求、防止滥用和排查故障，这些服务可能处理 IP 地址、请求网址、访问时间和浏览器信息，或设置必要的安全 Cookie。这些 Cookie 由服务商管理。</p>
       <p>加载公告、图床图片、站长的 QQ 头像、友链头像以及 Memos 公开资料、动态和附件时，相应服务可能收到 IP 地址和浏览器信息。站点状态页通过本站接口读取 Uptime Kuma 的公开监测数据。</p>
       <p>站内搜索在浏览器中筛选文章。关键词会出现在搜索页网址和浏览器历史中，刷新、打开或分享带有关键词的网址时也会一并传递。</p>
-
-      <h2>访问统计</h2>
-      <p>访问统计默认关闭。允许后，浏览器会从当前页面开始，向本站自部署的 Umami 发送站点域名、页面路径、标题、浏览器语言和屏幕尺寸，用于统计浏览量和访客数。</p>
-      <p>动态详情会附上已公开的动态编号。上报的页面地址会去掉搜索词、外链目标、反馈参数和页内锚点。本站不设置统计 Cookie，也不使用这些数据进行跨站跟踪。</p>
-      <p>关闭统计后，本站停止上报新访问，之前的访问仍计入历史统计。为显示文章和动态的累计数字，浏览器仍会向 Umami 查询公开数据。查询不携带 Cookie 或来源网址，统计服务仍能接收到网络请求中的 IP 地址和浏览器信息。</p>
 
       <h2>文章分享与剪贴板</h2>
       <p>分享卡片和原文二维码在你的浏览器中生成。预览时可能需要加载文章封面、站长头像和字体。选择“保存图片”会将卡片下载到设备，选择“复制图片”或“复制链接”会将对应内容写入剪贴板。</p>

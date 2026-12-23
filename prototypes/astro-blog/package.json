@@ -14,7 +14,7 @@
     "test:scroll": "node tests/scroll.mjs",
     "test:header": "node tests/header.mjs",
     "test:memos": "node --test tests/memos.mjs",
-    "test:umami": "node --test tests/umami.mjs",
+    "test:consent": "node --test tests/consent.mjs",
     "test:build-preview": "node tests/build-preview.mjs",
     "test:publication": "node tests/publication.mjs",
     "test:feedback": "node --test tests/feedback.mjs",

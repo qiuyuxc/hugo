@@ -1,7 +1,6 @@
 ---
 import type { Post } from '../lib/posts';
-import { postUrl, dateLabel, readTime, wordCountLabel } from '../lib/posts';
-import UmamiStats from './UmamiStats.astro';
+import { postUrl, dateLabel, readTime } from '../lib/posts';
 interface Props { post: Post; index?: number; }
 const { post, index = 0 } = Astro.props;
 const date = dateLabel(post.data.date);
@@ -10,18 +9,14 @@ const href = postUrl(post);
 <article class:list={['post-row', 'ui-card', { 'post-with-cover': Boolean(post.data.cover) }]} data-motion-from={index % 2 ? 'right' : 'left'} data-motion-delay={Math.min(index % 4, 3) * 60} data-post data-categories={JSON.stringify(post.data.categories)} data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}>
   <div class="card-meta-top">
     <span class="meta-category">{post.data.categories[0] ?? '随记'}</span>
-    <time class="meta-date" datetime={post.data.date.toISOString()}>{date}</time>
+    <span class="post-facts">
+      <time class="meta-date" datetime={post.data.date.toISOString()}>{date}</time>
+      <span>{readTime(post)} 分钟</span>
+    </span>
   </div>
   <div class="post-copy">
     <h3><a href={href}>{post.data.title}</a></h3>
     {post.data.description && <p class="post-excerpt">{post.data.description}</p>}
-  </div>
-  <div class="card-meta-foot post-footer" data-umami-path={href}>
-    <span class="meta-reading">
-      <span>{wordCountLabel(post)}</span>
-      <span>{readTime(post)} 分钟</span>
-    </span>
-    <UmamiStats />
   </div>
   {post.data.cover && <a class="post-cover" href={href} tabindex="-1" aria-hidden="true"><img src={post.data.cover} alt={`${post.data.title} 封面图`} width="320" height="200" loading="lazy" /></a>}
 </article>

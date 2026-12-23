@@ -97,11 +97,9 @@ export function mountPageFeatures(signal: AbortSignal) {
           const media = fragment.querySelector<HTMLElement>('[data-memo-media]');
           const img = fragment.querySelector<HTMLImageElement>('[data-memo-image]');
           const dateEl = fragment.querySelector<HTMLTimeElement>('[data-memo-date]');
-          const metaEl = fragment.querySelector<HTMLElement>('[data-memo-meta]');
           const textEl = fragment.querySelector<HTMLElement>('[data-memo-text]');
           const memoId = memo.name.replace(/^memos\//, '');
           if (link) link.href = `/memos/?id=${encodeURIComponent(memoId)}`;
-          if (metaEl) metaEl.dataset.umamiMemo = memoId;
           const imageUrl = firstMemoImage(memo);
           if (imageUrl && media && img) {
             img.src = imageUrl;
@@ -119,7 +117,6 @@ export function mountPageFeatures(signal: AbortSignal) {
           }
           anchor.after(fragment);
         });
-        void import('../lib/umami').then(({ hydrateUmamiStats }) => hydrateUmamiStats(signal, recentFeed));
       })
     ).catch(() => { /* Silently fall back to the 3 recent posts when Memos is unreachable. */ });
   }

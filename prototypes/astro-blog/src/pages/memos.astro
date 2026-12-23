@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import UmamiStats from '../components/UmamiStats.astro';
 import Button from '../components/ui/Button.astro';
 import Comments from '../components/Comments.astro';
 import { memosProfile, memoUsername } from '../lib/memos';
@@ -66,9 +65,8 @@ import { memosProfile, memoUsername } from '../lib/memos';
             </span>
             <div class="memo-who">
               <strong data-memo-author>{memoUsername}</strong>
-              <div class="memo-meta" data-memo-meta>
+              <div class="memo-meta">
                 <a class="memo-time-link" data-memo-discussion aria-controls="memo-detail" aria-label="查看动态详情"><time></time></a>
-                <UmamiStats labels />
               </div>
             </div>
           </header>
@@ -246,7 +244,6 @@ import { memosProfile, memoUsername } from '../lib/memos';
   :global(.memo-lightbox[data-single]) :global(.memo-lightbox-nav),
   :global(.memo-lightbox[data-single]) :global(.memo-lightbox-count) { display: none; }
   @media (min-width: 601px) {
-    .memo-meta :global(.stat-cluster) { padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
     .memo-preview, .memo-content, .memo-attachments { margin-inline-start: calc(var(--avatar-size) + var(--avatar-gap)); }
     .memo-entry:not(:last-child, [data-active])::after {
       content: '';

@@ -1,0 +1,15 @@
+---
+interface Props { title: string; }
+const { title } = Astro.props;
+---
+<header class="privacy-heading">
+  <h1 class="content-title">{title}</h1>
+  <p class="eyebrow">更新于 <time datetime="2026-12-23">2026 年 12 月 23 日</time></p>
+  <p class="privacy-lead"><slot /></p>
+</header>
+
+<style>
+  .privacy-heading { display: grid; gap: 10px; }
+  .content-title { font-size: clamp(24px, 3vw, 33px); letter-spacing: -.03em; line-height: 1.28; }
+  .privacy-lead { font-size: var(--font-body); line-height: 1.8; text-wrap: pretty; }
+</style>

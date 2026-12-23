@@ -1,10 +1,14 @@
+export function parseRuntimeStart(since: string) {
+  return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(since) ? `${since}T00:00:00+08:00` : since);
+}
+
 export function mountFooter(signal: AbortSignal) {
   const uptimeEl = document.querySelector<HTMLElement>('[data-site-uptime]');
   if (!uptimeEl) return;
 
   const since = uptimeEl.dataset.siteUptime?.trim();
   if (!since) return;
-  const startMs = Date.parse(`${since}T00:00:00+08:00`);
+  const startMs = parseRuntimeStart(since);
   if (!Number.isFinite(startMs)) return;
 
   const pad = (value: number) => String(value).padStart(2, '0');

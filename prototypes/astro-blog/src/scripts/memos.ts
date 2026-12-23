@@ -7,10 +7,12 @@ import {
   type Memo, type MemoAttachment, type MemoAuthor,
 } from '../lib/memos';
 import { externalTarget, jumpUrlFor } from '../lib/external-links';
+import { hydrateUmamiStats } from '../lib/umami';
+import { mountAnalytics } from './analytics';
 import { mountComments } from './comments';
 
 const publishedTime = new Intl.DateTimeFormat('zh-CN', {
-  dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai',
+  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai',
 });
 const referenceTime = new Intl.DateTimeFormat('zh-CN', {
   month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai',
@@ -529,9 +531,8 @@ async function hydrateReference(link: HTMLAnchorElement, id: string, signal: Abo
 
 function applyAuthor(byline: Element, author: MemoAuthor) {
   byline.querySelector('[data-memo-author]')!.textContent = author.displayName;
-  const avatar = byline.querySelector('img')!;
-  avatar.alt = `${author.displayName} 的头像`;
   if (!author.avatarUrl) return;
+  const avatar = byline.querySelector('img')!;
   avatar.onload = () => { avatar.hidden = false; };
   avatar.onerror = () => { avatar.hidden = true; };
   avatar.src = author.avatarUrl;
@@ -552,7 +553,6 @@ export function mountMemos() {
   const detailContent = detail.querySelector<HTMLElement>('[data-detail-content]')!;
   const retry = detail.querySelector<HTMLButtonElement>('[data-detail-retry]')!;
   const entryTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-entry]')!;
-  const bylineTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-byline]')!;
   const commentTemplate = page.querySelector<HTMLTemplateElement>('[data-memo-comments]')!;
   const selected = new URLSearchParams(location.search).get('id');
   const controller = new AbortController();
@@ -560,15 +560,6 @@ export function mountMemos() {
   let loading = false;
   let retryAfter = 0;
   document.addEventListener('astro:before-swap', () => controller.abort(), { once: true, signal });
-
-  function byline(memo: Memo) {
-    const node = bylineTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
-    if (state.author) applyAuthor(node, state.author);
-    const time = node.querySelector('time')!;
-    time.dateTime = memo.createTime;
-    time.textContent = publishedTime.format(new Date(memo.createTime));
-    return node;
-  }
 
   let lightbox: {
     dialog: HTMLDialogElement;
@@ -1094,11 +1085,14 @@ export function mountMemos() {
     const row = entryTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
     row.dataset.id = id;
     row.dataset.version = memo.updateTime || '';
-    row.querySelector('.memo-post-heading')!.prepend(byline(memo));
-    row.querySelector<HTMLAnchorElement>('[data-memo-discussion]')!.href = path;
-    const sourceUrl = originalUrl(id);
-    row.querySelector<HTMLAnchorElement>('[data-memo-original]')!.href =
-      isWebExternal(sourceUrl) ? jumpUrl(sourceUrl) : sourceUrl;
+    const byline = row.querySelector('.memo-byline')!;
+    if (state.author) applyAuthor(byline, state.author);
+    byline.querySelector<HTMLElement>('[data-memo-meta]')!.dataset.umamiMemo = id;
+    byline.querySelector<HTMLAnchorElement>('[data-memo-discussion]')!.href = path;
+    const time = byline.querySelector('time')!;
+    time.dateTime = memo.createTime;
+    time.textContent = publishedTime.format(new Date(memo.createTime)).replaceAll('/', '.');
+
     const { body, images, attachments, references } = prepareMemoContent(memo);
     body.querySelector('[data-footnotes]')?.remove();
     for (const ref of body.querySelectorAll('[data-footnote-ref]')) ref.remove();
@@ -1179,6 +1173,9 @@ export function mountMemos() {
     row.dataset.full = '';
     page!.setAttribute('data-detail-ready', '');
     markSelection();
+    const source = page!.querySelector<HTMLAnchorElement>('[data-memos-source]')!;
+    source.href = originalUrl(id);
+    source.querySelector('span')!.textContent = 'Memos 原文';
     const path = discussionPath(id);
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href = new URL(path, siteUrl).href;
     const comments = commentTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -1188,6 +1185,9 @@ export function mountMemos() {
     detailStatus.hidden = true;
     if (detailSkeleton) detailSkeleton.hidden = true;
     mountComments(signal, comments);
+    // Only a confirmed public memo can contribute an id to the pageview URL.
+    mountAnalytics(signal, path);
+    hydrateUmamiStats(signal, row);
   }
 
   async function loadDetail() {
@@ -1223,6 +1223,7 @@ export function mountMemos() {
     listStatus.textContent = state.ids.size || state.token ? '' : '还没有公开动态。';
     listStatus.hidden = !listStatus.textContent;
     markSelection();
+    hydrateUmamiStats(signal, list);
   }
 
   async function loadList() {
@@ -1281,11 +1282,20 @@ export function mountMemos() {
   for (const row of list.querySelectorAll<HTMLElement>('[data-detail-only]')) {
     if (row.dataset.id !== selected) row.remove();
   }
+  list.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest('a, button')) return;
+    if (window.getSelection()?.toString()) return;
+    const entry = target.closest<HTMLElement>('.memo-entry:not([data-active])');
+    const link = entry?.querySelector<HTMLAnchorElement>('[data-memo-discussion]');
+    if (link) link.click();
+  }, { signal });
   window.addEventListener('scroll', maybeLoadMore, { passive: true, signal });
   window.addEventListener('resize', maybeLoadMore, { passive: true, signal });
   retry.addEventListener('click', loadDetail, { signal });
   markSelection();
   if (selected !== null) void loadDetail();
+  else mountAnalytics(signal);
   if (state.loaded) listReady();
   else if (selected === null) void loadList();
   requestAnimationFrame(maybeLoadMore);

@@ -16,7 +16,9 @@ async function read(path) {
 }
 
 const sitemap = await read('/sitemap.xml');
-const article = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname).find(path => path.startsWith('/posts/'));
+const article = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
+  .map(match => new URL(match[1]).pathname)
+  .find(path => path.startsWith('/posts/') && path !== '/posts/');
 assert.ok(article, 'Sitemap contains an article');
 const memos = await read('/src/scripts/memos.ts');
 const dependencies = new Set([...memos.matchAll(/["']([^"']+\/deps\/(?:micromark|micromark-extension-gfm)\.js\?v=[^"']+)["']/g)].map(match => match[1]));
@@ -39,9 +41,17 @@ try {
   const [status] = await once(child, 'exit');
   assert.equal(status, 0, 'External output build succeeded');
   const assets = join(output, '_astro');
-  const builtComments = (await readdir(assets)).find(file => /^comments\.[\w-]+\.js$/.test(file));
-  assert.ok(builtComments, 'The production build emitted the comment loader');
-  const loader = await readFile(join(assets, builtComments), 'utf8');
+  // Vite can bundle the comment loader together with other shared page features.
+  let loader;
+  for (const file of await readdir(assets)) {
+    if (!file.endsWith('.js')) continue;
+    const source = await readFile(join(assets, file), 'utf8');
+    if (source.includes('[data-comment-mount]')) {
+      loader = source;
+      break;
+    }
+  }
+  assert.ok(loader, 'The production build emitted the comment loader');
   const entry = loader.match(/\bimport\((["'`])\.\/(twikoo-client\.[\w-]+\.js)\1\)/)?.[2];
   assert.ok(entry, 'Production comments import the Twikoo module entry');
   const client = await readFile(join(assets, entry), 'utf8');

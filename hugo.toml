@@ -8,6 +8,7 @@
 #   params.author      作者信息
 #   params.hero        首页 Hero
 #   params.footer      页脚
+#   params.privacy     隐私声明与 Cookie 许可管理
 #   params.home        首页布局
 #   params.notice      公告栏
 #   params.social      社交图标
@@ -170,10 +171,16 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
       
     ]
 
+  # --- 隐私声明与 Cookie 许可管理（Astro，修改后重新构建）---
+  # false：隐藏声明和许可设置，访问统计、评论、离线阅读全部启用。
+  # true：显示声明和许可设置，按访客保存的选择启用各项服务，首次访问默认关闭可选服务。
+  [params.privacy]
+    enable = false
+
   # --- 页脚 ---
   [params.footer]
     since = 2024           # 版权起始年
-    runtimeSince = '2024-01-01'   # 站点运行倒计时起点（YYYY-MM-DD）
+    runtimeSince = '2024-03-24T14:45:00+08:00'   # 站点运行起点（北京时间）
     icp = ''
     # 页脚展示各服务当前 CDN（优先读响应头 Server，读不到时按 IP 归属 ASN 兜底）
     [params.footer.serverInfo]

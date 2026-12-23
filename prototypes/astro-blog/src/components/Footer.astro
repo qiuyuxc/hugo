@@ -1,8 +1,10 @@
 ---
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { privacyEnabled } from '../config/consent';
 import { siteParams } from '../config/hugo';
 import { siteServiceLinks } from '../config/navigation';
+import { parseRuntimeStart } from '../scripts/footer';
 
 const footer = siteParams.footer as { since?: number; runtimeSince?: string };
 const since = footer.since || 2024;
@@ -27,7 +29,7 @@ const buildDate = new Intl.DateTimeFormat('zh-CN', {
 }).format(now).replaceAll('/', '.');
 const buildLabel = commitHash ? `${commitHash} · ${buildDate}` : buildDate;
 
-const startMs = Date.parse(`${runtimeSince}T00:00:00+08:00`);
+const startMs = parseRuntimeStart(runtimeSince);
 const initialDays = Number.isFinite(startMs) ? Math.max(0, Math.floor((now.getTime() - startMs) / 86400000)) : 0;
 ---
 <footer class="site-footer shell" transition:name="site-footer" transition:animate="none">
@@ -36,8 +38,10 @@ const initialDays = Number.isFinite(startMs) ? Math.max(0, Math.floor((now.getTi
     <nav class="footer-meta" aria-label="页脚导航">
       <div class="footer-meta-group">
         {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
-        <button type="button" data-open-consent>Cookie 管理</button>
-        <a href="/privacy/">隐私声明</a>
+        {privacyEnabled && <>
+          <button type="button" data-open-consent>Cookie 管理</button>
+          <a href="/privacy/">隐私声明</a>
+        </>}
       </div>
     </nav>
   </div>

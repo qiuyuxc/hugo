@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
+import { parse } from 'smol-toml';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -158,6 +159,24 @@ export default defineConfig({
           pattern: '/_redirects', entrypoint: './src/endpoints/redirects.ts', prerender: true
         })
       }
+    },
+    {
+      name: 'privacy-settings',
+      hooks: {
+        'astro:config:setup': async ({ addWatchFile, injectRoute, updateConfig }) => {
+          const configFile = new URL('../../hugo.toml', import.meta.url);
+          addWatchFile(configFile);
+          const { params } = parse(await readFile(configFile, 'utf8'));
+          const enabled = params?.privacy?.enable === true;
+          // Expose just the boolean to client code so the TOML stays on the build host.
+          updateConfig({ vite: { define: { 'import.meta.env.KUKIE_PRIVACY_ENABLED': enabled } } });
+          if (enabled) {
+            for (const page of ['privacy', 'cookies']) {
+              injectRoute({ pattern: `/${page}`, entrypoint: `./src/endpoints/${page}.astro`, prerender: true });
+            }
+          }
+        },
+      },
     },
     deferExternalScripts(),
     pwaIntegration()

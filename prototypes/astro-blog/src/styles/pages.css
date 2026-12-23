@@ -1,5 +1,6 @@
 /* Auxiliary pages share the notebook's spacing and fine dividers. */
 .content-page { width: min(100%, var(--content-width)); margin: clamp(18px, 3vw, 30px) auto 0; padding: clamp(16px, 3.4vw, 32px); }
+.memos-page, [data-skeleton-view='memos'] { --content-width: 760px; }
 .content-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
 .content-title { font-size: var(--font-section-title); font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
 .page-message { margin: 6px 0 12px; color: var(--muted); }

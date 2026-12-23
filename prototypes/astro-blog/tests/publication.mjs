@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { parse } from 'smol-toml';
 
 const output = new URL('../../../public/', import.meta.url);
 const read = path => readFile(new URL(path, output), 'utf8');
@@ -23,7 +24,7 @@ const memoEntry = memosPage.match(/<template\b[^>]*data-memo-entry[^>]*>([\s\S]*
 assert.ok(memoEntry, 'The feed contains its own post template');
 assert.match(memoEntry, /class="prose memo-content"/);
 assert.match(memoEntry, /class="memo-attachments"/);
-assert.match(memoEntry, /<a\b[^>]*data-memo-discussion[^>]*>详情/);
+assert.match(memosPage, /<a\b[^>]*data-memo-discussion[^>]*aria-label="查看动态详情"/);
 assert.doesNotMatch(memosPage, /data-memos-load|加载更多/, 'The memo feed must load automatically instead of showing a load-more button');
 const memoAvatar = memosPage.match(/<img\b[^>]*class="memo-avatar"[^>]*>/)?.[0];
 assert.ok(memoAvatar);
@@ -47,6 +48,26 @@ assert.match(await read('robots.txt'), /Allow: \/[\s\S]*Sitemap: https:\/\/www\.
 
 const sitemap = await read('sitemap.xml');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
+const config = parse(await readFile(new URL('../../../hugo.toml', import.meta.url), 'utf8'));
+const privacyEnabled = config.params?.privacy?.enable === true;
+const footer = home.match(/<footer\b[^>]*class="site-footer\b[\s\S]*?<\/footer>/)?.[0];
+assert.ok(footer);
+assert.equal(footer.includes('data-open-consent'), privacyEnabled);
+assert.equal(footer.includes('href="/privacy/"'), privacyEnabled);
+assert.equal(home.includes('data-consent-banner'), privacyEnabled);
+assert.equal(home.includes('data-consent-dialog'), privacyEnabled);
+assert.equal(memosPage.includes('data-comment-consent'), privacyEnabled);
+for (const page of ['privacy', 'cookies']) {
+  assert.equal(existsSync(new URL(`${page}/index.html`, output)), privacyEnabled);
+  assert.equal(locations.some(url => url.pathname === `/${page}/`), privacyEnabled);
+}
+if (privacyEnabled) {
+  const statement = (await read('privacy/index.html')).match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  assert.ok(statement);
+  assert.match(statement, /href="\/cookies\/"/);
+  assert.doesNotMatch(statement, /data-open-consent|data-consent-summary|api-umami\.kukie\.cn/);
+  assert.match(await read('cookies/index.html'), /data-consent-summary/);
+}
 assert.ok(locations.some(url => url.pathname === '/memos/'));
 assert.ok(locations.length > 5, 'Sitemap contains actual article routes');
 for (const location of locations) {

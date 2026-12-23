@@ -5,11 +5,15 @@ import Icon from '../../components/Icon.astro';
 import Comments from '../../components/Comments.astro';
 import Sponsor from '../../components/Sponsor.astro';
 import AuthorAvatar from '../../components/AuthorAvatar.astro';
-import { getPosts, postUrl, dateLabel, readTime } from '../../lib/posts';
+import ArticleShare from '../../components/ArticleShare.astro';
+import UmamiStats from '../../components/UmamiStats.astro';
+import { getPosts, postUrl, dateLabel, readTime, wordCount } from '../../lib/posts';
 export async function getStaticPaths() {
   return (await getPosts()).map(post => ({ params: { id: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
+const words = wordCount(post).toLocaleString('zh-CN');
+const minutes = readTime(post);
 const { Content, headings } = await render(post);
 const sections = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
 const feedbackUrl = `/feedback/?${new URLSearchParams({ type: 'article', page: postUrl(post) })}`;
@@ -38,14 +42,31 @@ const relatedPosts = (await getPosts())
   <div class="reading-page">
   <div class="article-grid">
   <header class="article-header ui-card">
-    <a class="article-back" href="/posts/"><Icon name="back" size={16} /> 回到文章</a>
+    <div class="article-actions">
+      <a class="article-back" href="/posts/"><Icon name="back" size={16} /> 回到文章</a>
+      <button type="button" class="article-share-button subtle-link" aria-label="分享文章" aria-haspopup="dialog" aria-controls="article-share" hidden>
+        <Icon name="share" size={17} /> 分享
+      </button>
+    </div>
     <h1>{post.data.title}</h1>
     {post.data.description && <p class="article-description">{post.data.description}</p>}
-    <div class="article-byline post-meta">
-      <a href="/about/">Kukie</a>
-      <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
-      {post.data.categories[0] && <a href={'/posts/?category=' + encodeURIComponent(post.data.categories[0]) + '#notes'}>{post.data.categories[0]}</a>}
-      <span>{readTime(post)} 分钟阅读</span>
+    <div class="article-byline" data-umami-path={postUrl(post)}>
+      <div class="article-byline-primary">
+        <a class="article-byline-author" href="/about/">Kukie</a>
+        {post.data.categories[0] && <a class="meta-category" href={'/posts/?category=' + encodeURIComponent(post.data.categories[0]) + '#notes'}>{post.data.categories[0]}</a>}
+        <time class="meta-date" datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
+      </div>
+      <div class="article-byline-metrics">
+        <span class="meta-reading">
+          <span class="stat-item" title={`正文约 ${words} 字`}>
+            <Icon name="text" size={15} /> {words} 字
+          </span>
+          <span class="stat-item" title={`预计阅读时间 ${minutes} 分钟`}>
+            <Icon name="clock" size={15} /> {minutes} 分钟
+          </span>
+        </span>
+        <UmamiStats labels />
+      </div>
     </div>
   </header>
     <div class="article-column">
@@ -53,7 +74,12 @@ const relatedPosts = (await getPosts())
         {post.data.cover && <img class="article-cover" src={post.data.cover} alt={post.data.title} width="1364" height="768" />}
         <article class="prose" id="article-body"><Content /></article>
         <div class="article-end">
-          {post.data.tags.length > 0 && <div class="tag-cloud" aria-label="文章标签">{post.data.tags.map(tag => <a href={'/search/?q=' + encodeURIComponent(tag)}>#{tag}</a>)}</div>}
+          <div class="article-actions">
+            {post.data.tags.length > 0 && <div class="tag-cloud" aria-label="文章标签">{post.data.tags.map(tag => <a href={'/search/?q=' + encodeURIComponent(tag)}>#{tag}</a>)}</div>}
+            <button type="button" class="article-share-button subtle-link" aria-label="分享文章" aria-haspopup="dialog" aria-controls="article-share" hidden>
+              <Icon name="share" size={17} /> 分享
+            </button>
+          </div>
           <div class="article-end-links">
             <a class="subtle-link" href="/posts/">继续翻翻 <Icon name="arrow" size={16} /></a>
             <a class="text-link" href={feedbackUrl}><Icon name="message" size={16} /> 反馈本文问题</a>
@@ -91,4 +117,5 @@ const relatedPosts = (await getPosts())
     </aside>
   </div>
   </div>
+  <ArticleShare post={post} minutes={minutes} />
 </Base>

@@ -1,0 +1,152 @@
+---
+import Icon from './Icon.astro';
+import { siteTitle } from '../config/site';
+import { dateLabel, postUrl, type Post } from '../lib/posts';
+
+interface Props { post: Post; minutes: number; }
+const { post, minutes } = Astro.props;
+const { title, date, cover } = post.data;
+const url = new URL(postUrl(post), Astro.site).href;
+const qq = new URLSearchParams({ url, title });
+if (cover) qq.set('pics', new URL(cover, url).href);
+const tweet = new URLSearchParams({ text: title, url });
+---
+<dialog id="article-share" class="share-dialog" aria-labelledby="article-share-heading"
+  data-url={url} data-title={title} data-site={siteTitle}
+  data-byline={`${dateLabel(date)}  ·  ${minutes} 分钟阅读`}>
+  <div class="share-body">
+    <header>
+      <h2 id="article-share-heading">分享文章</h2>
+      <button class="icon-button" type="button" aria-label="关闭分享" autofocus><Icon name="close" size={20} /></button>
+    </header>
+    <div class="share-preview">
+      <p data-loading role="status">正在生成分享卡片…</p>
+      <img alt={`《${title}》分享卡片，扫码阅读原文`} hidden />
+      <p class="share-status" role="status" data-status></p>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="outline-button" data-copy-image hidden disabled><Icon name="copy" size={17} />复制图片</button>
+      <a class="solid-button" data-download data-astro-reload download={`kukie-${post.id.replaceAll('/', '-')}.png`} aria-disabled="true"><Icon name="download" size={18} />保存图片</a>
+    </div>
+    <div class="share-platforms">
+      <a class="qq" href={`https://connect.qq.com/widget/shareqq/index.html?${qq}`} title="发送给 QQ 好友或群组" target="_blank" rel="noopener noreferrer" data-no-jump>
+        <span><Icon name="qq" size={24} /></span>QQ
+      </a>
+      <a class="bilibili" href="https://t.bilibili.com/" aria-label="复制标题和链接，前往 B 站发动态" title="复制标题和链接，前往 B 站发动态" target="_blank" rel="noopener noreferrer" data-no-jump>
+        <span><Icon name="bilibili" size={23} /></span>B 站
+      </a>
+      <a class="twitter" href={`https://x.com/intent/tweet?${tweet}`} title="在 X（推特）上发布" target="_blank" rel="noopener noreferrer" data-no-jump>
+        <span><Icon name="x" size={21} /></span>推特
+      </a>
+      <button type="button" data-copy-link><span><Icon name="link" size={20} /></span>复制链接</button>
+      <button type="button" data-native-share hidden><span><Icon name="share" size={20} /></span>系统分享</button>
+    </div>
+    <textarea class="sr-only" data-manual-copy aria-label="手动复制分享内容" readonly hidden></textarea>
+  </div>
+</dialog>
+
+<script>
+  import { mountArticleShare } from '../scripts/article-share';
+  document.addEventListener('astro:page-load', mountArticleShare);
+</script>
+
+<style>
+  :global(html:has(#article-share[open])) { overflow: hidden; scrollbar-gutter: auto; }
+  .share-dialog {
+    width: min(452px, calc(100% - 28px));
+    max-width: none;
+    max-height: calc(100dvh - 28px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 80px rgb(0 0 0 / 22%);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .share-dialog::backdrop { background: rgb(15 20 30 / 42%); backdrop-filter: blur(5px); }
+  .share-body { display: grid; gap: 16px; padding: 14px 22px 22px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px -6px 0; }
+  h2 { font-weight: 600; font-size: 20px; }
+  .share-preview { position: relative; display: grid; justify-items: center; min-width: 0; }
+  .share-preview img {
+    max-height: max(260px, 100dvh - 270px);
+    width: auto;
+    min-width: 0;
+    border-radius: 14px;
+    outline: 1px solid rgb(30 45 70 / 8%);
+    outline-offset: -1px;
+  }
+  [data-loading] {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: min(45dvh, 420px);
+    border-radius: 14px;
+    color: var(--muted);
+    background: var(--neutral);
+    font-size: var(--font-control);
+  }
+  .share-status:not(:empty) {
+    position: absolute;
+    bottom: 16px;
+    max-width: 94%;
+    border-radius: 10px;
+    background: rgb(26 31 40 / 92%);
+    padding: 8px 15px;
+    color: white;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .share-actions { display: flex; gap: 12px; }
+  .share-actions > * { flex: 1; padding: 9px 4px; gap: 7px; }
+  .share-actions a[aria-disabled] { opacity: .4; pointer-events: none; }
+  .share-platforms { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0 -8px; }
+  .share-platforms > * {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 0;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .share-platforms span {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ink);
+    background: var(--neutral);
+    transition: transform .2s var(--ease);
+  }
+  .qq span { background: #e4f5ff; color: #087cbe; }
+  .bilibili span { background: #ffeaf2; color: #db4379; }
+  .twitter span { background: var(--ink); color: var(--surface); }
+  :global([data-theme='dark']) .qq span { background: #193449; color: #75caff; }
+  :global([data-theme='dark']) .bilibili span { background: #432532; color: #ff94b8; }
+  textarea:not(.sr-only) { width: 100%; resize: vertical; color: var(--ink); background: var(--neutral); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .share-dialog[open] { animation: share-in .22s var(--ease); }
+    .share-platforms > :hover span { transform: translateY(-2px); }
+  }
+  @keyframes share-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  @media (max-width: 480px) {
+    .share-body { gap: 14px; padding: 8px 14px 18px; }
+    h2 { margin-left: 3px; font-size: 18px; }
+    .share-platforms > * { font-size: 12px; }
+    .share-preview img { max-height: max(220px, 100dvh - 250px); }
+  }
+  @media (min-width: 540px) and (max-height: 540px) and (orientation: landscape) {
+    .share-dialog { width: min(720px, calc(100% - 28px)); }
+    .share-body { grid-template-columns: 1fr 1fr; align-items: center; gap: 14px 24px; padding: 14px 20px; }
+    .share-preview { grid-area: 1 / 1 / 4 / 2; }
+    .share-preview img { max-height: calc(100dvh - 60px); }
+    .share-platforms > * { font-size: 12px; }
+  }
+</style>

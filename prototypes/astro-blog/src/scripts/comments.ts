@@ -1,4 +1,4 @@
-import { consentChangeEvent, readOptionalConsent, saveConsent } from '../config/consent';
+import { consentChangeEvent, privacyEnabled, readOptionalConsent, saveConsent } from '../config/consent';
 
 let twikooStyle: HTMLStyleElement | null = null;
 
@@ -10,7 +10,6 @@ export function mountComments(signal: AbortSignal, section = document.querySelec
   const skeleton = commentsSection.querySelector<HTMLElement>('[data-comment-skeleton]');
   const retry = commentsSection.querySelector<HTMLButtonElement>('[data-retry-comments]')!;
   const gate = commentsSection.querySelector<HTMLElement>('[data-comment-consent]');
-  const enable = commentsSection.querySelector<HTMLButtonElement>('[data-enable-comments]');
   const envId = commentsSection.dataset.commentEnv ?? '';
   if (!envId) {
     if (gate) gate.hidden = true;
@@ -90,7 +89,7 @@ export function mountComments(signal: AbortSignal, section = document.querySelec
   }
 
   function startObserver() {
-    if (signal.aborted || observer || !readOptionalConsent().comments) return;
+    if (signal.aborted || observer || mount.childElementCount || !readOptionalConsent().comments) return;
     observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       stopObserver();
@@ -99,9 +98,11 @@ export function mountComments(signal: AbortSignal, section = document.querySelec
     observer.observe(commentsSection);
   }
 
-  enable?.addEventListener('click', () => {
-    saveConsent({ comments: true });
-  }, { signal });
+  if (privacyEnabled) {
+    commentsSection.querySelector('[data-enable-comments]')?.addEventListener('click', () => {
+      saveConsent({ comments: true });
+    }, { signal });
+  }
   retry.addEventListener('click', () => { void load(); }, { signal });
   document.addEventListener(consentChangeEvent, () => {
     if (signal.aborted || !commentsSection.isConnected) return;

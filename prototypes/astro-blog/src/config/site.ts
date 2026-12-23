@@ -1,3 +1,5 @@
+import { privacyEnabled } from './consent';
+
 export const siteUrl = 'https://www.kukie.cn/';
 export const siteTitle = 'Kukie 的个人笔记';
 export const siteTagline = '写 Cloudflare、CDN、网络实践，也收集生活里的小小发现。';
@@ -19,7 +21,10 @@ export const authorUrl = 'https://www.kukie.cn/about/';
 export const twitterHandle = '@type279222';
 export const themeColors = { light: '#f2f5f8', dark: '#0e0e0e' };
 export const isPublished = import.meta.env.PUBLIC_SITE_RELEASE === '1';
-export const indexPages = ['/', '/posts/', '/archives/', '/categories/', '/memos/', '/links/', '/about/', '/status/', '/privacy/', '/cookies/'];
+export const indexPages = [
+  '/', '/posts/', '/archives/', '/categories/', '/memos/', '/links/', '/about/', '/status/',
+  ...(privacyEnabled ? ['/privacy/', '/cookies/'] : []),
+];
 
 /** Theme preference values stored in `localStorage` under `themeStorageKey`. */
 export const themeStorageKey = 'kukie-theme';

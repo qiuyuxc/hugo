@@ -1,8 +1,10 @@
 import {
   clearCommentStorage,
+  clearTemporaryConsent,
   consentChangeEvent,
   consentStorageKey,
-  parseConsent,
+  optionalConsentOff,
+  optionalConsentOn,
   readConsent,
   readOptionalConsent,
   saveConsent,
@@ -10,40 +12,43 @@ import {
 } from '../config/consent';
 
 function summaryText(consent: ReturnType<typeof readConsent>) {
-  if (!consent) return '尚未保存许可选择。';
-  return `必要存储已开启 · 评论${consent.comments ? '已允许' : '未允许'} · 离线阅读${consent.offline ? '已允许' : '未允许'}。`;
-}
-
-function isCookiePage() {
-  return location.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') === '/cookies';
+  if (!consent) return '尚未保存选择，当前仅使用必要存储。';
+  const enabled = [];
+  if (consent.analytics) enabled.push('访问统计');
+  if (consent.comments) enabled.push('评论');
+  if (consent.offline) enabled.push('离线阅读');
+  return enabled.length ? `当前已开启${enabled.join('、')}。` : '当前仅使用必要存储。';
 }
 
 export function mountCookieConsent(signal: AbortSignal) {
   const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
   const dialog = document.querySelector<HTMLDialogElement>('[data-consent-dialog]');
   const form = dialog?.querySelector<HTMLFormElement>('[data-consent-form]');
+  const analyticsInput = dialog?.querySelector<HTMLInputElement>('[data-consent-analytics]');
   const commentsInput = dialog?.querySelector<HTMLInputElement>('[data-consent-comments]');
   const offlineInput = dialog?.querySelector<HTMLInputElement>('[data-consent-offline]');
   const moreLink = dialog?.querySelector<HTMLAnchorElement>('[data-consent-more]');
+  const summary = document.querySelector<HTMLElement>('[data-consent-summary]');
+  const isPolicyPage = Boolean(document.querySelector('.privacy-page, .cookie-page'));
 
   function syncSummary() {
+    if (!summary) return;
     const consent = readConsent();
-    document.querySelectorAll<HTMLElement>('[data-consent-summary]').forEach(element => {
-      element.textContent = summaryText(consent);
-      element.dataset.consentState = !consent ? 'unset' : consent.comments || consent.offline ? 'optional' : 'necessary';
-    });
+    summary.textContent = summaryText(consent);
+    summary.dataset.consentState = !consent ? 'unset' : consent.analytics || consent.comments || consent.offline ? 'optional' : 'necessary';
   }
 
   function syncBanner() {
     if (!banner) return;
-    banner.hidden = isCookiePage() || Boolean(readConsent()) || Boolean(dialog?.open);
+    banner.hidden = isPolicyPage || Boolean(readConsent() || dialog?.open);
   }
 
   function syncDialog() {
     const choice = readOptionalConsent();
+    if (analyticsInput) analyticsInput.checked = choice.analytics;
     if (commentsInput) commentsInput.checked = choice.comments;
     if (offlineInput) offlineInput.checked = choice.offline;
-    if (moreLink) moreLink.hidden = isCookiePage();
+    if (moreLink) moreLink.hidden = Boolean(document.querySelector('.cookie-page'));
   }
 
   function closeDialog() {
@@ -64,6 +69,7 @@ export function mountCookieConsent(signal: AbortSignal) {
     if (!dialog.open) {
       document.dispatchEvent(new Event('kukie:consent-dialog-open'));
       dialog.showModal();
+      dialog.querySelector('.consent-dialog-content')?.scrollTo(0, 0);
       document.documentElement.classList.add('consent-dialog-open');
     }
   }
@@ -81,6 +87,7 @@ export function mountCookieConsent(signal: AbortSignal) {
     form?.addEventListener('submit', event => {
       event.preventDefault();
       commit({
+        analytics: Boolean(analyticsInput?.checked),
         comments: Boolean(commentsInput?.checked),
         offline: Boolean(offlineInput?.checked),
       });
@@ -98,12 +105,12 @@ export function mountCookieConsent(signal: AbortSignal) {
     }
     if (target.closest('[data-consent-necessary]')) {
       event.preventDefault();
-      commit({ comments: false, offline: false });
+      commit(optionalConsentOff);
       return;
     }
     if (target.closest('[data-consent-all]')) {
       event.preventDefault();
-      commit({ comments: true, offline: true });
+      commit(optionalConsentOn);
     }
   }, { signal });
 
@@ -118,10 +125,10 @@ export function mountCookieConsent(signal: AbortSignal) {
 
   window.addEventListener('storage', event => {
     if (event.key !== consentStorageKey && event.key !== null) return;
-    const consent = parseConsent(event.newValue);
+    clearTemporaryConsent();
+    const consent = readConsent();
     if (!consent?.comments) clearCommentStorage();
-    syncBanner();
-    syncSummary();
+    if (dialog?.open) syncDialog();
     document.dispatchEvent(new CustomEvent(consentChangeEvent, { detail: consent }));
   }, { signal });
 

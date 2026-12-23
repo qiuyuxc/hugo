@@ -14,6 +14,7 @@
     "test:scroll": "node tests/scroll.mjs",
     "test:header": "node tests/header.mjs",
     "test:memos": "node --test tests/memos.mjs",
+    "test:umami": "node --test tests/umami.mjs",
     "test:build-preview": "node tests/build-preview.mjs",
     "test:publication": "node tests/publication.mjs",
     "test:feedback": "node --test tests/feedback.mjs",
@@ -30,7 +31,8 @@
     "micromark-extension-gfm": "3.0.0",
     "pako": "2.1.0",
     "smol-toml": "1.6.0",
-    "twikoo": "2.0.20"
+    "twikoo": "2.0.20",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

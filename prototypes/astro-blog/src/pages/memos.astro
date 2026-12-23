@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import UmamiStats from '../components/UmamiStats.astro';
 import Button from '../components/ui/Button.astro';
 import Comments from '../components/Comments.astro';
 import { memosProfile, memoUsername } from '../lib/memos';
@@ -8,9 +9,10 @@ import { memosProfile, memoUsername } from '../lib/memos';
 <Base title="动态" active="动态" description="Kukie 在 Memos 上发布的公开动态。">
   <div class="content-page memos-page" data-memos-page>
     <h1 class="sr-only">动态</h1>
-    <div class="memo-tools">
+    <div class="section-heading memo-tools">
+      <h2>动态</h2>
       <a class="subtle-link memo-back" href="/memos/" data-memos-back><Icon name="back" size={15} /> 全部动态</a>
-      <a class="subtle-link memo-source" href={memosProfile} data-memos-source target="_blank" rel="noreferrer">Memos 原站 <Icon name="diagonal" size={12} /></a>
+      <a class="subtle-link memo-source" href={memosProfile} data-memos-source target="_blank" rel="noreferrer"><span>Memos 原站</span> <Icon name="diagonal" size={14} /></a>
     </div>
     <noscript><p class="page-message">启用 JavaScript 即可在本站阅读和评论，也可以打开 Memos 原站。</p></noscript>
     <div class="memo-layout">
@@ -57,9 +59,18 @@ import { memosProfile, memoUsername } from '../lib/memos';
     <template data-memo-entry>
       <li class="memo-entry">
         <article class="memo-post">
-          <header class="memo-post-heading">
-            <a class="subtle-link memo-open" data-memo-discussion aria-controls="memo-detail">详情 <Icon name="arrow" size={14} /></a>
-            <a class="subtle-link memo-original" data-memo-original target="_blank" rel="noreferrer">原文 <Icon name="diagonal" size={12} /></a>
+          <header class="memo-byline">
+            <span class="memo-portrait" aria-hidden="true">
+              {memoUsername[0].toUpperCase()}
+              <img class="memo-avatar" alt="" width="40" height="40" decoding="async" hidden />
+            </span>
+            <div class="memo-who">
+              <strong data-memo-author>{memoUsername}</strong>
+              <div class="memo-meta" data-memo-meta>
+                <a class="memo-time-link" data-memo-discussion aria-controls="memo-detail" aria-label="查看动态详情"><time></time></a>
+                <UmamiStats labels />
+              </div>
+            </div>
           </header>
           <div class="memo-preview">
             <div class="memo-summary" hidden></div>
@@ -74,12 +85,6 @@ import { memosProfile, memoUsername } from '../lib/memos';
         </article>
       </li>
     </template>
-    <template data-memo-byline>
-      <span class="memo-byline">
-        <img class="memo-avatar" alt={`${memoUsername} 的头像`} width="36" height="36" decoding="async" hidden />
-        <span class="memo-who"><strong data-memo-author>{memoUsername}</strong><time></time></span>
-      </span>
-    </template>
     <template data-memo-comments><Comments title="评论" compact /></template>
   </div>
 </Base>
@@ -90,33 +95,60 @@ import { memosProfile, memoUsername } from '../lib/memos';
 </script>
 
 <style>
-  .memo-tools { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
-  .memo-source { margin-inline-start: auto; min-height: 28px; gap: 3px; font-size: var(--font-caption); font-weight: 400; }
+  .memos-page {
+    --avatar-size: 40px;
+    --avatar-gap: 12px;
+    padding-block: 18px;
+  }
+  .memo-tools { margin-bottom: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .memo-tools h2 { line-height: 1.4; }
+  .memo-tools a { min-height: 36px; }
+  .memo-source { margin-inline-start: auto; gap: 4px; font-size: var(--font-caption); font-weight: 400; }
   .memo-list, .memo-attachments { margin: 0; padding: 0; list-style: none; }
   .memo-feed, .memo-detail { min-width: 0; }
-  .memo-content { max-width: 78ch; color: var(--ink); }
-  .memo-entry { padding-block: 18px; border-top: 1px solid var(--line); }
-  .memo-post-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
-  .memo-byline { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .memo-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-  .memo-who { display: grid; min-width: 0; }
+  .memo-content { color: var(--ink); }
+  .memo-entry { position: relative; padding-block: 16px; }
+  .memo-byline, .memo-skeleton-head { display: flex; align-items: center; gap: var(--avatar-gap); }
+  .memo-portrait, .memo-skeleton-avatar {
+    flex: none;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: 50%;
+  }
+  .memo-portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--neutral);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .memo-avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .memo-who, .memo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    gap: 2px 14px;
+    line-height: 1.5;
+  }
   .memo-who strong { color: var(--ink); font-size: var(--font-control); font-weight: 600; overflow-wrap: anywhere; }
-  .memo-who time, .memo-open, .memo-original { color: var(--muted); font-size: var(--font-caption); }
-  .memo-who time { font-variant-numeric: tabular-nums; }
-  .memo-original, .memo-back { display: none; }
+  .memo-meta { color: var(--muted); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
+  .memo-time-link { white-space: nowrap; }
+  .memo-time-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .memo-entry:not([data-active]) .memo-post { cursor: pointer; }
+  .memo-back { display: none; }
   .memos-page[data-selected] .memo-back { display: inline-flex; }
+  .memos-page[data-selected] .memo-tools h2,
   .memos-page[data-selected] .memo-entry:not([data-active]),
   .memos-page[data-selected]:not([data-detail-ready]) .memo-entry,
   .memos-page[data-selected] :is([data-memos-status], [data-memos-skeleton]) { display: none; }
   .memo-skeletons { display: grid; }
-  .memo-skeleton { display: grid; gap: 10px; padding-block: 18px; border-top: 1px solid var(--line); }
-  .memo-skeleton-head { display: flex; align-items: center; gap: 10px; }
-  .memo-skeleton-avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+  .memo-skeleton { display: grid; gap: 10px; padding-block: 16px; }
   .memo-skeleton-meta { display: grid; gap: 6px; width: 160px; }
   .memo-skeleton-time { width: 96px; height: 10px; }
-  .memo-entry[data-active] .memo-open { display: none; }
-  .memo-entry[data-active] .memo-original { display: inline-flex; }
-  .memo-summary { max-width: 66ch; color: var(--ink); line-height: 1.7; overflow-wrap: anywhere; }
+  .memo-summary { color: var(--ink); line-height: 1.7; overflow-wrap: anywhere; }
   .memo-summary :global(p) { margin: 0; }
   .memo-summary :global(a) { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
   .memo-summary :global(a:hover) { text-decoration-color: var(--accent); }
@@ -213,12 +245,26 @@ import { memosProfile, memoUsername } from '../lib/memos';
   :global(.memo-lightbox-count) { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); color: rgb(255 255 255 / 72%); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
   :global(.memo-lightbox[data-single]) :global(.memo-lightbox-nav),
   :global(.memo-lightbox[data-single]) :global(.memo-lightbox-count) { display: none; }
-  @media (max-width: 800px) {
-    .memo-entry { padding-block: 12px; }
-    .memo-post-heading { margin-bottom: 8px; }
-    .memo-cover { margin-top: 8px; border-radius: 12px; }
+  @media (min-width: 601px) {
+    .memo-meta :global(.stat-cluster) { padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+    .memo-preview, .memo-content, .memo-attachments { margin-inline-start: calc(var(--avatar-size) + var(--avatar-gap)); }
+    .memo-entry:not(:last-child, [data-active])::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(var(--avatar-size) / 2);
+      inset-block: calc(var(--avatar-size) + 24px) -8px;
+      width: 1px;
+      background: var(--line);
+      pointer-events: none;
+    }
   }
   @media (max-width: 600px) {
+    .memos-page { --avatar-size: 36px; --avatar-gap: 10px; padding-block: 12px; }
+    .memo-tools { padding-bottom: 8px; }
+    .memo-entry + .memo-entry:not([data-active]), .memo-skeleton + .memo-skeleton { border-top: 1px solid var(--line); }
+    .memo-byline { margin-bottom: 9px; }
+    .memo-who { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .memo-cover { margin-top: 8px; border-radius: 12px; }
     .memos-page :global(.memo-reference) { gap: 10px; padding: 10px 12px; }
     .memos-page :global(.memo-reference.has-image) { grid-template-columns: minmax(0, 1fr) 56px; }
     .memos-page :global(.memo-reference-media) { width: 56px; height: 56px; border-radius: 9px; }

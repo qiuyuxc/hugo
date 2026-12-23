@@ -11,6 +11,8 @@
   align-items: center;
   gap: 14px 22px;
   width: min(calc(100% - 40px), 860px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
   padding: 15px 18px;
   border-radius: 18px;
   background: var(--surface);
@@ -94,7 +96,7 @@
   --consent-text: 14px;
   --consent-small: 13px;
   --consent-control: 14px;
-  width: min(calc(100% - 32px), 500px);
+  width: min(calc(100% - 32px), 520px);
   max-width: none;
   max-height: calc(100dvh - 32px);
   padding: 0;
@@ -103,8 +105,7 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 24px 70px -24px rgb(15 23 42 / 40%), 0 4px 14px rgb(15 23 42 / 8%);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
 }
 :root[data-theme='dark'] .consent-dialog {
   box-shadow: 0 24px 70px -24px rgb(0 0 0 / 74%), 0 4px 14px rgb(0 0 0 / 36%);
@@ -112,7 +113,7 @@
 .consent-dialog::backdrop { background: rgb(15 23 39 / 42%); }
 .consent-dialog[open] { animation: consent-dialog-in 240ms var(--ease) both; }
 .consent-dialog[open]::backdrop { animation: consent-backdrop-in 200ms ease-out both; }
-.consent-dialog-open { overflow: hidden; }
+.consent-dialog-open { overflow: hidden; scrollbar-gutter: auto; }
 @keyframes consent-dialog-in {
   from { opacity: 0; transform: translateY(10px) scale(.97); }
   to { opacity: 1; transform: none; }
@@ -123,24 +124,18 @@
 }
 .consent-dialog-form {
   display: grid;
-  gap: 14px;
-  padding: 20px 20px 18px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: inherit;
+  padding: 20px 0 16px;
 }
 .consent-dialog-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.consent-dialog-kicker {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 550;
-  letter-spacing: .08em;
-  line-height: 1.4;
+  padding: 0 22px 6px;
 }
 .consent-dialog-header h2 {
-  margin-top: 2px;
   font-size: var(--consent-title);
   font-weight: 650;
   letter-spacing: -.02em;
@@ -149,15 +144,21 @@
 .consent-dialog-close {
   width: 36px;
   height: 36px;
-  margin: -6px -6px 0 0;
+  margin: 0 -6px 0 0;
   border-radius: 10px;
 }
+.consent-dialog-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 22px 14px;
+}
 .consent-dialog-intro {
+  margin-bottom: 4px;
   color: var(--muted);
   font-size: var(--consent-text);
   line-height: 1.65;
 }
-.consent-options { display: grid; }
 .consent-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -196,16 +197,19 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  margin-top: 1px;
+  min-height: 44px;
+  margin: -7px 0;
   cursor: pointer;
 }
 .consent-switch input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   margin: 0;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
 }
 .consent-switch-track {
   position: relative;
@@ -254,6 +258,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 14px;
+  margin: 0 22px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
@@ -365,9 +370,9 @@
     border-radius: 18px;
   }
   .consent-dialog-form {
-    gap: 12px;
-    padding: 16px 14px 14px;
+    padding: 12px 0 14px;
   }
+  .consent-dialog-header, .consent-dialog-content { padding-inline: 16px; }
   .consent-dialog-close {
     width: 34px;
     height: 34px;
@@ -388,20 +393,19 @@
     transform: translateX(17px);
   }
   .consent-dialog-footer {
-    align-items: stretch;
-    justify-content: flex-start;
+    margin-inline: 16px;
+    padding-top: 12px;
+    gap: 6px;
   }
   .consent-dialog-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    width: 100%;
-    margin-left: 0;
+    flex: 1;
+    max-width: 240px;
+    gap: 6px;
   }
-  .consent-dialog-more {
-    order: 2;
-    justify-content: center;
-    width: 100%;
-  }
+  .consent-dialog-more { gap: 3px; }
+  .consent-dialog-actions:only-child, [hidden] + .consent-dialog-actions { max-width: none; }
   .consent-dialog-footer .consent-action { min-height: 42px; }
   .comments-consent {
     display: grid;
@@ -428,6 +432,13 @@
     font-size: 13px;
   }
   .consent-summary { font-size: 13px; }
+}
+
+@media (max-height: 480px) {
+  .consent-dialog-form { padding-block: 6px 9px; }
+  .consent-dialog-header { padding-bottom: 4px; }
+  .consent-dialog-header h2 { font-size: 18px; }
+  .consent-dialog-footer { padding-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

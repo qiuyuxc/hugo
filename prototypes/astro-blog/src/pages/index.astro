@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import AuthorAvatar from '../components/AuthorAvatar.astro';
 import Icon from '../components/Icon.astro';
+import UmamiStats from '../components/UmamiStats.astro';
 import { siteTitle } from '../config/site';
-import { getPosts, postUrl, dateLabel, readTime } from '../lib/posts';
+import { getPosts, postUrl, dateLabel, readTime, wordCountLabel } from '../lib/posts';
 
 const posts = await getPosts();
 const featuredPosts = posts.filter(post => post.data.featured);
@@ -97,14 +98,20 @@ const nextSectionLabel = featuredPosts.length > 0 ? '下滑查看精选文章' :
                       <img src={post.data.cover} alt={`${post.data.title} 封面图`} width="800" height="450" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
                     </div>
                   )}
-                  <div class="gallery-slide-body">
-                    <div class="post-meta gallery-slide-meta">
-                      <span>{post.data.categories[0] ?? '随记'}</span>
-                      <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
-                      <span>{readTime(post)} 分钟阅读</span>
+                  <div class="gallery-slide-body" data-umami-path={postUrl(post)}>
+                    <div class="card-meta-top">
+                      <span class="meta-category">{post.data.categories[0] ?? '随记'}</span>
+                      <time class="meta-date" datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
                     </div>
                     <h3>{post.data.title}</h3>
                     {post.data.description && <p class="gallery-slide-excerpt">{post.data.description}</p>}
+                    <div class="card-meta-foot">
+                      <span class="meta-reading">
+                        <span>{wordCountLabel(post)}</span>
+                        <span>{readTime(post)} 分钟</span>
+                      </span>
+                      <UmamiStats />
+                    </div>
                   </div>
                 </a>
               </article>
@@ -151,17 +158,18 @@ const nextSectionLabel = featuredPosts.length > 0 ? '下滑查看精选文章' :
                     <img src={post.data.cover} alt={`${post.data.title} 封面图`} width="640" height="360" loading="lazy" decoding="async" />
                   </div>
                 )}
-                <div class="recent-item-body">
+                <div class="recent-item-body" data-umami-path={postUrl(post)}>
                   <div class="recent-item-top">
                     <span class="recent-badge recent-badge-post">文章</span>
-                    <div class="post-meta recent-item-meta">
-                      <span>{post.data.categories[0] ?? '随记'}</span>
-                      <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
-                      <span>{readTime(post)} 分钟阅读</span>
-                    </div>
+                    <span class="meta-category">{post.data.categories[0] ?? '随记'}</span>
+                    <time class="meta-date recent-item-date" datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
                   </div>
                   <h3>{post.data.title}</h3>
                   {post.data.description && <p class="recent-item-excerpt">{post.data.description}</p>}
+                  <div class="card-meta-foot">
+                    <span class="meta-reading">{wordCountLabel(post)}</span>
+                    <UmamiStats />
+                  </div>
                 </div>
               </a>
             </article>
@@ -174,14 +182,13 @@ const nextSectionLabel = featuredPosts.length > 0 ? '下滑查看精选文章' :
               <div class="recent-item-media" data-memo-media hidden>
                 <img alt="动态配图" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-memo-image />
               </div>
-              <div class="recent-item-body">
+              <div class="recent-item-body" data-memo-meta>
                 <div class="recent-item-top">
                   <span class="recent-badge recent-badge-memo">动态</span>
-                  <div class="post-meta recent-item-meta">
-                    <time data-memo-date></time>
-                  </div>
+                  <time class="meta-date recent-item-date" data-memo-date></time>
                 </div>
                 <p class="recent-memo-text" data-memo-text></p>
+                <UmamiStats />
               </div>
             </a>
           </article>

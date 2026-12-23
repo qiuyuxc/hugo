@@ -16,6 +16,7 @@ import CookieConsent from '../components/CookieConsent.astro';
 import Footer from '../components/Footer.astro';
 import ScrollRestoration from '../components/ScrollRestoration.astro';
 import PageLoader from '../components/PageLoader.astro';
+import { privacyEnabled } from '../config/consent';
 import {
   authorName, authorUrl, defaultOgImage, isPublished, ogImageMeta,
   siteDescription, siteKeywords, siteTitle, siteTagline, siteUrl, themeColors, themeModes, themeStorageKey, twitterHandle,
@@ -162,7 +163,7 @@ const structuredData = ogType === 'article' ? {
     <Footer />
     </div>
     <Announcement />
-    <CookieConsent />
+    {privacyEnabled && <CookieConsent />}
     <PageLoader />
     <script>
       import '../scripts/runtime';

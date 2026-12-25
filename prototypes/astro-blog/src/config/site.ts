@@ -22,7 +22,7 @@ export const twitterHandle = '@type279222';
 export const themeColors = { light: '#f2f5f8', dark: '#0e0e0e' };
 export const isPublished = import.meta.env.PUBLIC_SITE_RELEASE === '1';
 export const indexPages = [
-  '/', '/posts/', '/archives/', '/categories/', '/memos/', '/links/', '/about/', '/status/',
+  '/', '/posts/', '/archives/', '/categories/', '/memos/', '/links/', '/about/', '/status/', '/app/',
   ...(privacyEnabled ? ['/privacy/', '/cookies/'] : []),
 ];
 

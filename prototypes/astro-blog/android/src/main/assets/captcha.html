@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  /* The Android dialog already dims the comment thread. */
+  body #aliyunCaptcha-mask { background: transparent !important; }
+  body #aliyunCaptcha-window-popup {
+    top: 50% !important;
+    border-radius: 18px;
+    font-family: sans-serif;
+    color: #292e35;
+  }
+  body #aliyunCaptcha-title { color: inherit; font-weight: 600; }
+  body #aliyunCaptcha-btn-close { padding: 11px; margin: -11px; color: #626b76; }
+  body #aliyunCaptcha-sliding-body #aliyunCaptcha-sliding-text-box #aliyunCaptcha-sliding-text {
+    color: #535f6c;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+  body #aliyunCaptcha-sliding-body.verified #aliyunCaptcha-sliding-text { color: #009431; }
+  body #aliyunCaptcha-sliding-body.fail #aliyunCaptcha-sliding-text { color: #e00000; }
+  .dark #aliyunCaptcha-window-popup { color: #f2f2ef; background-color: #1d1d1d; }
+  .dark #aliyunCaptcha-sliding-body { background-color: #2b2d28; }
+  .dark #aliyunCaptcha-btn-close,
+  .dark #aliyunCaptcha-sliding-body #aliyunCaptcha-sliding-text-box #aliyunCaptcha-sliding-text { color: #f2f2ef; }
+</style>
+<div id="challenge"></div><button id="trigger" hidden></button>
+<script>
+window.addEventListener('message', event => {
+  const port = event.ports[0];
+  const config = JSON.parse(event.data);
+  document.body.classList.toggle('dark', config.dark);
+  let finished = false;
+  const ready = new MutationObserver(() => {
+    if (document.getElementById('aliyunCaptcha-window-popup')?.offsetHeight) {
+      ready.disconnect();
+      port.postMessage('ready');
+    }
+  });
+  ready.observe(document.body, { childList: true, subtree: true, attributes: true });
+  function finish(message) {
+    if (finished) return;
+    finished = true;
+    ready.disconnect();
+    port.postMessage(message);
+  }
+  const fail = () => finish('error');
+  document.addEventListener('click', event => {
+    if (event.target.id === 'aliyunCaptcha-mask') finish('close');
+  }, true);
+  window.AliyunCaptchaConfig = { region: config.region, prefix: config.prefix };
+  const sdk = document.createElement('script');
+  sdk.src = 'https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js';
+  sdk.onerror = fail;
+  sdk.onload = async () => {
+    try {
+      await window.initAliyunCaptcha({
+        SceneId: config.scene,
+        ...(config.encrypted ? { EncryptedSceneId: config.encrypted } : {}),
+        mode: 'popup', element: '#challenge', button: '#trigger', language: 'cn',
+        rem: Math.min(1, (window.innerWidth - 16) / 340, (window.innerHeight - 16) / 348),
+        success: value => typeof value === 'string' && value.trim() ? finish('success:' + value) : fail(),
+        onError: fail,
+        onClose: reason => { if (reason === 'userDismiss') finish('close'); },
+        getInstance(instance) {
+          requestAnimationFrame(async () => {
+            try {
+              instance.show();
+              await instance.startTracelessVerification?.();
+            } catch { fail(); }
+          });
+        }
+      });
+    } catch { fail(); }
+  };
+  document.head.appendChild(sdk);
+}, { once: true });
+</script>
+</html>

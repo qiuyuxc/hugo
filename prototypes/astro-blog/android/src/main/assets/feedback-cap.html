@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; font-family: sans-serif; }
+  main { background: white; color: #292e35; border-radius: 20px; padding: 20px 16px 6px; }
+  header { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  button { display: block; margin: 4px auto 0; padding: 0 32px; height: 44px; border: 0; background: none; font-size: 14px; color: inherit; }
+  .dark { background: #1d1d1d; color: #f2f2ef; --cap-background: #2b2d28; --cap-color: #f2f2ef; --cap-spinner-color: #a8ccec; }
+  cap-widget { --cap-widget-width: min(260px, 100vw - 52px); }
+</style>
+<main hidden>
+  <header>人机验证</header>
+  <button type="button">取消</button>
+</main>
+<script>
+  window.addEventListener('message', event => {
+    const port = event.ports[0];
+    const config = JSON.parse(event.data);
+    const panel = document.querySelector('main');
+    const cancel = document.querySelector('button');
+    const fail = () => port.postMessage('error');
+    panel.classList.toggle('dark', config.dark);
+    cancel.onclick = () => port.postMessage('close');
+    window.CAP_ISOLATE = true;
+    window.CAP_CUSTOM_WASM_URL = new URL('cap_wasm_bg.wasm', config.widgetURL).href;
+    window.CAP_CUSTOM_HASHWX_URL = new URL('hashwx.wasm', config.widgetURL).href;
+    const script = document.createElement('script');
+    script.src = config.widgetURL;
+    script.onerror = fail;
+    script.onload = () => {
+      if (!customElements.get('cap-widget')) return fail();
+      const widget = document.createElement('cap-widget');
+      widget.setAttribute('data-cap-api-endpoint', config.endpoint);
+      widget.setAttribute('data-cap-lang', 'zh-cn');
+      widget.addEventListener('error', fail);
+      widget.addEventListener('solve', event => {
+        const token = event.detail?.token || widget.token;
+        if (typeof token === 'string' && token.trim()) port.postMessage('success:' + token);
+        else fail();
+      });
+      panel.insertBefore(widget, cancel);
+      panel.hidden = false;
+      port.postMessage('ready');
+    };
+    document.head.append(script);
+  }, { once: true });
+</script>
+</html>

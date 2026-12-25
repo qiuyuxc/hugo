@@ -691,11 +691,20 @@ a.meta-category:hover { background: var(--neutral-hover); }
 .post-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); }
 .post-cover:hover img { transform: scale(1.04); }
 .list-end { padding: 10px 0; color: var(--muted); font-size: var(--font-caption); }
-.site-footer { display: grid; gap: 4px; padding: 14px 0 20px; margin-top: 42px; border-top: 1px solid var(--line); color: var(--muted); }
+.site-footer {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 24px;
+  padding: 14px 0 20px;
+  margin-top: 42px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
 .footer-signature { display: flex; align-items: baseline; gap: 10px; font-size: var(--font-caption); }
 .footer-brand { color: var(--ink); font-size: var(--font-card-title); font-weight: 600; letter-spacing: -1px; }
-.footer-meta { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 2px 20px; font-size: var(--font-caption); }
-.footer-meta-group { display: flex; align-items: center; flex-wrap: wrap; gap: 0 13px; }
+.footer-meta, .footer-meta-group { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 16px; }
+.footer-meta { font-size: var(--font-caption); }
 .footer-meta :is(a, button) { display: inline-flex; align-items: center; min-height: 32px; }
 .footer-meta button { padding: 0; }
 .footer-meta :is(a, button):hover { color: var(--ink); }
@@ -726,8 +735,8 @@ a.meta-category:hover { background: var(--neutral-hover); }
   .gallery-slide-has-cover .gallery-slide-link { grid-template-columns: minmax(0, 1fr); }
   .gallery-slide-media { width: 100%; height: 120px; min-height: 0; }
   .gallery-slide-link { min-height: 0; }
-  .site-footer { gap: 3px; }
-  .footer-meta { justify-content: flex-start; gap: 2px 18px; }
+  .site-footer { gap: 3px 18px; }
+  .footer-meta, .footer-meta-group { column-gap: 13px; }
 }
 @media (max-width: 600px) {
   .shell { width: calc(100% - 32px); }
@@ -792,10 +801,9 @@ a.meta-category:hover { background: var(--neutral-hover); }
   .post-excerpt { margin-top: 5px; line-height: 1.55; -webkit-line-clamp: 2; }
   .meta-category { min-height: 19px; padding: 0 6px; font-size: 11px; }
   .post-cover { min-height: 72px; border-radius: 9px; }
-  .site-footer { gap: 2px; padding: 12px 0 16px; margin-top: 28px; }
+  .site-footer { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0 16px; margin-top: 28px; }
   .footer-signature { gap: 8px; }
-  .footer-meta { gap: 2px 14px; }
-  .footer-meta-group { gap: 0 11px; }
+  .footer-meta, .footer-meta-group { column-gap: 11px; }
   .footer-build { font-size: 11px; }
   .footer-uptime { font-size: 11.5px; }
 }

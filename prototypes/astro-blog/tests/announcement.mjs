@@ -125,9 +125,14 @@ try {
   await fresh();
   await opened();
   assert.match(await evaluate('document.querySelector(".announcement-actions label").textContent'), /这则公告不再提醒/);
-  await dismiss(true);
+  await evaluate('document.querySelector("#announcement-remember").checked = true');
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await until('!document.querySelector("#announcement-dialog").open', 'Escape closes the notice');
+  assert.equal(await evaluate('document.documentElement.classList.contains("announcement-open")'), false);
   const remembered = await stored();
   assert.ok(remembered);
+  checks.push('Escape saves the selected preference and unlocks scrolling');
   await fresh();
   assert.equal(await isOpen(), false);
   const future = Date.now() + 3 * 86400000;

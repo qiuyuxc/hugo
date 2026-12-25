@@ -453,6 +453,13 @@ enableRobotsTXT = true     # 生成 robots.txt（模板在 themes/aiovtue/layout
     endpoint = 'https://cloud.kukie.cn/d/M/notice.json?sign=OsjEhKhHOJ-NK8x6_csPGOQYdL5dfWCXcbyE0G6Wk8I=:0'
     timeoutMs = 5000
 
+  # --- App 上新提醒（手机底部半屏，桌面右下角）---
+  # 构建环境提供 PUBLIC_APP_NOTICE_URL（公告 JSON）和 PUBLIC_APP_DOWNLOAD_URL（APK）。
+  # JSON 字段：enabled / badge / text，enabled = false 暂停当前提醒。
+  [params.appNotice]
+    enable = true
+    timeoutMs = 5000
+
   # --- 站内无刷新跳转（PJAX）---
   [params.pjax]
     enable = true

@@ -37,11 +37,11 @@ const initialDays = Number.isFinite(startMs) ? Math.max(0, Math.floor((now.getTi
   <nav class="footer-meta" aria-label="页脚导航">
     <div class="footer-meta-group">
       {siteServiceLinks.map(link => <a href={link.href}>{link.label}</a>)}
-      {privacyEnabled && <>
-        <button type="button" data-open-consent>Cookie 管理</button>
-        <a href="/privacy/">隐私声明</a>
-      </>}
     </div>
+    {privacyEnabled && <div class="footer-meta-group">
+      <button type="button" data-open-consent>Cookie 管理</button>
+      <a href="/privacy/">隐私声明</a>
+    </div>}
   </nav>
   <div class="footer-build" title={`构建版本：${buildTitle}`}>
     <span title="站点框架">{astroVersion}</span>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { parse } from 'smol-toml';
@@ -45,6 +46,9 @@ assert.doesNotMatch(feedbackForm, /<select\b/);
 const submitButton = feedbackForm.match(/<button\b[^>]*>/)?.[0];
 assert.ok(submitButton, 'Feedback form contains a submit button');
 assert.deepEqual([...submitButton.matchAll(/\btype="([^"]+)"/g)].map(match => match[1]), ['submit']);
+const appPage = await read('app/index.html');
+assert.match(appPage, /<h1\b[^>]*>Kukie 笔记<\/h1>/);
+assert.match(appPage, /查看 GitHub 发布页|下载 Android 安装包/);
 assert.match(await read('404.html'), /name="robots" content="noindex, nofollow"/);
 assert.match(await read('robots.txt'), /Allow: \/[\s\S]*Sitemap: https:\/\/www\.kukie\.cn\/sitemap.xml/);
 
@@ -54,6 +58,8 @@ const config = parse(await readFile(new URL('../../../hugo.toml', import.meta.ur
 const privacyEnabled = config.params?.privacy?.enable === true;
 const footer = home.match(/<footer\b[^>]*class="site-footer\b[\s\S]*?<\/footer>/)?.[0];
 assert.ok(footer);
+assert.match(footer, /href="\/app\/"/);
+assert.ok(locations.some(url => url.pathname === '/app/'));
 assert.equal(footer.includes('data-open-consent'), privacyEnabled);
 assert.equal(footer.includes('href="/privacy/"'), privacyEnabled);
 assert.equal(home.includes('data-consent-banner'), privacyEnabled);
@@ -79,7 +85,19 @@ for (const location of locations) {
   assert.ok(existsSync(new URL(`${decodeURIComponent(location.pathname).slice(1)}index.html`, output)), location.href);
 }
 const feed = await read('index.xml');
-assert.equal([...feed.matchAll(/<item>/g)].length, locations.filter(url => url.pathname.startsWith('/posts/') && url.pathname !== '/posts/').length);
+const articles = locations.filter(url => url.pathname.startsWith('/posts/') && url.pathname !== '/posts/');
+assert.equal([...feed.matchAll(/<item>/g)].length, articles.length);
+const catalog = JSON.parse(await read('api/posts.json'));
+assert.equal(catalog.version, 1);
+assert.deepEqual(catalog.comments, { endpoint: config.params?.twikoo?.envId?.trim() ?? '', requireConsent: privacyEnabled });
+assert.deepEqual(catalog.posts.map(post => post.path).sort(), articles.map(url => decodeURIComponent(url.pathname)).sort());
+for (const post of catalog.posts) {
+  assert.ok(!('body' in post));
+  assert.equal(post.detail, `/api${post.path.slice(0, -1)}.json`, `Android article path for ${post.path}`);
+  const detail = JSON.parse(await read(post.detail.slice(1)));
+  assert.equal(detail.path, post.path);
+  assert.equal(createHash('sha256').update(detail.body).digest('hex'), post.revision);
+}
 assert.ok(existsSync(new URL('kukie-sw.js', output)), 'Production output includes the service worker');
 const routes = JSON.parse(await read('_routes.json'));
 assert.ok(routes.include.includes('/api/link-preview'), 'Pages routes must expose the link preview function');

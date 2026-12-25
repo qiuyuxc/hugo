@@ -20,6 +20,7 @@ npm --prefix prototypes/astro-blog run dev
 | 路径 | 说明 |
 | --- | --- |
 | `prototypes/astro-blog/` | Astro 页面、组件、配置和测试 |
+| `prototypes/astro-blog/android/` | Kukie 笔记 Android 客户端和单元测试 |
 | `content/posts/` | Markdown 文章，支持嵌套目录 |
 | `content/about.md`、`data/friends.json` | 关于页正文和友链数据（旧版 Hugo 仍保留 `data/links.yaml`） |
 | `hugo.toml` | Astro 复用其中的头像、Twikoo、公告和页脚服务配置 |
@@ -55,7 +56,7 @@ aliases:
 - 站名与正式地址在 `prototypes/astro-blog/src/config/site.ts` 和 `prototypes/astro-blog/astro.config.mjs` 中维护。
 - 头像读取 `hugo.toml` 的 `[params.author].avatar`，回退到 `static/hero/avatar.jpg`。主站标在 `static/brand/kukie.svg`。
 - 文章、友链页和动态详情使用 Twikoo。服务地址来自 `hugo.toml` 的 `[params.twikoo].envId`，评论组件在接近视口时加载。
-- 页脚的服务与 CDN 名称读取 `hugo.toml` 的 `[params.footer.serverInfo]`。
+- 页脚导航和「更多」菜单共用 `prototypes/astro-blog/src/config/navigation.ts` 中的服务链接。版权起始年份和运行时间读取 `hugo.toml` 的 `[params.footer]`。
 
 ### 站点公告
 
@@ -69,6 +70,53 @@ timeoutMs = 5000
 ```
 
 浏览器在访问时拉取 JSON。`text` 是必填正文，`badge` 用作公告标题，`link` 提供跳转，`enabled: false` 暂停展示。更新远端 JSON 后，刷新页面即可读取新内容。勾选「这则公告不再提醒」会记住当前标题、正文和链接。
+
+### 下载 App 与上新提醒
+
+「更多」和页脚的「下载 App」打开 `/app/`。在 Pages 的生产和预览环境分别配置公开构建变量，改动后重新构建。
+
+| 变量 | 用途 |
+| --- | --- |
+| `PUBLIC_APP_DOWNLOAD_URL` | APK 下载直链。留空时展示 GitHub Releases 入口。 |
+| `PUBLIC_APP_NOTICE_URL` | 上新提醒 JSON 地址。留空时关闭提醒。跨域端点需允许站点读取。 |
+| `PUBLIC_APP_NOTICE_ENABLED` | 设为 `false` 或 `0` 可单独关闭当前环境的提醒。 |
+
+两个地址都支持 HTTPS 和以 `/` 开头的站内路径。`hugo.toml` 中 `[params.appNotice]` 的 `enable` 是总开关，`timeoutMs` 控制请求超时。远端 JSON 示例：
+
+```json
+{
+  "enabled": true,
+  "badge": "Kukie 笔记上新了",
+  "text": "现在可以在文章末尾反馈勘误，文章地址会自动填好。"
+}
+```
+
+`text` 必填。手机端从底部弹出半屏提醒，桌面端从右侧滑入右下角。点击「下载 App」打开 `/app/`。远端改为 `"enabled": false` 即可暂停，刷新页面生效。站点公告优先展示，两种提醒分别记住读者的选择。App 提醒的标题或正文变更后会重新提醒。
+
+### Android 文章同步与发布
+
+Astro 在构建时生成 `/api/posts.json` 目录和每篇文章的 `/api/posts/<文章路径>.json` 正文。App 启动或下拉刷新时从 `https://www.kukie.cn` 读取目录，打开文章时按 `revision` 校验正文。首次发布先部署博客，确认线上目录和目录中 `detail` 指向的正文都能返回 JSON。目录返回 404 时，App 会继续展示本地文章。
+
+构建 APK 需要 Android SDK 37 和装有 `fonttools[woff]` 的 Python 3。安装 Astro 依赖后，从仓库根目录运行以下命令，将本次生成的文章打包供离线阅读。
+
+```sh
+npm --prefix prototypes/astro-blog run build
+cd prototypes/astro-blog/android
+./gradlew testDebugUnitTest assembleRelease
+```
+
+本地联调时可追加 `-PsiteUrl=http://<局域网地址>:8085`，生成连接本机预览的安装包。HTTP 地址会自动允许明文流量；不传该参数时仍使用 `https://www.kukie.cn`。
+
+发布签名从 `RELEASE_STORE_FILE`、`RELEASE_STORE_PASSWORD`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` 环境变量读取，也可写入已被忽略的 `android/local.properties`：
+
+```properties
+releaseStoreFile=/绝对路径/kukie-notes-release.keystore
+releaseStorePassword=...
+releaseKeyAlias=kukie-notes
+releaseKeyPassword=...
+```
+
+签名密钥不得提交到仓库。配置后 `assembleRelease` 会直接生成已签名的 `Kukie-release.apk`；缺少配置时只生成未签名包。将签名包命名为 `Kukie-Notes-<版本号>.apk` 并上传到 `qiuyuxc/hugo` 的正式 GitHub Release。「在线更新」按文件名识别新版，安装前校验文件摘要、包名、版本和签名。后续发布需沿用同一签名，并递增 `versionName` 和 `versionCode`。确认安装包可以下载后，再启用上新提醒。
 
 ## 构建与部署
 

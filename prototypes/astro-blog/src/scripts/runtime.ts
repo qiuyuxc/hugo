@@ -56,7 +56,7 @@ document.addEventListener('astro:page-load', () => {
 });
 document.addEventListener('keydown', event => {
   const target = event.target as HTMLElement;
-  if (document.querySelector('dialog[open]') || target.closest('input, textarea, select, [contenteditable="true"]') || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (document.querySelector('dialog:modal') || target.closest('input, textarea, select, [contenteditable="true"]') || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === '/') {
     event.preventDefault();
     const input = document.querySelector<HTMLInputElement>('#search-input');

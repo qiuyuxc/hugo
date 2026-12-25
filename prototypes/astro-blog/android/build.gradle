@@ -1,0 +1,133 @@
+import java.util.Properties
+
+plugins {
+    id 'com.android.application' version '9.4.1'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.20'
+}
+
+def siteUrl = providers.gradleProperty('siteUrl').orElse('https://www.kukie.cn').get().replaceAll('/+$', '')
+def siteUri = java.net.URI.create(siteUrl)
+if (!(siteUri.scheme in ['http', 'https']) || !siteUri.host) {
+    throw new GradleException("siteUrl must be an absolute HTTP(S) URL: $siteUrl")
+}
+def siteUrlLiteral = siteUrl.replace('\\', '\\\\').replace('"', '\\"')
+
+def localProperties = new Properties()
+def localPropertiesFile = file('local.properties')
+if (localPropertiesFile.isFile()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def signingValue = { String key ->
+    def environmentKey = key.replaceAll(/([a-z])([A-Z])/, '$1_$2').toUpperCase()
+    providers.gradleProperty(key).orNull
+        ?: providers.environmentVariable(environmentKey).orNull
+        ?: localProperties.getProperty(key)
+}
+def releaseStorePath = signingValue('releaseStoreFile')
+def releaseStorePassword = signingValue('releaseStorePassword')
+def releaseKeyAlias = signingValue('releaseKeyAlias')
+def releaseKeyPassword = signingValue('releaseKeyPassword')
+def releaseSigningValues = [releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+if (releaseSigningValues.any { it } && !releaseSigningValues.every { it }) {
+    throw new GradleException('Release signing requires releaseStoreFile, releaseStorePassword, releaseKeyAlias and releaseKeyPassword.')
+}
+def releaseSigningReady = releaseSigningValues.every { it }
+
+android {
+    namespace = 'cn.kukie.notes'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'cn.kukie.notes'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 9
+        versionName = '0.6.1'
+        buildConfigField 'String', 'SITE_URL', "\"$siteUrlLiteral\""
+        manifestPlaceholders = [usesCleartextTraffic: (siteUri.scheme == 'http').toString()]
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    sourceSets.main {
+        assets.srcDir 'build/generated/notebook/assets'
+        res.srcDir 'build/generated/notebook/res'
+    }
+    signingConfigs {
+        if (releaseSigningReady) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (releaseSigningReady) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.compose.foundation:foundation:1.12.0'
+    implementation 'androidx.compose.material3:material3:1.5.0-alpha22'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.6'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+    implementation('io.coil-kt.coil3:coil-compose:3.3.0') {
+        // The AndroidX foundation dependency above supplies Compose on Android.
+        exclude group: 'org.jetbrains.compose.foundation', module: 'foundation'
+    }
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:3.3.0'
+    implementation 'io.coil-kt.coil3:coil-gif:3.3.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.commonmark:commonmark:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-autolink:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0'
+    implementation 'org.commonmark:commonmark-ext-gfm-tables:0.24.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+}
+
+def font = tasks.register('mergeWenKai', Exec) {
+    def parts = fileTree('../../../static/fonts/lxgw-wenkai-screen/files') {
+        include 'lxgwwenkaigbscreen-subset-*.woff2'
+    }
+    def output = layout.buildDirectory.file('fonts/wenkai.ttf').get().asFile
+    inputs.files(parts)
+    inputs.file('merge-font.py')
+    outputs.file(output)
+    commandLine providers.gradleProperty('python').getOrElse('python3'), 'merge-font.py', output, *parts.files.sort()
+}
+
+def notebook = tasks.register('prepareNotebook', Sync) {
+    def feed = file('../dist/api/posts.json')
+    doFirst {
+        if (!feed.isFile()) throw new GradleException('Run npm run build in astro-blog first.')
+    }
+    into layout.buildDirectory.dir('generated/notebook')
+    from(font) { into 'res/font' }
+    from('../dist/api') {
+        include 'posts.json', 'posts/**/*.json'
+        into 'assets/api'
+    }
+    from('../../../static') {
+        include 'img/covers/**', 'img/posts/**', 'fonts/lxgw-wenkai-screen/OFL.txt'
+        into 'assets'
+    }
+    from('../src/assets/qq-avatar.jpg') {
+        rename { 'avatar.jpg' }
+        into 'res/drawable-nodpi'
+    }
+    from('../../../static/app-icon-512.png') {
+        rename { 'kukie.png' }
+        into 'res/drawable-nodpi'
+    }
+}
+tasks.named('preBuild') { dependsOn notebook }

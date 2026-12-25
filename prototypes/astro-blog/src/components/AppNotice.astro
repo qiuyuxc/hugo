@@ -1,0 +1,101 @@
+---
+import { appNotice } from '../config/app';
+import Icon from './Icon.astro';
+
+const eligible = !/^\/(?:app|feedback|go|offline|privacy|cookies|404(?:\.html)?)(?:\/|$)/.test(Astro.url.pathname);
+---
+{appNotice.enable && appNotice.endpoint && eligible && (
+  <dialog id="app-notice-dialog" class="app-sheet" aria-labelledby="app-notice-title" aria-describedby="app-notice-text"
+    data-endpoint={appNotice.endpoint} data-timeout={appNotice.timeoutMs}>
+    <header>
+      <img src="/app-icon-192.png" width="40" height="40" alt="" loading="lazy" />
+      <span>Kukie 笔记</span>
+      <button type="button" class="icon-button" data-dismiss-announcement aria-label="关闭上新提醒" autofocus>
+        <Icon name="close" size={20} />
+      </button>
+    </header>
+    <div class="app-sheet-body" data-announcement-body>
+      <div class="app-sheet-copy">
+        <h2 id="app-notice-title">App 上新</h2>
+        <p id="app-notice-text" data-announcement-content></p>
+      </div>
+      <div class="app-sheet-actions">
+        <a class="solid-button" href="/app/" data-dismiss-announcement><Icon name="download" size={18} /> 下载 App</a>
+        <label><input type="checkbox" id="app-notice-remember" /> 这则消息不再提醒</label>
+      </div>
+    </div>
+  </dialog>
+)}
+
+<style>
+  .app-sheet {
+    --sheet-offset: translateY(100%);
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 560px);
+    max-width: 100%;
+    height: clamp(340px, 48vh, 430px);
+    height: clamp(340px, 48dvh, 430px);
+    max-height: 92dvh;
+    margin: 0 auto;
+    padding: 22px clamp(20px, 5vw, 36px) calc(10px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-radius: 26px 26px 0 0;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 -8px 48px rgb(0 0 0 / 12%);
+    overscroll-behavior: contain;
+  }
+  .app-sheet[open], .app-sheet-body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--ink); }
+  header img { border-radius: 22%; }
+  header button { margin-inline-start: auto; }
+  .app-sheet-body { flex: 1 1 auto; min-height: 0; }
+  .app-sheet-copy { flex: 1 1 auto; overflow-y: auto; overflow-wrap: anywhere; padding: 18px 0 10px; }
+  h2 { font-size: clamp(22px, 5vw, 28px); line-height: 1.4; }
+  p { margin-top: 10px; white-space: pre-wrap; }
+  .app-sheet-actions { display: flex; flex-direction: column; flex: none; padding-top: 14px; }
+  label { display: flex; align-items: center; align-self: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--muted); font-size: var(--font-caption); }
+  input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+  .app-sheet::backdrop { background: rgb(17 24 39 / 36%); }
+  .app-sheet:not(:modal) {
+    --corner-gap: clamp(16px, 2vw, 28px);
+    --sheet-offset: translateX(calc(100% + var(--corner-gap)));
+    inset: auto var(--corner-gap) var(--corner-gap) auto;
+    z-index: 30;
+    width: 368px;
+    height: auto;
+    max-height: min(480px, 100dvh - 2 * var(--corner-gap));
+    margin: 0;
+    padding: 18px 20px 6px;
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px -6px rgb(17 24 39 / 18%), var(--shadow-card);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .app-sheet:not(:modal) header { gap: 10px; }
+  .app-sheet:not(:modal) header img { width: 32px; height: 32px; }
+  .app-sheet:not(:modal) header button { width: 36px; height: 36px; margin-right: -6px; }
+  .app-sheet:not(:modal) h2 { font-size: 20px; }
+  .app-sheet:not(:modal) p { margin-top: 6px; }
+  .app-sheet:not(:modal) .app-sheet-copy { padding: 14px 0 4px; }
+  .app-sheet:not(:modal) label { min-height: 38px; }
+  @media (max-height: 400px) {
+    .app-sheet-body { flex: none; }
+    .app-sheet-copy { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-sheet[open] { animation: sheet-rise 480ms var(--ease) both; }
+    .app-sheet[open]::backdrop { animation: sheet-fade 320ms ease-out both; }
+    .app-sheet[open] .app-sheet-copy { animation: sheet-reveal 360ms 130ms var(--ease) both; }
+    .app-sheet[open] .app-sheet-actions { animation: sheet-reveal 340ms 220ms var(--ease) both; }
+    .app-sheet[data-state='closing'] { animation: sheet-close 180ms ease-in both; }
+    .app-sheet[data-state='closing']::backdrop { animation: sheet-fade 180ms ease-in reverse both; }
+  }
+  @keyframes sheet-rise { from { transform: var(--sheet-offset); } }
+  @keyframes sheet-reveal { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes sheet-fade { from { opacity: 0; } }
+  @keyframes sheet-close { to { transform: var(--sheet-offset); } }
+</style>

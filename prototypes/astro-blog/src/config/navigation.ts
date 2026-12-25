@@ -15,6 +15,7 @@ export const primaryLinks: NavigationLink[] = [
 ];
 
 export const siteServiceLinks = [
+  { label: '下载 App', href: '/app/', icon: 'download' },
   { label: '站点状态', href: '/status/', icon: 'activity' },
   { label: '问题反馈', href: '/feedback/', icon: 'message' }
 ] satisfies NavigationLink[];

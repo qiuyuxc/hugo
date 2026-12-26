@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,8 +66,10 @@ internal fun StatusPage(book: Notebook, back: () -> Unit) {
     var data by remember { mutableStateOf<ServiceStatus?>(null) }
     var failed by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var refreshing by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     LaunchedEffect(lifecycle, refresh) {
+        val generation = refresh
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 loading = true
@@ -80,36 +81,46 @@ internal fun StatusPage(book: Notebook, back: () -> Unit) {
                 } catch (_: Exception) {
                     failed = true
                 } finally {
-                    loading = false
+                    if (generation == refresh) {
+                        loading = false
+                        refreshing = false
+                    }
                 }
                 delay(60_000)
             }
         }
     }
     val status = data
+    val triggerRefresh = {
+        if (!loading && !refreshing) {
+            refreshing = true
+            refresh++
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Action(Icons.AutoMirrored.Outlined.ArrowBack, "返回", back)
             Text("服务状态", Modifier.weight(1f), style = sectionStyle)
-            if (loading) CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
-            else Action(Icons.Outlined.Refresh, "刷新服务状态") { refresh++ }
+            if (loading && status == null) CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
         }
-        if (status == null) {
-            if (failed) EmptyNotice("暂时无法读取服务状态", "重试") { refresh++ }
-            return@Column
-        }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item {
-                val overview = status.overview
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Box(Modifier.size(11.dp).background(if (failed || overview == null) Health.Unknown.color else overview.color, CircleShape))
-                    Text(if (failed) "刷新失败，显示上次获取的状态" else overview?.summary ?: "暂无公开监控项", style = sectionStyle)
+        RefreshBox(refreshing, onRefresh = triggerRefresh) {
+            if (status == null) {
+                if (failed) EmptyNotice("暂时无法读取服务状态", "重试", triggerRefresh)
+            } else {
+                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        val overview = status.overview
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Box(Modifier.size(11.dp).background(if (failed || overview == null) Health.Unknown.color else overview.color, CircleShape))
+                            Text(if (failed) "刷新失败，显示上次获取的状态" else overview?.summary ?: "暂无公开监控项", style = sectionStyle)
+                        }
+                        Caption("${status.count} 个监控项 · ${displayTime.format(status.updatedAt)} 获取", Modifier.padding(top = 6.dp))
+                    }
+                    status.groups.forEach { group ->
+                        item { Text(group.name, Modifier.padding(top = 10.dp), style = titleStyle) }
+                        items(group.monitors) { MonitorCard(it) }
+                    }
                 }
-                Caption("${status.count} 个监控项 · ${displayTime.format(status.updatedAt)} 获取", Modifier.padding(top = 6.dp))
-            }
-            status.groups.forEach { group ->
-                item { Text(group.name, Modifier.padding(top = 10.dp), style = titleStyle) }
-                items(group.monitors) { MonitorCard(it) }
             }
         }
     }

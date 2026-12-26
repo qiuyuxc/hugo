@@ -96,8 +96,10 @@ fun MemoDetail(name: String, book: Notebook, back: () -> Unit, open: (Post) -> U
     var current by remember(name) { mutableStateOf(feed.find { it.name == name }) }
     var attempt by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
+    var refreshing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     LaunchedEffect(name, attempt) {
+        val generation = attempt
         loading = true
         failed = false
         try {
@@ -107,7 +109,10 @@ fun MemoDetail(name: String, book: Notebook, back: () -> Unit, open: (Post) -> U
         } catch (_: Exception) {
             failed = true
         } finally {
-            loading = false
+            if (generation == attempt) {
+                loading = false
+                refreshing = false
+            }
         }
     }
     val memo = current
@@ -130,28 +135,34 @@ fun MemoDetail(name: String, book: Notebook, back: () -> Unit, open: (Post) -> U
         }
         val links = linkHandler("$MEMOS/", book.catalog?.posts.orEmpty(), open)
         val discussion = rememberDiscussion(book, memo.path, "Kukie 的动态")
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                Column(Modifier.fillMaxWidth().clip(noteShape).background(colors.surface).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                    MemoByline(memo, preview = false)
-                    memo.blocks.forEach { BlockContent(it, 15, links) }
-                    if (memo.images.isNotEmpty()) MemoGallery(memo.images)
-                    memo.files.forEach { file ->
-                        Text(file.label, Modifier.fillMaxWidth().clickable { links.follow(file.url) }.padding(vertical = 10.dp), color = colors.secondary)
-                    }
-                    memo.references.forEach { target ->
-                        val reference = feed.firstOrNull { it.name == target }
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.background)
-                            .clickable { push(target) }.padding(12.dp)) {
-                            Caption("引用动态  ›")
-                            if (reference != null) Text(reference.preview, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (failed) {
+            Text("动态刷新失败，正在显示已缓存内容，点此重试", Modifier.fillMaxWidth().background(colors.surfaceVariant)
+                .clickable { refreshing = true; attempt++ }.padding(12.dp), fontSize = 14.sp)
+        }
+        RefreshBox(refreshing, onRefresh = { refreshing = true; attempt++ }) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item {
+                    Column(Modifier.fillMaxWidth().clip(noteShape).background(colors.surface).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                        MemoByline(memo, preview = false)
+                        memo.blocks.forEach { BlockContent(it, 15, links) }
+                        if (memo.images.isNotEmpty()) MemoGallery(memo.images)
+                        memo.files.forEach { file ->
+                            Text(file.label, Modifier.fillMaxWidth().clickable { links.follow(file.url) }.padding(vertical = 10.dp), color = colors.secondary)
+                        }
+                        memo.references.forEach { target ->
+                            val reference = feed.firstOrNull { it.name == target }
+                            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.background)
+                                .clickable { push(target) }.padding(12.dp)) {
+                                Caption("引用动态  ›")
+                                if (reference != null) Text(reference.preview, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
+                if (discussion != null) item(key = "comments") { Comments(discussion) }
             }
-            if (discussion != null) item(key = "comments") { Comments(discussion) }
         }
     }
 }

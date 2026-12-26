@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -99,8 +100,23 @@ private fun Library(book: Notebook) {
     }
     val pager = rememberPagerState { Tab.entries.size }
     val scope = rememberCoroutineScope()
+    var scrollTopRequest by rememberSaveable { mutableIntStateOf(0) }
+    var scrollTopTab by rememberSaveable { mutableIntStateOf(Tab.Home.ordinal) }
+    var catalogRefreshTab by rememberSaveable { mutableIntStateOf(-1) }
     val choose: (Tab) -> Unit = { destination ->
+        scrollTopTab = destination.ordinal
+        scrollTopRequest++
         scope.launch { pager.animateScrollToPage(destination.ordinal, animationSpec = tween(260)) }
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.isScrollInProgress }
+            .drop(1)
+            .collect { scrolling ->
+                if (!scrolling && scrollTopTab != pager.currentPage) {
+                    scrollTopTab = pager.currentPage
+                    scrollTopRequest++
+                }
+            }
     }
     var appearance by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<List<String>>(emptyList()) }
@@ -149,8 +165,7 @@ private fun Library(book: Notebook) {
                         else Text(page.label, style = sectionStyle)
                     }
                     if (tab == Tab.Home) Action(Icons.Outlined.MonitorHeart, "服务状态") { push("/status/") }
-                    if (tab == Tab.Memos) Action(Icons.Outlined.Refresh, "刷新动态") { book.loadMemos() }
-                    else Action(Icons.Outlined.Search, "搜索文章") { push("/search/") }
+                    if (tab != Tab.Memos) Action(Icons.Outlined.Search, "搜索文章") { push("/search/") }
                     Action(Icons.Outlined.Contrast, "外观与阅读") { appearance = true }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
@@ -158,11 +173,21 @@ private fun Library(book: Notebook) {
                         verticalAlignment = Alignment.Top) { index ->
                         val page = Tab.entries[index]
                         positions.SaveableStateProvider(page.name) {
+                            val scrollTop = scrollTopRequest.takeIf { scrollTopTab == index }
+                            val refreshCatalog = {
+                                catalogRefreshTab = index
+                                book.refresh()
+                            }
                             when (page) {
-                                Tab.Home -> Home(catalog.posts, book, open) { choose(Tab.Posts) }
-                                Tab.Posts -> Posts(catalog.posts, book, open)
-                                Tab.Memos -> Memos(book, pager.settledPage == index, ::push)
-                                Tab.Saved -> Saved(catalog.posts.filter { it.path in book.bookmarks }, open) { choose(Tab.Posts) }
+                                Tab.Home -> Home(catalog.posts, book, open,
+                                    active = pager.settledPage == index && !pager.isScrollInProgress && !appearance,
+                                    scrollTopRequest = scrollTop, requested = catalogRefreshTab == index,
+                                    onRefresh = refreshCatalog) { choose(Tab.Posts) }
+                                Tab.Posts -> Posts(catalog.posts, book, open, scrollTop,
+                                    requested = catalogRefreshTab == index, onRefresh = refreshCatalog)
+                                Tab.Memos -> Memos(book, pager.settledPage == index, ::push, scrollTop)
+                                Tab.Saved -> Saved(catalog.posts.filter { it.path in book.bookmarks }, open,
+                                    { choose(Tab.Posts) }, scrollTop)
                             }
                         }
                     }

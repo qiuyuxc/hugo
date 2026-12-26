@@ -199,8 +199,17 @@ private class Repository(private val app: Application) {
 
     fun status() = parseStatus(fetch("$SITE/api/status"))
 
-    fun article(post: Post): Article {
+    fun article(post: Post, forceRefresh: Boolean = false): Article {
         val file = AtomicFile(File(app.filesDir, "post-${post.path.digest()}.json"))
+        fun download(): Article {
+            val data = fetch(SITE + post.detail)
+            val article = post.parseArticle(data)
+            // The list and body can briefly come from different CDN deployments.
+            check(!article.outdated)
+            synchronized(this) { file.save(data) }
+            return article
+        }
+        if (forceRefresh) return download()
         val cached = runCatching {
             val data = synchronized(this) { file.readFully() }
             post.parseArticle(data.decodeToString())
@@ -209,12 +218,7 @@ private class Repository(private val app: Application) {
         val bundled = runCatching { post.parseArticle(asset(post.detail.drop(1))) }.getOrNull()
         if (bundled != null && !bundled.outdated) return bundled
         return try {
-            val data = fetch(SITE + post.detail)
-            val article = post.parseArticle(data)
-            // The list and body can briefly come from different CDN deployments.
-            check(!article.outdated)
-            synchronized(this) { file.save(data) }
-            article
+            download()
         } catch (error: Exception) {
             cached ?: bundled ?: throw error
         }
@@ -254,6 +258,8 @@ class Notebook(app: Application, savedState: SavedStateHandle) : AndroidViewMode
         private set
     var loadingMemos by mutableStateOf(false)
         private set
+    var refreshingMemos by mutableStateOf(false)
+        private set
     var failedMemoPage by mutableStateOf<Boolean?>(null)
         private set
     var bookmarks by mutableStateOf(prefs.getStringSet("bookmarks", emptySet()).orEmpty())
@@ -290,7 +296,9 @@ class Notebook(app: Application, savedState: SavedStateHandle) : AndroidViewMode
         }
     }
 
-    suspend fun article(post: Post) = withContext(Dispatchers.IO) { repo.article(post) }
+    suspend fun article(post: Post, forceRefresh: Boolean = false) = withContext(Dispatchers.IO) {
+        repo.article(post, forceRefresh)
+    }
 
     internal suspend fun status() = withContext(Dispatchers.IO) { repo.status() }
 
@@ -300,12 +308,13 @@ class Notebook(app: Application, savedState: SavedStateHandle) : AndroidViewMode
         repo.timeline("", name).memos.firstOrNull { it.name == name }
     }
 
-    fun loadMemos(more: Boolean = false) {
+    fun loadMemos(more: Boolean = false, refresh: Boolean = false) {
         if (loadingMemos) return
         val previous = timeline.takeIf { more }
         val token = previous?.next.orEmpty()
         if (more && token.isEmpty()) return
         loadingMemos = true
+        refreshingMemos = refresh
         failedMemoPage = null
         viewModelScope.launch {
             try {
@@ -320,6 +329,7 @@ class Notebook(app: Application, savedState: SavedStateHandle) : AndroidViewMode
                 failedMemoPage = more
             } finally {
                 loadingMemos = false
+                refreshingMemos = false
             }
         }
     }

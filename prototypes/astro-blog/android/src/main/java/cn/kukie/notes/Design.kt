@@ -1,5 +1,14 @@
 package cn.kukie.notes
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +28,11 @@ import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ImageNotSupported
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -121,6 +135,77 @@ fun Modifier.paper(dark: Boolean) = drawWithCache {
 @Composable
 fun Action(icon: ImageVector, label: String, onClick: () -> Unit) {
     IconButton(onClick) { Icon(icon, label, Modifier.size(21.dp), tint = colors.onSurface) }
+}
+
+// Drag samples go straight to the layer. Only animate after the finger is lifted.
+private class RefreshState : PullToRefreshState {
+    private val settle = Animatable(0f)
+    override var distanceFraction by mutableFloatStateOf(0f)
+        private set
+    override val isAnimating get() = settle.isRunning
+
+    override suspend fun snapTo(targetValue: Float) {
+        distanceFraction = targetValue
+    }
+
+    override suspend fun animateToThreshold() = moveTo(1f)
+    override suspend fun animateToHidden() = moveTo(0f)
+
+    private suspend fun moveTo(target: Float) {
+        if (distanceFraction == target && !isAnimating) return
+        settle.snapTo(distanceFraction)
+        settle.animateTo(target, tween(160)) { distanceFraction = value }
+    }
+}
+
+@Composable
+internal fun RefreshBox(
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val state = remember { RefreshState() }
+    val threshold = 64.dp
+    PullToRefreshBox(refreshing, onRefresh, Modifier.fillMaxSize(), state = state, threshold = threshold,
+        indicator = {
+            val spin = remember { Animatable(0f) }
+            LaunchedEffect(refreshing) {
+                if (refreshing) {
+                    spin.animateTo(spin.value + 360f, infiniteRepeatable(tween(800, easing = LinearEasing)))
+                }
+            }
+            Box(Modifier.align(Alignment.TopCenter).size(38.dp).graphicsLayer {
+                val distance = state.distanceFraction
+                val reveal = (distance * 1.6f).coerceIn(0f, 1f)
+                transformOrigin = TransformOrigin(.5f, 0f)
+                translationY = (threshold.toPx() - size.height) * distance
+                scaleX = reveal
+                scaleY = reveal
+                alpha = reveal
+                shape = CircleShape
+                shadowElevation = 2.dp.toPx()
+            }.background(colors.surface, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Refresh, if (refreshing) "正在刷新" else null,
+                    Modifier.size(22.dp).graphicsLayer {
+                        rotationZ = state.distanceFraction.coerceAtMost(1f) * 270f + spin.value
+                    }, tint = colors.secondary)
+            }
+        }, content = content)
+}
+
+@Composable
+internal fun ScrollTopButton(visible: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    AnimatedVisibility(visible, modifier = modifier, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+        SmallFloatingActionButton(
+            onClick = onClick,
+            shape = CircleShape,
+            containerColor = colors.surface,
+            contentColor = colors.onSurface,
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
+        ) {
+            Icon(Icons.Outlined.KeyboardArrowUp, "回到顶部")
+        }
+    }
 }
 
 @Composable

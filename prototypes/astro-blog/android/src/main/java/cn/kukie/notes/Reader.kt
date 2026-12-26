@@ -56,18 +56,31 @@ internal fun feedbackUrl(articlePath: String? = null): String {
 fun Reader(post: Post, book: Notebook, back: () -> Unit, open: (Post) -> Unit, feedback: () -> Unit, appearance: () -> Unit) {
     val context = LocalContext.current
     var showContents by rememberSaveable { mutableStateOf(false) }
-    var attempt by remember { mutableIntStateOf(0) }
+    var attempt by remember(post.revision) { mutableIntStateOf(0) }
     var failure by remember { mutableStateOf(false) }
+    var refreshFailed by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
     var document by remember(post.revision) { mutableStateOf<Document?>(null) }
+    val refresh: () -> Unit = {
+        if (!loading) {
+            loading = true
+            attempt++
+        }
+    }
     LaunchedEffect(post.revision, attempt) {
+        val generation = attempt
+        loading = true
         failure = false
+        refreshFailed = false
         try {
-            val article = book.article(post)
+            val article = book.article(post, forceRefresh = attempt > 0)
             document = withContext(Dispatchers.Default) { Document(parseBlocks(article.body), article.outdated) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            failure = true
+            if (document == null) failure = true else refreshFailed = true
+        } finally {
+            if (generation == attempt) loading = false
         }
     }
     val blocks = document?.blocks.orEmpty()
@@ -102,7 +115,7 @@ fun Reader(post: Post, book: Notebook, back: () -> Unit, open: (Post) -> Unit, f
             }
         }
         if (failure) {
-            EmptyNotice("暂时无法加载正文", "重试") { attempt++ }
+            EmptyNotice("暂时无法加载正文", "重试", refresh)
             return@Column
         }
         if (document == null) {
@@ -113,42 +126,45 @@ fun Reader(post: Post, book: Notebook, back: () -> Unit, open: (Post) -> Unit, f
             if (!list.canScrollForward && list.layoutInfo.totalItemsCount > 0) 1f
             else (list.firstVisibleItemIndex.toFloat() / (blocks.size + 1)).coerceAtMost(1f)
         }, modifier = Modifier.fillMaxWidth().height(2.dp), trackColor = colors.surfaceVariant)
-        if (document?.outdated == true) {
-            Text("正在阅读旧版正文，点此重试更新", Modifier.fillMaxWidth().background(colors.surfaceVariant)
-                .clickable { attempt++ }.padding(12.dp), fontSize = 14.sp)
+        if (refreshFailed || document?.outdated == true) {
+            val message = if (refreshFailed) "正文刷新失败，正在显示已缓存内容，点此重试" else "正在阅读旧版正文，点此重试更新"
+            Text(message, Modifier.fillMaxWidth().background(colors.surfaceVariant)
+                .clickable(onClick = refresh).padding(12.dp), fontSize = 14.sp)
         }
-        LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 44.dp),
-            verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (post.cover.isNotBlank()) Artwork(post.cover,
-                        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(noteShape))
-                    Text(post.title, style = sectionStyle, fontSize = 21.sp, lineHeight = 30.sp)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tag(post.category)
-                        Caption("${post.date} · ${post.words} 字 · ${post.minutes} 分钟")
-                    }
-                    HorizontalDivider()
-                }
-            }
-            items(blocks) { block ->
-                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily = if (book.useWenKai) wenKai else FontFamily.SansSerif)) {
-                    BlockContent(block, book.fontSize, links)
-                }
-            }
-            item(key = "article-end") {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-                    if (post.tags.isNotEmpty()) {
-                        Caption(post.tags.joinToString("   ") { "#$it" }, Modifier.fillMaxWidth())
-                    }
-                    TextButton(onClick = feedback) {
-                        Icon(Icons.Outlined.Feedback, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("反馈本文问题")
+        RefreshBox(loading, onRefresh = refresh) {
+            LazyColumn(state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 44.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (post.cover.isNotBlank()) Artwork(post.cover,
+                            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(noteShape))
+                        Text(post.title, style = sectionStyle, fontSize = 21.sp, lineHeight = 30.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Tag(post.category)
+                            Caption("${post.date} · ${post.words} 字 · ${post.minutes} 分钟")
+                        }
+                        HorizontalDivider()
                     }
                 }
+                items(blocks) { block ->
+                    ProvideTextStyle(LocalTextStyle.current.copy(fontFamily = if (book.useWenKai) wenKai else FontFamily.SansSerif)) {
+                        BlockContent(block, book.fontSize, links)
+                    }
+                }
+                item(key = "article-end") {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                        if (post.tags.isNotEmpty()) {
+                            Caption(post.tags.joinToString("   ") { "#$it" }, Modifier.fillMaxWidth())
+                        }
+                        TextButton(onClick = feedback) {
+                            Icon(Icons.Outlined.Feedback, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("反馈本文问题")
+                        }
+                    }
+                }
+                if (discussion != null) item(key = "comments") { Comments(discussion) }
             }
-            if (discussion != null) item(key = "comments") { Comments(discussion) }
         }
     }
     if (showContents && headings.isNotEmpty()) {
